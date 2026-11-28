@@ -10,33 +10,13 @@
     }, { once: true });
   }
 
-  // ── Terminal copy buttons ──────────────────────────────────
-  function bindCopy(btn) {
-    if (!btn) return;
-    var sel = btn.getAttribute('data-copy-target');
-    if (!sel) return;
-    btn.addEventListener('click', function () {
-      var target = document.querySelector(sel);
-      if (!target || !navigator.clipboard) return;
-      navigator.clipboard.writeText(target.textContent.trim()).then(function () {
-        btn.classList.add('is-copied');
-        var prev = btn.textContent;
-        btn.textContent = 'copied';
-        setTimeout(function () {
-          btn.classList.remove('is-copied');
-          btn.textContent = prev;
-        }, 1400);
-      }).catch(function () {});
-    });
-  }
-  bindCopy(document.getElementById('hp-ide-copy'));
-
   // ── IDE tabs (vanilla, no React) ───────────────────────────
   var ideRoot = document.getElementById('hp-ide');
   if (ideRoot) {
     var tabs = ideRoot.querySelectorAll('.hp-ide-tab');
     var titleEl = document.getElementById('hp-ide-title');
     var cmdEl = document.getElementById('hp-ide-cmd');
+    var copyBtn = document.getElementById('hp-ide-copy');
     var guideEl = document.getElementById('hp-ide-guide');
     var guideName = document.getElementById('hp-ide-name-guide');
     var commentName = document.getElementById('hp-ide-name-comment');
@@ -53,6 +33,7 @@
       var href = tab.getAttribute('data-ide-href') || '';
       if (titleEl) titleEl.textContent = slug;
       if (cmdEl) cmdEl.textContent = cmd;
+      if (copyBtn) copyBtn.setAttribute('data-copy-value', slug);
       if (guideEl) {
         guideEl.setAttribute('href', href);
         // Keep funnel-analytics value in sync with the active IDE so

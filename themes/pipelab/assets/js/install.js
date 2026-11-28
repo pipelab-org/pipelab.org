@@ -17,10 +17,14 @@
           t.setAttribute('aria-selected', isMe ? 'true' : 'false');
           t.tabIndex = isMe ? 0 : -1;
         });
-        var isBinary = tab.getAttribute('data-inst-id') === 'binary';
+        var methodId = tab.getAttribute('data-inst-id') || '';
+        var isBinary = methodId === 'binary';
         cmdRow.hidden = isBinary;
         binaryEl.hidden = !isBinary;
-        if (!isBinary && cmdEl) cmdEl.textContent = tab.getAttribute('data-inst-cmd') || '';
+        if (!isBinary) {
+          cmdRow.setAttribute('data-copy-value', methodId);
+          if (cmdEl) cmdEl.textContent = tab.getAttribute('data-inst-cmd') || '';
+        }
         if (noteEl) {
           var note = tab.getAttribute('data-inst-note') || '';
           noteEl.hidden = isBinary || !note;

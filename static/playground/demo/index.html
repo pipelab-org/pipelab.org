@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>Pipelock Playground: demo viewer</title>
-  <link rel="stylesheet" href="style.css?v=370-verify-state16" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="style.css?v=370-verify-state17" />
 </head>
 <body data-mode="replay">
   <div class="app">
+    <a class="skip-link" href="#demoMain">Skip to playground</a>
     <!-- header -->
     <header class="head">
       <div style="display:flex;align-items:baseline;min-width:0;">
-        <div class="brand"><span class="pipe">Pipe</span><span class="lock">lock</span><span class="sep"> / </span><span class="pg">Playground</span></div>
+        <h1 class="brand"><span class="pipe">Pipe</span><span class="lock">lock</span><span class="sep"> / </span><span class="pg">Playground</span></h1>
         <span class="head-sub" id="headSub">Synced demo</span>
       </div>
       <div class="head-right">
@@ -21,6 +24,7 @@
           <button type="button" data-mode="live" id="tabLive" title="Live chat: talk to the agent and watch Pipelock mediate in real time">Live chat<span class="tab-soon" id="tabSoon" hidden></span></button>
           <button type="button" data-mode="replay" id="tabReplay">Replay</button>
         </div>
+        <a class="site-link" href="https://pipelab.org/pipelock/" target="_blank" rel="noopener noreferrer">pipelab.org <span aria-hidden="true">&#8599;</span></a>
         <button type="button" class="help-btn" id="btnHelp" title="What is this?" aria-label="What is this?">?</button>
       </div>
     </header>
@@ -48,7 +52,7 @@
     </div>
 
     <!-- main -->
-    <main class="grid">
+    <main class="grid" id="demoMain">
       <!-- chat -->
       <section class="col">
         <div class="col-bar" id="barChat"></div>
@@ -156,7 +160,7 @@
             <div class="proof-top">
             <div class="proof-h">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-              <h3>Verified offline</h3>
+              <h2>Verified offline</h2>
             </div>
             <div class="proof-sub"><span id="checkCount">11</span> checks · one published key · local verification</div>
             <div class="checks" id="checkList"></div>

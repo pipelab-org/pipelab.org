@@ -1,11 +1,12 @@
 {{ define "main" }}
-<section class="page-section" data-hero="utility" data-fx="reveal" aria-labelledby="not-found-title" style="text-align: center; padding: 4rem 2rem;">
+<section class="page-section" data-hero="utility" data-fx="reveal" aria-labelledby="not-found-title" style="text-align: center; padding: 4rem 1.5rem;">
   <h1 id="not-found-title" data-fx="decrypt" style="font-size: var(--fs-display); margin-bottom: 0.5rem;">404</h1>
-  <p style="font-size: var(--fs-lead); opacity: 0.7; margin-bottom: 2rem;">This page doesn't exist. It may have moved.</p>
-  <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-    <a href="/" class="cta-button">Home</a>
-    <a href="/blog/" class="cta-button" style="background: transparent; border: 1px solid var(--accent);">Blog</a>
-    <a href="/pipelock/" class="cta-button" style="background: transparent; border: 1px solid var(--accent);">Pipelock</a>
+  <p style="font-size: var(--fs-lead); color: var(--text-muted); max-width: 34rem; margin: 0 auto 2rem;">This page doesn't exist. It may have moved.</p>
+  <div class="hero-buttons" style="justify-content: center;">
+    <a href="/" class="btn btn-primary">Home</a>
+    <a href="/pipelock/" class="btn btn-ghost">Pipelock</a>
+    <a href="/learn/" class="btn btn-ghost">Learn</a>
+    <a href="/blog/" class="btn btn-ghost">Blog</a>
   </div>
 </section>
 {{ with .Site.Params.posthog }}

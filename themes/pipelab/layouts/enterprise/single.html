@@ -316,7 +316,7 @@
             <div class="enterprise-evidence-item">
               <div class="enterprise-evidence-key">Artifact 01</div>
               <div>
-                <h4>Flight recorder</h4>
+                <h3>Flight recorder</h3>
                 <p>Hash-chained audit log of scanner decisions, policy actions, and session events. Replayable.</p>
                 <p class="enterprise-evidence-meta">Format: NDJSON · chain: SHA-256</p>
               </div>
@@ -324,7 +324,7 @@
             <div class="enterprise-evidence-item">
               <div class="enterprise-evidence-key">Artifact 02</div>
               <div>
-                <h4>Signed assessments</h4>
+                <h3>Signed assessments</h3>
                 <p><code>pipelock assess</code> generates HTML and JSON reports with framework mappings.</p>
                 <p class="enterprise-evidence-meta">Signature: Ed25519 · {{ $stats.compliance_frameworks }} frameworks mapped</p>
               </div>
@@ -332,7 +332,7 @@
             <div class="enterprise-evidence-item">
               <div class="enterprise-evidence-key">Artifact 03</div>
               <div>
-                <h4>Mediator-signed action receipts</h4>
+                <h3>Mediator-signed action receipts</h3>
                 <p>Optional per-decision records signed from outside the agent trust boundary.</p>
                 <p class="enterprise-evidence-meta">Verifier: <a href="https://github.com/pipelab-org/pipelock-verify-python" target="_blank" rel="noopener noreferrer">pipelock-verify-python</a></p>
               </div>
@@ -340,7 +340,7 @@
             <div class="enterprise-evidence-item">
               <div class="enterprise-evidence-key">Artifact 04</div>
               <div>
-                <h4>Posture verification</h4>
+                <h3>Posture verification</h3>
                 <p><code>pipelock posture verify</code> and <code>pipelock verify-install</code> support repeatable evaluation and CI gates.</p>
                 <p class="enterprise-evidence-meta">CI gate: exit code 0 / non-zero</p>
               </div>
@@ -348,7 +348,7 @@
             <div class="enterprise-evidence-item">
               <div class="enterprise-evidence-key">Artifact 05</div>
               <div>
-                <h4>Public proof surfaces</h4>
+                <h3>Public proof surfaces</h3>
                 <p>Public benchmark results, public docs, public mappings, and published release artifacts.</p>
                 <p class="enterprise-evidence-meta">Public: <a href="/proof/">/proof/</a> · <a href="/gauntlet/">/gauntlet/</a></p>
               </div>
@@ -356,7 +356,7 @@
           </div>
 
           <div class="enterprise-evidence-mappings">
-            <h4>Assess report mappings (v3.7.1)</h4>
+            <h3>Assess report mappings (v3.7.1)</h3>
             <div class="enterprise-evidence-pills">
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/internal/report/compliance/owasp_agentic.go" target="_blank" rel="noopener noreferrer">OWASP Agentic Top 10</a>
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/internal/report/compliance/owasp_mcp.go" target="_blank" rel="noopener noreferrer">OWASP MCP Top 10</a>
@@ -366,7 +366,7 @@
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/internal/report/compliance/hipaa.go" target="_blank" rel="noopener noreferrer">HIPAA Security Rule</a>
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/internal/report/compliance/soc2.go" target="_blank" rel="noopener noreferrer">SOC 2</a>
             </div>
-            <h4>Published documentation mappings (v3.7.1)</h4>
+            <h3>Published documentation mappings (v3.7.1)</h3>
             <div class="enterprise-evidence-pills">
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-llm-top10-mapping.md" target="_blank" rel="noopener noreferrer">OWASP LLM Top 10</a>
               <a class="enterprise-evidence-pill" href="https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-agentic-top15-mapping.md" target="_blank" rel="noopener noreferrer">OWASP Agentic AI Threats and Mitigations</a>

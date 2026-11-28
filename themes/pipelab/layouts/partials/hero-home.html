@@ -69,10 +69,10 @@
             <span class="hp-term-title">install</span>
           </div>
           <div class="hp-term-body">
-            <button type="button" class="hp-term-row" data-cmd-copy data-event="hero_copy_install" data-event-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text" id="hp-hero-cmd">{{ (index (partial "install/methods.html" (dict "only" (slice "go"))) 0).command }}</span></button>
-            <button type="button" class="hp-term-row" data-cmd-copy data-event="hero_copy_claude" data-event-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span><span class="comment">   # protect Claude Code</span></button>
-            <button type="button" class="hp-term-row" data-cmd-copy data-event="hero_copy_mcp" data-event-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock mcp proxy -- ./mcp-server</span><span class="comment">   # wrap a stdio MCP server</span></button>
-            <button type="button" class="hp-term-row" data-cmd-copy data-event="hero_copy_verify" data-event-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span><span class="comment">   # verify offline</span></button>
+            <button type="button" class="hp-term-row" data-cmd-copy data-copy-kind="install" data-copy-source="hero_install" data-copy-placement="hero-terminal" data-copy-value="go"><span class="prompt">$ </span><span class="cmd-text" id="hp-hero-cmd">{{ (index (partial "install/methods.html" (dict "only" (slice "go"))) 0).command }}</span></button>
+            <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_claude" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span><span class="comment">   # protect Claude Code</span></button>
+            <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_mcp" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock mcp proxy -- ./mcp-server</span><span class="comment">   # wrap a stdio MCP server</span></button>
+            <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_verify" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span><span class="comment">   # verify offline</span></button>
           </div>
           <p class="hp-hero-foot">{{ (index (partial "install/methods.html" (dict "only" (slice "go"))) 0).note }}</p>
         </div>
@@ -91,7 +91,7 @@
     <aside class="receipt-constellation-detail hp-receipt-detail ph-no-capture" data-constellation-detail hidden role="region" aria-label="Receipt details" tabindex="-1">
       <button type="button" class="receipt-constellation-close" data-constellation-close aria-label="Close receipt details">&times;</button>
       <p class="receipt-constellation-verdict" data-detail-verdict></p>
-      <h3 data-detail-title></h3>
+      <p class="receipt-constellation-title" data-detail-title></p>
       <dl>
         <div><dt>Chain record</dt><dd data-detail-sequence></dd></div>
         <div><dt>Transport</dt><dd data-detail-transport></dd></div>

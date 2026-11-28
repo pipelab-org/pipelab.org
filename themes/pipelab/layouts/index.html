@@ -116,7 +116,7 @@
             <span class="hp-term-title" id="hp-ide-title">claude-code</span>
             <button class="hp-term-copy" type="button" id="hp-ide-copy"
                     data-copy-target="#hp-ide-cmd"
-                    data-event="ide_copy_install" data-event-placement="ide-tabs">copy</button>
+                    data-copy-source="ide_setup" data-copy-placement="ide-tabs" data-copy-value="claude-code">copy</button>
           </div>
           <div class="hp-term-body">
             {{ $sourceInstall := index (partial "install/methods.html" (dict "only" (slice "go"))) 0 }}

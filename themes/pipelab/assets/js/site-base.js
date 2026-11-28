@@ -53,6 +53,35 @@
     }
   };
 
+  var captureEvent = function (eventName, properties) {
+    if (!eventName) return;
+    if (typeof window.posthogReady === 'function') {
+      window.posthogReady(function (posthog) {
+        if (posthog && typeof posthog.capture === 'function') {
+          posthog.capture(eventName, properties);
+        }
+      });
+    }
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, properties);
+    }
+  };
+
+  var snapshotCopyEvent = function (trigger, defaultSource, defaultPlacement) {
+    if (!trigger) return null;
+    var kind = trigger.getAttribute('data-copy-kind') === 'install' ? 'install' : 'command';
+    var eventName = kind === 'install' ? 'install_copy' : 'command_copy';
+    var properties = {
+      source_path: window.location.pathname,
+      copy_source: trigger.getAttribute('data-copy-source') || defaultSource
+    };
+    var placement = trigger.getAttribute('data-copy-placement') || trigger.getAttribute('data-event-placement') || defaultPlacement;
+    if (placement) properties.placement = placement;
+    var value = trigger.getAttribute('data-copy-value') || trigger.getAttribute('data-event-value');
+    if (value) properties.value = value;
+    return { eventName: eventName, properties: properties };
+  };
+
   // Trigger events: explicit interactions only. mousemove is omitted so
   // a cursor that happens to be over the viewport during a headless
   // Lighthouse run can't accidentally fire the loader before TBT closes.
@@ -145,17 +174,6 @@
           return;
         }
 
-        var captureEvent = function (eventName, properties) {
-          if (typeof window.posthogReady !== 'function') return;
-          window.posthogReady(function (posthog) {
-            if (posthog && typeof posthog.capture === 'function') {
-              posthog.capture(eventName, properties);
-            }
-          });
-          if (typeof window.gtag === 'function') {
-            window.gtag('event', eventName, properties);
-          }
-        };
         var isButton = link.classList && (link.classList.contains('btn') || link.classList.contains('button'));
         var ctaAncestor = link.closest && link.closest('.article-cta, .section-cta, .hero-buttons, .pricing-cta, .cta, [data-cta]');
         if (target.origin === window.location.origin) {
@@ -332,8 +350,10 @@
       if (!row) return;
       var textEl = row.querySelector('.cmd-text');
       var text = (textEl ? textEl.textContent : row.textContent).replace(/^\$\s*/, '').trim();
+      var copyEvent = snapshotCopyEvent(row, 'command_row', 'inline-command');
       writeClipboard(text).then(function () {
         row.classList.add('cmd-copied');
+        if (copyEvent) captureEvent(copyEvent.eventName, copyEvent.properties);
         window.setTimeout(function () { row.classList.remove('cmd-copied'); }, 1400);
       }).catch(function () {});
     });
@@ -345,9 +365,11 @@
       if (!code) return;
       var text = commandTextFrom(button.parentElement, code);
       if (!text) return;
+      var copyEvent = snapshotCopyEvent(button, 'code_block', 'article-code');
       writeClipboard(text).then(function () {
         button.classList.add('cmd-copied');
         button.setAttribute('aria-label', 'Copied');
+        if (copyEvent) captureEvent(copyEvent.eventName, copyEvent.properties);
         window.setTimeout(function () {
           button.classList.remove('cmd-copied');
           button.setAttribute('aria-label', 'Copy command');
@@ -362,13 +384,21 @@
       var target = document.querySelector(copyButton.getAttribute('data-copy-target'));
       if (!target) return;
 
-      var originalLabel = copyButton.getAttribute('data-copy-label') || copyButton.textContent;
+      var originalLabel = copyButton.getAttribute('data-copy-label');
+      if (!originalLabel) {
+        originalLabel = copyButton.textContent;
+        copyButton.setAttribute('data-copy-label', originalLabel);
+      }
       var copiedLabel = copyButton.getAttribute('data-copied-label') || 'copied';
+      var copyEvent = snapshotCopyEvent(copyButton, 'copy_target', 'inline-command');
 
       writeClipboard((target.textContent || '').trim())
         .then(function () {
+          copyButton.classList.add('is-copied');
           copyButton.textContent = copiedLabel;
+          if (copyEvent) captureEvent(copyEvent.eventName, copyEvent.properties);
           window.setTimeout(function () {
+            copyButton.classList.remove('is-copied');
             copyButton.textContent = originalLabel;
           }, 1400);
         })
@@ -406,6 +436,8 @@
   document.addEventListener('click', function (event) {
     var source = event.target;
     if (!source || !source.closest) return;
+    // Copy controls emit install_copy / command_copy only after clipboard write succeeds.
+    if (source.closest('[data-cmd-copy], [data-code-copy], [data-copy-target]')) return;
 
     var el = source.closest('[data-event]');
     var eventName = null;
@@ -434,16 +466,6 @@
 
     if (!eventName) return;
 
-    if (typeof window.posthogReady === 'function') {
-      window.posthogReady(function (posthog) {
-        if (posthog && typeof posthog.capture === 'function') {
-          posthog.capture(eventName, params);
-        }
-      });
-    }
-
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, params);
-    }
+    captureEvent(eventName, params);
   }, true);
 })();

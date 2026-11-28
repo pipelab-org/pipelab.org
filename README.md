@@ -1,6 +1,8 @@
 # pipelab.org
 
-The PipeLab website: a Hugo site served by the Cloudflare Worker in `src/worker.js`.
+The PipeLab website ([pipelab.org](https://pipelab.org/)): a Hugo site served by the Cloudflare Worker in `src/worker.js`.
+
+Key public pages: [Pipelock](https://pipelab.org/pipelock/) · [Install](https://pipelab.org/install/) · [Learn](https://pipelab.org/learn/) · [Compare](https://pipelab.org/compare/) · [Proof](https://pipelab.org/proof/) · [Playground](https://pipelab.org/playground/)
 
 ## Contributing
 

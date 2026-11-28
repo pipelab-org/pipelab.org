@@ -293,6 +293,24 @@ for (const file of htmlFiles) {
     if (h1Count !== 1) {
       issues.push(`${route}: expected exactly one h1, found ${h1Count}`);
     }
+
+    const mainCount = (scrubbedHtml.match(/<main\b/gi) || []).length;
+    if (mainCount !== 1) {
+      issues.push(`${route}: expected exactly one <main> landmark, found ${mainCount}`);
+    }
+
+    const headingLevels = [...scrubbedHtml
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<template[\s\S]*?<\/template>/gi, " ")
+      .matchAll(/<h([1-6])\b/gi)]
+      .map(([, level]) => Number(level));
+    for (let i = 1; i < headingLevels.length; i += 1) {
+      if (headingLevels[i] > headingLevels[i - 1] + 1) {
+        issues.push(`${route}: heading level skips from h${headingLevels[i - 1]} to h${headingLevels[i]}`);
+        break;
+      }
+    }
   }
 
   if (reportSeoNotices && indexable && title && title.length < 50) {
@@ -326,6 +344,16 @@ for (const file of htmlFiles) {
       }
 
       checkSchemaProperties(data, route, index, issues);
+
+      if (data?.["@type"] === "BreadcrumbList" && Array.isArray(data.itemListElement)) {
+        for (let i = 1; i < data.itemListElement.length; i += 1) {
+          const prevName = normalizeText(data.itemListElement[i - 1]?.name || "");
+          const currName = normalizeText(data.itemListElement[i]?.name || "");
+          if (prevName && currName && prevName === currName) {
+            issues.push(`${route}: BreadcrumbList repeats adjacent item "${currName}"`);
+          }
+        }
+      }
 
       if (data?.["@type"] !== "FAQPage" || !Array.isArray(data.mainEntity)) {
         continue;
@@ -364,6 +392,9 @@ for (const file of htmlFiles) {
   for (const match of scrubbedHtml.matchAll(/<img\b[^>]*>/gi)) {
     if (!/\salt=("[^"]*"|'[^']*')/i.test(match[0])) {
       issues.push(`${route}: image missing alt text`);
+    }
+    if (indexable && (!/\swidth=("[^"]+"|'[^']+')/i.test(match[0]) || !/\sheight=("[^"]+"|'[^']+')/i.test(match[0]))) {
+      issues.push(`${route}: indexable image missing explicit width/height`);
     }
   }
 

@@ -23,6 +23,7 @@
   <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}">
   {{ end }}
   {{ if .Params.robots }}<meta name="robots" content="{{ .Params.robots }}">
+  {{ else if eq .Kind "404" }}<meta name="robots" content="noindex, follow">
   {{ else if or (eq .Kind "taxonomy") (eq .Kind "term") }}<meta name="robots" content="noindex, follow">{{ end }}
   <meta name="theme-color" content="#09090b">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -111,7 +112,9 @@
     },
     "publisher": {
       "@type": "Organization",
+      "@id": "{{ .Site.BaseURL }}#organization",
       "name": "PipeLab",
+      "url": "{{ .Site.BaseURL }}",
       "logo": {
         "@type": "ImageObject",
         "url": "{{ .Site.BaseURL }}favicon-512x512.png"
@@ -191,7 +194,9 @@
     },
     "publisher": {
       "@type": "Organization",
+      "@id": "{{ .Site.BaseURL }}#organization",
       "name": "PipeLab",
+      "url": "{{ .Site.BaseURL }}",
       "logo": {
         "@type": "ImageObject",
         "url": "{{ .Site.BaseURL }}favicon-512x512.png"
@@ -245,7 +250,9 @@
     },
     "publisher": {
       "@type": "Organization",
+      "@id": {{ (printf "%s#organization" .Site.BaseURL) | jsonify | safeJS }},
       "name": "PipeLab",
+      "url": {{ .Site.BaseURL | jsonify | safeJS }},
       "logo": {
         "@type": "ImageObject",
         "url": {{ (printf "%sfavicon-512x512.png" .Site.BaseURL) | jsonify | safeJS }}
@@ -271,7 +278,9 @@
     },
     "publisher": {
       "@type": "Organization",
+      "@id": {{ (printf "%s#organization" .Site.BaseURL) | jsonify | safeJS }},
       "name": "PipeLab",
+      "url": {{ .Site.BaseURL | jsonify | safeJS }},
       "logo": {
         "@type": "ImageObject",
         "url": {{ (printf "%sfavicon-512x512.png" .Site.BaseURL) | jsonify | safeJS }}
@@ -297,7 +306,9 @@
     },
     "publisher": {
       "@type": "Organization",
+      "@id": {{ (printf "%s#organization" .Site.BaseURL) | jsonify | safeJS }},
       "name": "PipeLab",
+      "url": {{ .Site.BaseURL | jsonify | safeJS }},
       "logo": {
         "@type": "ImageObject",
         "url": {{ (printf "%sfavicon-512x512.png" .Site.BaseURL) | jsonify | safeJS }}
@@ -476,12 +487,12 @@
         "position": 2,
         "name": "Blog",
         "item": "{{ .Site.BaseURL }}blog/"
-      },
+      }{{ if not .IsSection }},
       {
         "@type": "ListItem",
         "position": 3,
         "name": "{{ .Title }}"
-      }{{ else if eq .Section "compare" }},
+      }{{ end }}{{ else if eq .Section "compare" }},
       {
         "@type": "ListItem",
         "position": 2,

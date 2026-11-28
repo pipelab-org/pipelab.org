@@ -165,7 +165,7 @@
             <p class="assess-demo-ribbon assess-demo-ribbon-audit">
               <span class="assess-demo-ribbon-dot" aria-hidden="true"></span>Runtime Forensics
             </p>
-            <h4>/assess/demo-egress-report/</h4>
+            <h3>/assess/demo-egress-report/</h3>
             <p>The HTML page <code>pipelock report</code> generates. Activity timeline, top domains, MITRE ATT&amp;CK mapping, full evidence appendix. Critical events at the top.</p>
             <span class="assess-demo-open">Open demo →</span>
           </div>
@@ -182,7 +182,7 @@
             <p class="assess-demo-ribbon assess-demo-ribbon-assess">
               <span class="assess-demo-ribbon-dot" aria-hidden="true"></span>Security Assessment · Paid
             </p>
-            <h4>/assess/demo-assessment/</h4>
+            <h3>/assess/demo-assessment/</h3>
             <p>A full Ed25519-signed evidence bundle generated with Pipelock 3.6.0: letter grade, scenario results, category scores, framework mappings, evidence appendix and signature block. Counts reflect that run.</p>
             <span class="assess-demo-open">Open demo →</span>
           </div>
@@ -201,7 +201,7 @@
             <p class="assess-demo-ribbon assess-demo-ribbon-summary">
               <span class="assess-demo-ribbon-dot" aria-hidden="true"></span>Security Assessment · Free
             </p>
-            <h4>/assess/demo-summary/</h4>
+            <h3>/assess/demo-summary/</h3>
             <p>A signed free summary generated with Pipelock 3.6.0: coverage scores, finding totals, and per-server posture.</p>
             <span class="assess-demo-open">Open demo →</span>
           </div>
@@ -323,7 +323,7 @@ $ pipelock assess verify my-assessment/</code></pre>
       <div class="assess-stack-3">
         <article class="assess-what" data-fx="reveal spotlight tilt">
           <p class="assess-what-stat" data-fx="count">{{ $stats.simulate_scenarios }}</p>
-          <h4>Attack scenarios</h4>
+          <h3>Attack scenarios</h3>
           <p>Adversarial inputs run against your live config. Tool poisoning, system-prompt override, base64-wrapped DLP, SSRF to private CIDRs, encoded JWT exfil, prompt-injection responses, MCP frame abuse, and more. Each scenario is a pass/fail with a sample payload kept in the bundle.</p>
           <div class="assess-chips">
             <span class="assess-chip">tool-poisoning</span>
@@ -337,7 +337,7 @@ $ pipelock assess verify my-assessment/</code></pre>
 
         <article class="assess-what" data-fx="reveal spotlight tilt">
           <p class="assess-what-stat" data-fx="count">{{ $stats.assess_config_categories }}</p>
-          <h4>Config categories</h4>
+          <h3>Config categories</h3>
           <p>The hardening checklist. Each category scores how your <code>pipelock.yaml</code> compares to a hardened baseline. Egress allowlist scope, per-agent budgets, kill-switch wiring, rule-bundle freshness, fail-closed defaults, A2A scanning depth.</p>
           <div class="assess-chips">
             <span class="assess-chip">egress-allowlist</span>
@@ -351,7 +351,7 @@ $ pipelock assess verify my-assessment/</code></pre>
 
         <article class="assess-what" data-fx="reveal spotlight tilt">
           <p class="assess-what-stat" data-fx="count">{{ $stats.compliance_frameworks }}</p>
-          <h4>Compliance frameworks</h4>
+          <h3>Compliance frameworks</h3>
           <p>The paid bundle maps every finding into the controls auditors check. The full list ships with the binary and is reproduced in the demo summary page; each finding cites specific control IDs, not a generic "we comply" claim.</p>
           <div class="assess-chips">
             <a class="assess-chip" href="/learn/owasp-mcp-top10/">OWASP MCP Top 10</a>

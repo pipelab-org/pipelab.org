@@ -821,7 +821,7 @@
   .assess-demo-ribbon-assess .assess-demo-ribbon-dot { background: var(--accent); }
   .assess-demo-ribbon-summary .assess-demo-ribbon-dot { background: var(--text-dim); }
 
-  .assess-demo h4 {
+  .assess-demo h3 {
     font-family: var(--font-mono), monospace;
     font-size: 0.90625rem;
     margin: 0;
@@ -1177,7 +1177,7 @@
     gap: 0.875rem;
     min-width: 0;
 
-    h4 {
+    h3 {
       font-family: var(--font-mono), monospace;
       font-size: 0.875rem;
       margin: 0;

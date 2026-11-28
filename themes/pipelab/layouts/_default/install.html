@@ -37,7 +37,7 @@
           <span class="inst-term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="inst-term-title" id="inst-term-title">install &middot; {{ $first.short_label | lower }}</span>
         </div>
-        <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy aria-label="Copy the install command" data-event="install_copy" data-event-placement="install-hero"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
+        <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy data-copy-kind="install" data-copy-source="install_hero" data-copy-placement="install-hero" data-copy-value="{{ $first.id }}" aria-label="Copy the install command"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
         <div class="inst-term-body inst-term-binary" id="inst-term-binary" hidden>
           <p>Signed Linux, macOS, and Windows releases include checksums and provenance.</p>
           <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
@@ -70,7 +70,7 @@
           <h3>Put it in front of Claude Code</h3>
           <p>Wires Claude Code through the proxy and starts the scanner. <a href="/learn/claude-code-security/">Claude Code guide &rarr;</a></p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_claude" data-copy-placement="install-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">02</span>
@@ -78,7 +78,7 @@
           <h3>Wrap any stdio MCP server</h3>
           <p>The local subprocess servers most agents actually use, scanned both directions. <a href="/learn/mcp-proxy/">MCP proxy guide &rarr;</a></p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy aria-label="Copy: pipelock mcp proxy"><span class="prompt">$ </span><span class="cmd-text">pipelock mcp proxy -- ./mcp-server</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_mcp" data-copy-placement="install-runbook" aria-label="Copy: pipelock mcp proxy"><span class="prompt">$ </span><span class="cmd-text">pipelock mcp proxy -- ./mcp-server</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">03</span>
@@ -86,7 +86,7 @@
           <h3>Verify a real receipt</h3>
           <p>Configure receipt signing to produce signed evidence. The public replay gallery gives you a signed packet to check now. <a href="/learn/verify-a-receipt/">Verify a receipt &rarr;</a></p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_verify" data-copy-placement="install-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
       </li>
     </ol>
 

@@ -80,7 +80,7 @@ faq:
           <h3>Install the binary</h3>
           <p>Use Go here or choose Docker, Helm (OCI), Homebrew, or a signed release binary in the <a href="/install/">install guide &rarr;</a></p>
         </div>
-        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy aria-label="Copy the Pipelock install command"><span class="prompt">$ </span><span class="cmd-text">{{< install-cmd go >}}</span></button></div>
+        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy data-copy-kind="install" data-copy-source="pipelock_install" data-copy-placement="pipelock-runbook" data-copy-value="go" aria-label="Copy the Pipelock install command"><span class="prompt">$ </span><span class="cmd-text">{{< install-cmd go >}}</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">02</span>
@@ -88,7 +88,7 @@ faq:
           <h3>Route Claude Code</h3>
           <p>Wire one real agent through Pipelock. MCP servers and other agents have their own documented paths.</p>
         </div>
-        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
+        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy data-copy-source="pipelock_claude" data-copy-placement="pipelock-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">03</span>
@@ -96,7 +96,7 @@ faq:
           <h3>Verify a receipt</h3>
           <p>Configure receipt signing for your own traffic, or use the <a href="/playground/replay/">public replay archive</a> to verify one now.</p>
         </div>
-        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
+        <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy data-copy-source="pipelock_verify" data-copy-placement="pipelock-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
       </li>
     </ol>
     <nav class="pipelock-runbook-links" aria-label="Pipelock guides">
@@ -205,7 +205,7 @@ faq:
     <p class="pipelock-body-kicker">Evidence you can inspect</p>
     <h2 id="pipelock-evidence-title">See the decision. Check the signature.</h2>
     <p>The operator console keeps the scanner verdict, policy action, receipt timeline, and offline verification command together.</p>
-    <div class="pipelock-evidence-command pipelock-command"><button type="button" data-cmd-copy aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
+    <div class="pipelock-evidence-command pipelock-command"><button type="button" data-cmd-copy data-copy-source="pipelock_evidence_verify" data-copy-placement="pipelock-evidence" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
     <nav class="pipelock-evidence-actions" aria-label="Pipelock evidence"><a class="btn btn-primary" href="/proof/">Inspect the evidence</a><a class="btn btn-ghost" href="/assess/demo-assessment/">Open demo report</a></nav>
   </div>
   <a class="pipelock-evidence-visual" data-fx="spotlight" href="/img/dashboard/evidence-scorecard.png" target="_blank" rel="noopener noreferrer"><img src="/img/dashboard/evidence-scorecard.png" alt="Pipelock operator console showing a signed receipt timeline and per-session evidence scorecard" width="1920" height="1080" loading="lazy" decoding="async"><span>Operator console evidence view</span></a>

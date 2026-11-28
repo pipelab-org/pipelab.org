@@ -25,8 +25,8 @@
   <div class="section-divider"></div>
   <p class="article-cta-copy">{{ $copy }}</p>
   <div class="hero-buttons">
-    <a href="{{ $primaryHref }}" class="btn btn-primary">{{ $primaryLabel }}</a>
-    <a href="{{ $secondaryHref }}" class="btn btn-ghost">{{ $secondaryLabel }}</a>
+    <a href="{{ $primaryHref }}" class="btn btn-primary" data-event="cta_primary_click" data-event-placement="section-{{ .Section }}">{{ $primaryLabel }}</a>
+    <a href="{{ $secondaryHref }}" class="btn btn-ghost" data-event="cta_secondary_click" data-event-placement="section-{{ .Section }}">{{ $secondaryLabel }}</a>
   </div>
 </section>
 {{ end }}

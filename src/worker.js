@@ -571,7 +571,7 @@ async function handlePostResults(request, env) {
   if (!RESULTS_FIRST_PARTY_TOOLS.has(submittedTool)) {
     return jsonError(
       422,
-      "This page publishes Pipelock first-party run history only, and does not host results for other tools. Run the Agent Egress Bench corpus against your own tool and publish the result yourself. See https://github.com/luckyPipewrench/agent-egress-bench/blob/main/docs/RESULTS-USE.md"
+      "This page publishes Pipelock first-party run history only, and does not host results for other tools. Run the Agent Egress Bench corpus against your own tool and publish the result yourself. See https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md"
     );
   }
 
@@ -892,7 +892,11 @@ const apiWorker = {
       return handleGetResult(idMatch[1], env);
     }
 
-    // Cloudflare serves static assets before invoking this API-only Worker.
+    if (path.startsWith("/api/")) {
+      return jsonError(404, "Not Found");
+    }
+
+    // Cloudflare serves static assets and /404.html before invoking this API-only Worker.
     return new Response("Not Found", { status: 404 });
   },
 };
