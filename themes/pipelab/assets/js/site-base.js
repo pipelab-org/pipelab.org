@@ -53,6 +53,85 @@
     }
   };
 
+  var PENDING_EVENTS_KEY = 'pl-pending-events';
+  var PENDING_EVENTS_TTL_MS = 30000;
+  var PENDING_EVENTS_MAX = 5;
+
+  var isAnalyticsReady = function () {
+    if (!loaded) return false;
+    if (posthogKey && !(window.posthog && window.posthog.__loaded)) return false;
+    return true;
+  };
+
+  var isSameOriginSameTabNavigation = function (event, link) {
+    if (!link || !link.getAttribute) return false;
+    if (link.hasAttribute('download')) return false;
+    var targetAttr = (link.getAttribute('target') || '').trim().toLowerCase();
+    if (targetAttr && targetAttr !== '_self') return false;
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (typeof event.button === 'number' && event.button !== 0))) {
+      return false;
+    }
+    var href = link.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0 || href.indexOf('javascript:') === 0) {
+      return false;
+    }
+    try {
+      var target = new URL(href, window.location.href);
+      if (target.origin !== window.location.origin) return false;
+      if (target.pathname === window.location.pathname && target.search === window.location.search) return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  var queuePendingNavigationEvent = function (eventName, properties) {
+    if (!eventName) return false;
+    try {
+      var now = Date.now();
+      var raw = window.sessionStorage.getItem(PENDING_EVENTS_KEY);
+      var list = [];
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          list = parsed.filter(function (item) {
+            return item && item.eventName && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
+          });
+        }
+      }
+      list.push({ eventName: eventName, properties: properties || {}, ts: now });
+      if (list.length > PENDING_EVENTS_MAX) {
+        list = list.slice(list.length - PENDING_EVENTS_MAX);
+      }
+      window.sessionStorage.setItem(PENDING_EVENTS_KEY, JSON.stringify(list));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  var drainPendingNavigationEvents = function () {
+    var list = [];
+    try {
+      var raw = window.sessionStorage.getItem(PENDING_EVENTS_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(PENDING_EVENTS_KEY);
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || !parsed.length) return;
+      var now = Date.now();
+      list = parsed.filter(function (item) {
+        return item && item.eventName && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
+      });
+    } catch (e) {
+      return;
+    }
+    if (!list.length) return;
+    loadAnalytics();
+    for (var i = 0; i < list.length; i++) {
+      captureEvent(list[i].eventName, list[i].properties);
+    }
+  };
+
   var captureEvent = function (eventName, properties) {
     if (!eventName) return;
     if (typeof window.posthogReady === 'function') {
@@ -178,13 +257,17 @@
         var ctaAncestor = link.closest && link.closest('.article-cta, .section-cta, .hero-buttons, .pricing-cta, .cta, [data-cta]');
         if (target.origin === window.location.origin) {
           if (isButton || ctaAncestor) {
-            captureEvent('site_cta_click', {
+            var ctaProps = {
               source_path: window.location.pathname,
               source_title: document.title,
               target_path: target.pathname,
               target_hash: target.hash,
               link_text: (link.textContent || '').trim().slice(0, 200)
-            });
+            };
+            if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, link) && queuePendingNavigationEvent('site_cta_click', ctaProps)) {
+              return;
+            }
+            captureEvent('site_cta_click', ctaProps);
           }
           return;
         }
@@ -204,6 +287,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    drainPendingNavigationEvents();
     var navToggle = document.querySelector('.nav-toggle');
     if (navToggle) {
       var nav = navToggle.closest('.nav-container');
@@ -345,13 +429,21 @@
 
     // Click-to-copy commands: any [data-cmd-copy] element copies its
     // command text (minus the prompt) on click and flashes "copied".
+    var copyResetTimers = new WeakMap();
+    var copyAnnounceTimers = new WeakMap();
     document.addEventListener('click', function (event) {
       var row = event.target.closest('[data-cmd-copy]');
       if (!row) return;
+      var explicitText = row.getAttribute('data-copy-text');
       var textEl = row.querySelector('.cmd-text');
-      var text = (textEl ? textEl.textContent : row.textContent).replace(/^\$\s*/, '').trim();
+      var text = (explicitText !== null ? explicitText : (textEl ? textEl.textContent : row.textContent)).replace(/^\$\s*/, '').trim();
       var copyEvent = snapshotCopyEvent(row, 'command_row', 'inline-command');
       writeClipboard(text).then(function () {
+        var prevReset = copyResetTimers.get(row);
+        if (prevReset) window.clearTimeout(prevReset);
+        var prevAnnounce = copyAnnounceTimers.get(row);
+        if (prevAnnounce) window.clearTimeout(prevAnnounce);
+
         row.classList.add('cmd-copied');
         var statusEl = row.querySelector('[data-copy-status]');
         var originalStatus = null;
@@ -361,13 +453,31 @@
             originalStatus = statusEl.textContent;
             statusEl.setAttribute('data-copy-default', originalStatus);
           }
-          statusEl.textContent = 'Copied';
+          if (statusEl.textContent === 'Copied') {
+            statusEl.textContent = '';
+            var announceId = window.setTimeout(function () {
+              copyAnnounceTimers.delete(row);
+              if (row.classList.contains('cmd-copied')) {
+                statusEl.textContent = 'Copied';
+              }
+            }, 20);
+            copyAnnounceTimers.set(row, announceId);
+          } else {
+            statusEl.textContent = 'Copied';
+          }
         }
         if (copyEvent) captureEvent(copyEvent.eventName, copyEvent.properties);
-        window.setTimeout(function () {
+        var resetId = window.setTimeout(function () {
+          copyResetTimers.delete(row);
+          var pendingAnnounce = copyAnnounceTimers.get(row);
+          if (pendingAnnounce) {
+            window.clearTimeout(pendingAnnounce);
+            copyAnnounceTimers.delete(row);
+          }
           row.classList.remove('cmd-copied');
           if (statusEl && originalStatus) statusEl.textContent = originalStatus;
         }, 1400);
+        copyResetTimers.set(row, resetId);
       }).catch(function () {});
     });
 
@@ -478,6 +588,11 @@
     }
 
     if (!eventName) return;
+
+    var navLink = source.closest('a[href]');
+    if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, navLink) && queuePendingNavigationEvent(eventName, params)) {
+      return;
+    }
 
     captureEvent(eventName, params);
   }, true);
