@@ -359,7 +359,11 @@
   display: block;
   font-family: var(--font-mono), monospace;
   font-size: var(--fs-caption);
-  color: var(--text-dim);
+  color: var(--text-muted);
+}
+
+.first-run-cmd.cmd-copied .first-run-cmd-status {
+  color: var(--accent);
 }
 
 .first-run-note {

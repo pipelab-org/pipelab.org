@@ -353,8 +353,21 @@
       var copyEvent = snapshotCopyEvent(row, 'command_row', 'inline-command');
       writeClipboard(text).then(function () {
         row.classList.add('cmd-copied');
+        var statusEl = row.querySelector('[data-copy-status]');
+        var originalStatus = null;
+        if (statusEl) {
+          originalStatus = statusEl.getAttribute('data-copy-default');
+          if (!originalStatus) {
+            originalStatus = statusEl.textContent;
+            statusEl.setAttribute('data-copy-default', originalStatus);
+          }
+          statusEl.textContent = 'Copied';
+        }
         if (copyEvent) captureEvent(copyEvent.eventName, copyEvent.properties);
-        window.setTimeout(function () { row.classList.remove('cmd-copied'); }, 1400);
+        window.setTimeout(function () {
+          row.classList.remove('cmd-copied');
+          if (statusEl && originalStatus) statusEl.textContent = originalStatus;
+        }, 1400);
       }).catch(function () {});
     });
 

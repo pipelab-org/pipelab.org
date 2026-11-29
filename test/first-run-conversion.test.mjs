@@ -66,6 +66,9 @@ class FakeElement {
     if (selector === ".cmd-text") {
       return this.children.find((c) => c.classList.contains("cmd-text")) || null;
     }
+    if (selector === "[data-copy-status]") {
+      return this.children.find((c) => c.hasAttribute("data-copy-status")) || null;
+    }
     return null;
   }
 }
@@ -211,12 +214,18 @@ test("pricing and first-run CTAs emit distinct single events without duplicate s
       "data-copy-value": "go",
     },
   });
+  const statusSpan = new FakeElement("span", {
+    attrs: { "data-copy-status": "", "aria-live": "polite" },
+    textContent: "click to copy",
+  });
   const code = new FakeElement("code", {
     classes: ["cmd-text"],
     textContent: "git clone --branch v3.8.1 --depth 1 https://github.com/pipelab-org/pipelock.git\nmake -C pipelock install",
   });
+  copyBtn.appendChild(statusSpan);
   copyBtn.appendChild(code);
   await h.click(code);
+  assert.equal(statusSpan.textContent, "Copied");
 
   assert.deepEqual(
     h.posthogEvents.map((e) => [e.name, e.props.value || null, e.props.placement || null]),

@@ -21,7 +21,7 @@
 
   <div class="first-run-term">
     <button type="button" class="first-run-cmd" data-cmd-copy data-copy-kind="install" data-copy-source="{{ $source }}" data-copy-placement="{{ $placement }}" data-copy-value="{{ $first.id }}" aria-label="Copy Pipelock {{ $first.short_label }} install command">
-      <span class="first-run-cmd-label">{{ $first.short_label }} &middot; click to copy</span>
+      <span class="first-run-cmd-label">{{ $first.short_label }} &middot; <span class="first-run-cmd-status" data-copy-status aria-live="polite">click to copy</span></span>
       <code class="cmd-text">{{ $first.command }}</code>
     </button>
     {{- with $first.note }}
