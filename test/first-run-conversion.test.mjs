@@ -389,6 +389,24 @@ test("early same-tab navigation persists install_click and flushes once on desti
     ? wrongDest.windowObj.posthog.filter((entry) => Array.isArray(entry) && entry[0] === "capture")
     : [];
   assert.equal(wrongDestPh.length, 0);
+
+  // Non-HTML asset link (e.g. Solution Brief PDF) must not queue a pending HTML-page handoff.
+  const pdfStorage = createFakeStorage();
+  const pdfPage = createAnalyticsHarness({
+    pathname: "/enterprise/",
+    analyticsLoaded: false,
+    storage: pdfStorage,
+  });
+  const pdfLink = new FakeElement("a", {
+    attrs: {
+      href: "/enterprise/pipelock-solution-brief.pdf",
+      "data-event": "solution_brief_click",
+      "data-event-placement": "enterprise-hero",
+    },
+    textContent: "Download Solution Brief",
+  });
+  await pdfPage.click(pdfLink);
+  assert.equal(pdfStorage.getItem("pl-pending-events"), null);
 });
 
 test("rapid repeat copy cancels previous reset timer and re-mutates aria-live status", async () => {
