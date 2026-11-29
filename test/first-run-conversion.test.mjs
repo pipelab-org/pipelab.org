@@ -87,6 +87,7 @@ function createAnalyticsHarness({
   pathname = "/pricing/",
   clipboardShouldFail = false,
   analyticsLoaded = true,
+  gaLoaded = analyticsLoaded,
   storage = createFakeStorage(),
 } = {}) {
   const docListeners = new Map();
@@ -100,7 +101,11 @@ function createAnalyticsHarness({
 
   const document = {
     documentElement: {},
-    head: { appendChild() {} },
+    head: {
+      appendChild(el) {
+        if (gaLoaded && el && typeof el.onload === "function") el.onload();
+      },
+    },
     body: { appendChild() {}, removeChild() {} },
     title: "Test Page",
     getElementById(id) {
@@ -363,6 +368,27 @@ test("early same-tab navigation persists install_click and flushes once on desti
     ? page3.windowObj.posthog.filter((entry) => Array.isArray(entry) && entry[0] === "capture")
     : [];
   assert.equal(phQueued3.length, 0);
+
+  // Unrelated destination (/learn/) must NOT replay a pending /install/ event.
+  const unrelatedStorage = createFakeStorage();
+  const pageWithPending = createAnalyticsHarness({
+    pathname: "/pricing/",
+    analyticsLoaded: true,
+    gaLoaded: false, // PostHog ready, gtag.js still loading -> must still persist for GA4!
+    storage: unrelatedStorage,
+  });
+  await pageWithPending.click(installLink);
+  assert.equal(pageWithPending.posthogEvents.length, 0);
+  assert.ok(unrelatedStorage.getItem("pl-pending-events"));
+  const wrongDest = createAnalyticsHarness({
+    pathname: "/learn/",
+    analyticsLoaded: false,
+    storage: unrelatedStorage,
+  });
+  const wrongDestPh = Array.isArray(wrongDest.windowObj.posthog)
+    ? wrongDest.windowObj.posthog.filter((entry) => Array.isArray(entry) && entry[0] === "capture")
+    : [];
+  assert.equal(wrongDestPh.length, 0);
 });
 
 test("rapid repeat copy cancels previous reset timer and re-mutates aria-live status", async () => {

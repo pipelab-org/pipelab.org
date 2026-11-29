@@ -43,6 +43,7 @@
   // that need posthog.capture (e.g. 404 page hits): fn runs as soon as
   // posthog.init() completes — either now if loaded, or queued for later.
   var loaded = false;
+  var gaScriptLoaded = false;
   var posthogQueue = [];
   window.posthogReady = function (fn) {
     if (typeof fn !== 'function') return;
@@ -57,14 +58,21 @@
   var PENDING_EVENTS_TTL_MS = 30000;
   var PENDING_EVENTS_MAX = 5;
 
+  var normalizePath = function (p) {
+    if (!p) return '/';
+    return p.length > 1 && p.charAt(p.length - 1) === '/' ? p.slice(0, -1) : p;
+  };
+
   var isAnalyticsReady = function () {
     if (!loaded) return false;
     if (posthogKey && !(window.posthog && window.posthog.__loaded)) return false;
+    if (gaId && !gaScriptLoaded) return false;
     return true;
   };
 
   var isSameOriginSameTabNavigation = function (event, link) {
     if (!link || !link.getAttribute) return false;
+    if (event && event.defaultPrevented) return false;
     if (link.hasAttribute('download')) return false;
     var targetAttr = (link.getAttribute('target') || '').trim().toLowerCase();
     if (targetAttr && targetAttr !== '_self') return false;
@@ -79,14 +87,21 @@
       var target = new URL(href, window.location.href);
       if (target.origin !== window.location.origin) return false;
       if (target.pathname === window.location.pathname && target.search === window.location.search) return false;
+      if (/\.(pdf|zip|json|jsonl|tar|gz|txt|xml|md)$/i.test(target.pathname)) return false;
       return true;
     } catch (e) {
       return false;
     }
   };
 
-  var queuePendingNavigationEvent = function (eventName, properties) {
+  var queuePendingNavigationEvent = function (eventName, properties, link) {
     if (!eventName) return false;
+    var destPath = '';
+    try {
+      destPath = normalizePath(new URL(link.getAttribute('href'), window.location.href).pathname);
+    } catch (e) {
+      return false;
+    }
     try {
       var now = Date.now();
       var raw = window.sessionStorage.getItem(PENDING_EVENTS_KEY);
@@ -95,11 +110,11 @@
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           list = parsed.filter(function (item) {
-            return item && item.eventName && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
+            return item && item.eventName && item.destPath && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
           });
         }
       }
-      list.push({ eventName: eventName, properties: properties || {}, ts: now });
+      list.push({ eventName: eventName, properties: properties || {}, destPath: destPath, ts: now });
       if (list.length > PENDING_EVENTS_MAX) {
         list = list.slice(list.length - PENDING_EVENTS_MAX);
       }
@@ -112,6 +127,7 @@
 
   var drainPendingNavigationEvents = function () {
     var list = [];
+    var currentPath = normalizePath(window.location.pathname);
     try {
       var raw = window.sessionStorage.getItem(PENDING_EVENTS_KEY);
       if (!raw) return;
@@ -120,7 +136,7 @@
       if (!Array.isArray(parsed) || !parsed.length) return;
       var now = Date.now();
       list = parsed.filter(function (item) {
-        return item && item.eventName && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
+        return item && item.eventName && item.destPath === currentPath && typeof item.ts === 'number' && (now - item.ts) <= PENDING_EVENTS_TTL_MS;
       });
     } catch (e) {
       return;
@@ -179,6 +195,7 @@
       window.gtag('config', gaId);
       var ga = document.createElement('script');
       ga.async = true;
+      ga.onload = function () { gaScriptLoaded = true; };
       ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
       document.head.appendChild(ga);
     }
@@ -264,7 +281,7 @@
               target_hash: target.hash,
               link_text: (link.textContent || '').trim().slice(0, 200)
             };
-            if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, link) && queuePendingNavigationEvent('site_cta_click', ctaProps)) {
+            if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, link) && queuePendingNavigationEvent('site_cta_click', ctaProps, link)) {
               return;
             }
             captureEvent('site_cta_click', ctaProps);
@@ -590,7 +607,7 @@
     if (!eventName) return;
 
     var navLink = source.closest('a[href]');
-    if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, navLink) && queuePendingNavigationEvent(eventName, params)) {
+    if (!isAnalyticsReady() && isSameOriginSameTabNavigation(event, navLink) && queuePendingNavigationEvent(eventName, params, navLink)) {
       return;
     }
 
