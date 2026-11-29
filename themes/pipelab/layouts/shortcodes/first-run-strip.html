@@ -1,0 +1,43 @@
+{{- /* Inline first-run install and evaluation strip.
+     Renders the leading install method from data/install.yaml with PR #85's
+     success-gated install_copy instrumentation, plus explicit next actions.
+
+     Usage:
+       {{< first-run-strip mode="guide" source="open_source_ai_firewall_inline" >}}
+       {{< first-run-strip mode="compare" source="compare_iron_proxy_inline" >}}
+*/ -}}
+{{- $mode := .Get "mode" | default "guide" -}}
+{{- $source := .Get "source" | default (printf "%s_inline" $mode) -}}
+{{- $placement := cond (eq $mode "compare") "compare-inline" "guide-inline" -}}
+{{- $methods := partial "install/methods.html" (dict) -}}
+{{- $first := index $methods 0 -}}
+{{- $trialUrl := "https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L" -}}
+
+<aside class="first-run-strip" aria-label="{{ cond (eq $mode "compare") "Evaluate Pipelock" "Install Pipelock" }}">
+  <div class="first-run-head">
+    <p class="first-run-label">{{ cond (eq $mode "compare") "Evaluate Pipelock on your own traffic" "Run Pipelock locally" }}</p>
+    <p class="first-run-sub">{{ cond (eq $mode "compare") "Install the Apache-2.0 core from source, or start the 30-day Pro trial (no card, no automatic charge) for multiple named agent profiles." "Start with the pinned source build below, or pick Docker, Helm, Homebrew, or a signed release binary." }}</p>
+  </div>
+
+  <div class="first-run-term">
+    <button type="button" class="first-run-cmd" data-cmd-copy data-copy-kind="install" data-copy-source="{{ $source }}" data-copy-placement="{{ $placement }}" data-copy-value="{{ $first.id }}" aria-label="Copy Pipelock {{ $first.short_label }} install command">
+      <span class="first-run-cmd-label">{{ $first.short_label }} &middot; click to copy</span>
+      <code class="cmd-text">{{ $first.command }}</code>
+    </button>
+    {{- with $first.note }}
+    <p class="first-run-note">{{ . }}</p>
+    {{- end }}
+  </div>
+
+  <div class="first-run-actions">
+    {{- if eq $mode "compare" }}
+    <a href="{{ $trialUrl }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="compare-inline-trial" data-event-value="pro_trial">Try Pro free for 30 days</a>
+    <a href="/install/" class="btn btn-ghost" data-event="install_click" data-event-placement="compare-inline">All install options</a>
+    <a href="/learn/verify-a-receipt/" class="first-run-link" data-event="proof_verifier_click" data-event-placement="compare-inline">Verify a public receipt &rarr;</a>
+    {{- else }}
+    <a href="/install/" class="btn btn-primary" data-event="install_click" data-event-placement="guide-inline">Install &amp; client setup</a>
+    <a href="/pricing/#pro" class="btn btn-ghost" data-event="pricing_click" data-event-placement="guide-inline" data-event-value="pro_trial_info">Try Pro free (30 days)</a>
+    <a href="/learn/verify-a-receipt/" class="first-run-link" data-event="proof_verifier_click" data-event-placement="guide-inline">Verify a receipt &rarr;</a>
+    {{- end }}
+  </div>
+</aside>

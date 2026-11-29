@@ -38,6 +38,8 @@ The agent has credentials but no direct network path. The proxy has the network 
 
 [Pipelock](/pipelock/) is the open-source agent firewall that runs as an AI egress proxy on the network path between an agent and the internet, scanning HTTP, MCP, and WebSocket egress for credential leaks, prompt injection, SSRF, and tool poisoning. Those scanner claims are testable rather than asserted: the corpus, the [public methodology, and the known gaps](/proof/) are all published.
 
+{{< first-run-strip mode="guide" source="ai_egress_proxy_inline" >}}
+
 ## Why agents need egress control
 
 Traditional software makes predictable network calls. You can define its behavior at build time. AI agents are different.

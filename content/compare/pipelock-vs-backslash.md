@@ -44,6 +44,8 @@ faq:
 
 Pipelock is a binary you run in your own environment and inspect at runtime. Backslash is a platform you buy to govern AI tools on developer endpoints.
 
+{{< first-run-strip mode="compare" source="compare_backslash_inline" >}}
+
 ## Feature comparison
 
 | Feature | Pipelock | Backslash Security |

@@ -50,6 +50,8 @@ An agent egress firewall mediates supported traffic between an agent and externa
 
 Pipelock inspects supported mediated traffic, with checks and outcomes dependent on the path and configuration. HTTPS CONNECT payload inspection requires TLS interception; without it, the proxy sees only the destination hostname, not the path, query, or body. Network isolation or another containment control is needed to prevent direct proxy bypass. Detection can miss secrets or instructions, even on inspected paths. See [Pipelock](/pipelock/) for deployment options.
 
+{{< first-run-strip mode="guide" source="open_source_ai_firewall_inline" >}}
+
 ## What is an open source AI firewall?
 
 An open source AI firewall is a security tool with source code you can inspect. Depending on the project, it may check model inputs and outputs or mediate agent network and tool traffic for risks such as credential leaks and prompt injection.

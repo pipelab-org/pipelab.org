@@ -67,6 +67,8 @@ Pipelock is a self-hosted proxy for supported HTTP, WebSocket, and MCP paths, wi
 
 Runlayer’s [deployment documentation](https://docs.runlayer.com/deployment/overview) directs buyers to its account team for commercial terms; it doesn’t list a price. Pipelock's Apache-2.0 core is free. Pro adds named security profiles with separate policies and budgets. Enterprise adds central fleet governance. See [current Pipelock plans and pricing](/pricing/).
 
+{{< first-run-strip mode="compare" source="compare_runlayer_inline" >}}
+
 ## Feature comparison
 
 | Feature | Pipelock | Runlayer |

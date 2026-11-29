@@ -74,6 +74,8 @@ The 2026 agent firewall market splits into three camps. Network-allowlist firewa
 
 Pipelock sits in the content-inspection camp. It still needs network isolation around it, and it pairs cleanly with allowlists and MCP gateways when a deployment needs routing or identity controls too.
 
+{{< first-run-strip mode="guide" source="agent_firewall_inline" >}}
+
 ## The three camps of agent firewall
 
 The term is being used three ways right now. All three are legitimate. They catch different attacks, and serious deployments combine controls from each camp. This page treats every camp fairly because customers need to understand the trade-offs before picking tools.

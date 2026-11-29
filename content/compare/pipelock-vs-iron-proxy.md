@@ -68,6 +68,8 @@ faq:
 
 iron-proxy answers "may this leave, and with which credential?" Pipelock answers "what is in this traffic, and can I prove what I decided?" The two overlap more than they used to, and they still answer different questions.
 
+{{< first-run-strip mode="compare" source="compare_iron_proxy_inline" >}}
+
 ## Where they overlap now
 
 iron-proxy's recent releases moved onto surfaces Pipelock has covered for a while. MCP is first-class: a default-deny tool allowlist, `tools/call` denials returned as JSON-RPC errors, and `tools/list` filtering so denied tools never reach the agent's catalog. The LLM Judge transform asks a model for an allow or deny decision on outbound HTTP requests. The control plane handles enrollment, fleet policy, and audit search.

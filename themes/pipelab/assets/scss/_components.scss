@@ -290,6 +290,110 @@
   }
 }
 
+.first-run-strip {
+  margin: 2rem 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid rgba(0, 229, 160, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.first-run-label {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-code);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.first-run-sub {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.first-run-term {
+  margin-bottom: 1rem;
+}
+
+.first-run-cmd {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(0, 229, 160, 0.22);
+  border-radius: 10px;
+  background: rgba(7, 9, 10, 0.86);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(0, 229, 160, 0.55);
+  }
+
+  &.cmd-copied {
+    border-color: var(--accent);
+  }
+
+  code {
+    display: block;
+    margin-top: 0.35rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: var(--font-mono), monospace;
+    font-size: var(--fs-code);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+.first-run-cmd-label {
+  display: block;
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.first-run-note {
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+.first-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  @media (max-width: $bp-mobile) {
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+.first-run-link {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-code);
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
 // Proof strip
 .proof-strip {
   display: grid;
