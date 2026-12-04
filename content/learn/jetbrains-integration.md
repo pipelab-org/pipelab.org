@@ -13,7 +13,7 @@ howto_steps:
   - name: Restart the IDE
     text: Restart IntelliJ IDEA, PyCharm, WebStorm, GoLand, or the JetBrains IDE you use so the updated MCP config loads.
   - name: Verify coverage
-    text: Run pipelock discover or pipelock verify-install to confirm the wrapped MCP path is active.
+    text: Run pipelock discover. A wrapper that points at this Pipelock binary shows as unconfirmed, while a wrapper that uses a relative path, a missing file or a different Pipelock binary shows as unprotected, so check the details in the report for anything else. discover exits 1 while any server is unconfirmed, because a config file shows what is configured, not what the IDE actually launched. See the pipelock discover reference (https://github.com/pipelab-org/pipelock/blob/main/docs/cli/discover.md) for details.
 faq:
   - q: "What does Pipelock's JetBrains integration do?"
     a: "Pipelock wraps Junie MCP server configurations in ~/.junie/mcp/mcp.json through its MCP proxy. Every tool call, tool response, and tool description is scanned bidirectionally for credential leaks ({{stat:dlp_patterns}} DLP patterns), prompt injection (response-scanning patterns with 6-pass normalization), and tool poisoning (full-schema inspection). Works with IntelliJ IDEA, PyCharm, WebStorm, GoLand, and any JetBrains IDE that uses Junie."
@@ -57,7 +57,7 @@ pipelock jetbrains install
 # Restart your JetBrains IDE
 ```
 
-Verify protection with `pipelock discover`.
+Verify with `pipelock discover`. A wrapper that points at this Pipelock binary shows as `unconfirmed`, while a wrapper that uses a relative path, a missing file or a different Pipelock binary shows as `unprotected`, so check the details in the report for anything else. `discover` exits `1` while any server is unconfirmed. Since Pipelock v3.8, a wrapper found in a config file is not counted as protected, because a config file shows what is configured, not what the IDE actually launched. See the [discover reference](https://github.com/pipelab-org/pipelock/blob/main/docs/cli/discover.md) for details.
 
 ## What Gets Scanned
 
