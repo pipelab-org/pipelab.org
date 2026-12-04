@@ -162,9 +162,11 @@ node dist/src/cli.js receipt path/to/golden/01-allow-clean-get.json --key "$TEST
 cd sdk/verifiers/rust && cargo build --release
 ./target/release/pipelock-verifier-rs receipt path/to/golden/01-allow-clean-get.json --key "$TEST_KEY"
 
-# Python (separate repo)
+# Python (separate repo). Run from agent-egress-bench/receipts/v0/conformance,
+# the same directory as the Go example above, with TEST_KEY set as there.
 pip install pipelock-verify
-pipelock-verify path/to/golden/01-allow-clean-get.json
+pipelock-verify golden/01-allow-clean-get.json --key "$TEST_KEY"
+echo "exit: $?"     # 0, prints "OK: golden/01-allow-clean-get.json"
 ```
 
 If a verifier disagrees with the others on any fixture, the disagreement

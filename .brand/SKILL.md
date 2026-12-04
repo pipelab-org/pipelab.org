@@ -49,7 +49,7 @@ When the scanner cannot decide, it drops the request. Call this **fail-closed**,
 - **Dependencies:** Use `direct_deps` from `data/stats.yaml`; don't keep a second count here. There's no separate runtime service or model dependency.
 - **Capability separation:** limit the proxy to the access its configured functions need. Leak detection can retain selected environment and configured secret-file values in memory; treat the proxy and those inputs as sensitive. Proxy scanning covers routed traffic; supported Linux containment can block direct egress when configured and its live restrictions are verified.
 - **Fail-closed:** timeouts, parse failures, and malformed inputs block on mediated enforcement paths. Do not extend this claim to traffic that bypasses Pipelock.
-- **Evidence:** Ed25519-signed decision records and signed YAML rule bundles, hot-reloadable.
+- **Evidence:** mediator-signed action receipts from outside the agent trust boundary and signed YAML rule bundles, hot-reloadable.
 - **Stack:** HTTP/1.1, HTTP/2, WebSocket, MCP, and A2A where documented.
 - **Pricing:** The Apache 2.0 scanner is free without per-agent metering; Community has one default security profile. Pro is $49/mo Founding ($99/mo standard). Enterprise is $25k/yr, with a $5k evaluation and limited $15k design-partner offer.
 - **Apache 2.0 promise:** community forever, no clawbacks.

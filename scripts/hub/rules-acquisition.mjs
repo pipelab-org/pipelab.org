@@ -92,9 +92,10 @@ export function acquireRulesObjects(directory, { number, base, head }) {
   });
   const fetch = (args, maxBytes, failure, input) => {
     // Keep the transfer packed even for small fetches, and cap each file
-    // before Git can write it. The indexer inherits the same limit.
+    // before Git can write it. The indexer inherits the same limit. SIGXFSZ
+    // is ignored so an oversized write fails with EFBIG instead of dumping core.
     try {
-      execFileSync("bash", ["-pc", 'set +o posix; ulimit -f "$1" || exit; shift; exec git "$@"',
+      execFileSync("bash", ["-pc", 'set +o posix; trap "" XFSZ; ulimit -f "$1" || exit; shift; exec git "$@"',
         "rules-fetch", String(Math.ceil(maxBytes / 1024)), ...isolatedGit,
         "-c", "fetch.fsckObjects=true", "-c", "fetch.unpackLimit=1",
         "-C", repository, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",

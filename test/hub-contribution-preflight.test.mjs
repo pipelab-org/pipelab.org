@@ -460,7 +460,7 @@ test("Rules PR acquisition fetches only selected blobs before offline preflight"
     '    GIT_ALLOW_PROTOCOL=file exec git -c "url.file://$HUB_STUB_DIR.insteadOf=https://github.com/pipelab-org/pipelock-rules" "$@" < "$HUB_STUB_DIR/send";;',
     '  *" fetch "*)',
     `    if [ "$HUB_STUB_FETCH_OUTAGE" = "1" ]; then printf '%s\\n' 'error: RPC failed; HTTP 503 curl 22 Internal Server Error' >&2; exit 128; fi`,
-    '    if [ "$HUB_STUB_OVERRUN" = 1 ]; then truncate -s 7340033 "$HUB_STUB_DIR/pack-probe" || exit; fi',
+    '    if [ "$HUB_STUB_OVERRUN" = 1 ]; then truncate -s 7340033 "$HUB_STUB_DIR/pack-probe"; s=$?; echo "$s" > "$HUB_STUB_DIR/overrun-status"; [ "$s" = 0 ] || exit "$s"; fi',
     '    GIT_ALLOW_PROTOCOL=file exec git -c "url.file://$HUB_STUB_DIR.insteadOf=https://github.com/pipelab-org/pipelock-rules" "$@";;',
     '  *) exec git "$@";;',
     "esac",
@@ -540,6 +540,8 @@ test("Rules PR acquisition fetches only selected blobs before offline preflight"
   assert.equal(overrun.code, 1);
   assert.equal(failed(overrun.report), "rules-acquisition");
   assert.match(overrun.report.steps["rules-acquisition"].evidence, /within the metadata limit/);
+  // The over-limit write must fail with EFBIG (status 1), not die by SIGXFSZ (128 + 25).
+  assert.equal(readFileSync(path.join(directory, "overrun-status"), "utf8").trim(), "1");
   assert.throws(() => readFileSync(wanted), { code: "ENOENT" });
 
   git("update-ref", "refs/heads/main", head);
