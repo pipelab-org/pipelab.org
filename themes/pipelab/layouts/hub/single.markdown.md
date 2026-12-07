@@ -36,7 +36,7 @@ License: {{ partial "hub-md-label.html" $l.license }}
 
 {{ partial "hub-md-label.html" $l.evidence.pipelock_version }}
 
-{{ partial "hub-md-text.html" $l.evidence.method }}{{ else }}Evidence not supplied.{{ end }}
+{{ partial "hub-md-text.html" $l.evidence.method }}{{ else }}No test report was supplied for this listing as a whole.{{ with partial "hub-evidence-recipe.html" . }} [Read the related recipe’s scoped evidence]({{ (.OutputFormats.Get "html").Permalink }}#evidence).{{ end }}{{ end }}
 
 {{ if .Params.hub.conformance -}}
 {{ with .OutputFormats.Get "html" -}}
@@ -87,4 +87,5 @@ PipeLab doesn't review these external destinations.
 {{ end }}
 
 {{ end -}}
+{{ if eq .Params.hub.path "contribute/" }}{{ partial "hub-contribute.markdown" . }}{{ end }}
 {{ partial "hub-facts.markdown" . }}

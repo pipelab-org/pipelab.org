@@ -1,23 +1,23 @@
 ---
 title: "Privacy Policy"
 subtitle: "What we collect, what we don't, and why."
-description: "Pipelock privacy policy. No telemetry, no analytics in the product. Minimal data collection for license delivery and support."
-lastmod: 2026-09-07
+description: "Privacy policy for Pipelock, pipelab.org and the PipeLab Hub. Covers product data, website analytics, billing, submissions and reports."
+lastmod: 2026-11-21
 suppress_published: true
 disable_cta: true
 ---
 
-*Last updated: September 7, 2026*
+*Last updated: November 21, 2026*
 
-This policy covers pipelab.org (the website) and Pipelock (the software). The Waldrep Family LLC ("we", "us") operates both.
+This policy covers pipelab.org (the website), including the PipeLab Hub, and Pipelock (the software). The Waldrep Family LLC ("we", "us") operates both.
 
-The short version: Pipelock the product collects nothing and sends nothing to us. The website and billing collect the minimum needed to deliver your license and process payments.
+The short version: Pipelock has no telemetry or product analytics, and license verification is offline. User-requested downloads contact our website. The website uses analytics, billing uses payment information, and the Hub processes public submissions and private reports as described below.
 
 ## What Pipelock (the Product) Collects
 
-Nothing is sent to us. No telemetry. No analytics. No usage tracking. No crash reports. No phone-home. No network calls to our servers. License verification is fully offline using Ed25519 signature checks against a public key embedded in the binary.
+Pipelock has no telemetry, product analytics, usage tracking or crash reporting. License verification is fully offline using Ed25519 signature checks against a public key embedded in the binary. When you use Pipelock to download rule packs from our website, that request can appear in the hosting and CDN logs described under "What We Collect on This Website." That download is not product telemetry, and it does not by itself run the browser analytics described there.
 
-Your agent traffic stays on your machine. We never see it.
+Pipelock processes mediated traffic on your infrastructure and forwards permitted requests to their destinations. It does not send us copies of that traffic for telemetry.
 
 ### What Pipelock Generates Locally
 
@@ -30,7 +30,7 @@ Pipelock runs on your infrastructure and may generate the following data locally
 - **Session profiling data.** Behavioral scores for agent sessions (request patterns, scan hit rates) used for anomaly detection. Processed in memory per session. Persisted only if you enable logging.
 - **Prometheus metrics.** Aggregate counters and histograms exposed on a local endpoint for monitoring. No personally identifiable information.
 
-All of this data stays on your machine unless you explicitly configure forwarding (webhook, syslog) to an external destination. We never receive, access, or process any of it.
+Locally generated logs and reports remain in your environment unless you configure an external destination (webhook, syslog) or share them, including with us for support.
 
 You are responsible for the security and retention of locally generated data and for any data you forward to external systems.
 
@@ -44,7 +44,7 @@ When you purchase a paid subscription, we collect:
 
 ## What We Collect on This Website
 
-This website uses Google Analytics, PostHog, and Ahrefs Web Analytics to understand how visitors find and use the site. We measure page views, referral sources, device and browser trends, selected call-to-action clicks, outbound link clicks, and 404 page visits. Google Analytics sets cookies in your browser. We use session replay and heatmaps to understand how visitors move through the page layout. Session replay masks all form inputs, so anything you type into a form, such as your email or a message, is never recorded. We capture page interactions, scrolling, and clicks. We do not capture your keystrokes or the contents of any form field.
+This website uses Google Analytics, PostHog, and Ahrefs Web Analytics to understand how visitors find and use the site. We measure page views, referral sources, device and browser trends, selected call-to-action clicks, outbound link clicks, and 404 page visits. Google Analytics sets cookies in your browser. We use session replay and heatmaps to understand how visitors move through the page layout. Session replay is configured to mask form inputs and disable network-request capture. We capture page interactions, scrolling, and clicks.
 
 The interactive Pipelock Playground uses a separate, first-party session cookie to keep one anonymous visit together as a funnel. The demo itself sends only counts, booleans, bounded numbers, and short predefined categories to the playground broker. The broker rejects unknown fields, disables geolocation and person profiles, and then forwards accepted events to PostHog. On that path we do not send prompt text, agent output, verification artifacts, receipt contents, tokens, IP addresses, browser details, or arbitrary strings, and the events arrive from the broker rather than from your browser, so your address is not attached to them. The cookie expires when the browser session ends.
 
@@ -58,6 +58,14 @@ That covers our application and not the infrastructure underneath it. Our hostin
 
 If you email us, we keep the email conversation for support purposes.
 
+### PipeLab Hub
+
+Hub pages use the website analytics described above. Requests for Hub pages and files can appear in ordinary hosting and CDN request logs. Publishers' sites have their own privacy policies.
+
+Listings, removal notices, and submissions and issues in the public repository can be read by anyone. Public Git history can include contributor account names, commit names or emails and anything you put in the submission. Copies may persist in public history, forks and other archives.
+
+When you send a report, we use what you send to respond, apply the Hub policies and comply with legal obligations. A copyright notice or counter-notice can contain contact details, a signature and other identifying information. When we remove material because of a copyright notice, we send the publisher a copy of the notice with the sender's private contact details removed. As part of the copyright process, we send a copy of a qualifying counter-notice, including its contact details, to the person who sent the original notice. We may disclose records as required by law. We keep private records of reports, copyright notices and their outcomes without a fixed deletion date, because the repeat-infringer policy and our legal obligations depend on them. A deletion request does not automatically remove those records. We review requests under applicable law and explain any records we retain.
+
 ## How We Use Your Data
 
 Your email and subscription metadata are used to:
@@ -66,7 +74,7 @@ Your email and subscription metadata are used to:
 2. Send subscription-related emails (receipts, renewal reminders).
 3. Respond to support requests.
 
-We do not send marketing emails unless you explicitly opt in. We do not sell, rent, or share your data with third parties, except for Polar.sh (our payment processor, who needs your payment info to process transactions).
+We do not send marketing emails unless you explicitly opt in. We do not sell or rent your personal data. Data is shared with or received by the payment, analytics, hosting, CDN, bot-check and playground model providers described in this policy. Hub listings, submissions, and public-repository issues are public, as described above. We also share information through the copyright notice process described above and when required by law.
 
 ## Blockchain Address Data
 
@@ -76,29 +84,25 @@ When enabled, Pipelock may temporarily process blockchain address strings or tru
 
 We keep your personal data (email address, subscription details) for as long as your subscription is active. After cancellation, we retain your email and subscription metadata for up to 7 years to comply with tax and accounting obligations and to support chargeback resolution.
 
-If you request deletion of your data, we will:
-
-- Delete your email address and any other directly identifying information from our systems.
-- Retain anonymized transaction records (subscription dates, plan type, license issuance dates) that can no longer identify you, for accounting and legal compliance.
-- Confirm completion of the deletion within 30 days.
+If you request deletion, we will review your request and respond without undue delay within the period required by applicable law. We will delete directly identifying information that we are not retaining under this policy or applicable law, and keep anonymized transaction records (subscription dates, plan type, license issuance dates) that can no longer identify you, for accounting and legal compliance. We keep private Hub report, copyright notice and outcome records indefinitely to apply the repeat-infringer policy, subject to applicable law. We will explain what we deleted, what we retained and why. We cannot remove copies held in public Git history, forks or archives outside our control.
 
 Payment records (invoices, receipts, card details) are held by our payment processor, [Polar.sh](https://polar.sh/legal/privacy-policy), not by us. To delete payment data, contact Polar directly through their customer portal.
 
 ## Your Rights (GDPR and Otherwise)
 
-If you are in the EU or another jurisdiction with data protection laws, you have the right to:
+Depending on applicable law and the processing involved, you may have rights to access, correct, delete or receive a portable copy of personal data, restrict or object to processing, withdraw consent where processing relies on consent, and complain to a competent data protection authority. In particular, you may:
 
 - Access the personal data we hold about you.
 - Correct inaccurate data.
-- Request deletion of your personal data (see Data Retention above for what we delete and what we retain in anonymized form for legal compliance).
+- Request deletion of your personal data, subject to applicable law. See Data Retention and the PipeLab Hub section for the records we retain and the limits on removing public copies.
 - Export your data in a portable format.
 - Object to processing of your data.
 
-To exercise any of these rights, email [luckypipe@pipelab.org](mailto:luckypipe@pipelab.org). We will respond within 30 days.
+Email [luckypipe@pipelab.org](mailto:luckypipe@pipelab.org) to make a request. We may need information to verify your identity. We respond without undue delay within the period required by applicable law, and explain any permitted extension or refusal.
 
 ## Children
 
-Pipelock is a developer tool. We do not knowingly collect data from anyone under 16. If you believe we have, contact us and we will delete it.
+Pipelock and the Hub are intended for developers and professional users, and are not directed to children under 16. If you believe a child has provided personal information, contact us. We will investigate and delete information where required by applicable law, explain any lawful retention, and identify copies outside our control.
 
 ## Changes
 

@@ -1,2 +1,2 @@
 # Only a reviewed source change may open the hub.
-open = false
+open = true

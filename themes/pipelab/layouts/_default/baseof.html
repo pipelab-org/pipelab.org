@@ -533,6 +533,10 @@
     {{ $search := resources.Get "js/hub-search.js" | minify | fingerprint }}
     <script src="{{ $search.RelPermalink }}" integrity="{{ $search.Data.Integrity }}" defer></script>
   {{ end }}
+  {{ if and $hubOpen (eq .Section "hub") (eq .Params.hub.path "contribute/") }}
+    {{ $form := resources.Get "js/hub-contribute.js" | minify | fingerprint }}
+    <script src="{{ $form.RelPermalink }}" integrity="{{ $form.Data.Integrity }}" defer></script>
+  {{ end }}
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>

@@ -281,24 +281,6 @@
   color: var(--text-muted);
 }
 
-// Tablet band: anchor panels to the bar, not the item, so a menu
-// near either edge can never clip offscreen.
-@media (min-width: ($bp-mobile + 1px)) and (max-width: 1080px) {
-  .nav-container {
-    position: relative;
-  }
-
-  .nav-item-menu {
-    position: static;
-  }
-
-  .nav-menu {
-    min-width: 0;
-    width: max-content;
-    max-width: calc(100vw - 2.5rem);
-  }
-}
-
 // ── Right-side actions ─────────────────────────────────────
 .nav-actions {
   display: flex;
@@ -402,7 +384,7 @@
 }
 
 // ── Mobile sheet ───────────────────────────────────────────
-@media (max-width: $bp-mobile) {
+@media (max-width: $bp-nav) {
   .nav-container {
     gap: 0;
     padding: 0 1.25rem;

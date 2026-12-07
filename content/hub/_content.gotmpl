@@ -76,6 +76,10 @@
   {{- range site.Data.hub.generated.references -}}
     {{- $params := dict "hub" . -}}
     {{- if eq .indexable false -}}{{- $params = merge $params (dict "robots" "noindex, follow") -}}{{- end -}}
-    {{- $.AddPage (dict "path" .path "kind" "page" "type" "hub" "title" .title "description" .description "outputs" (slice "html" "markdown") "params" $params) -}}
+    {{- $description := .description -}}
+    {{- if eq .reference_kind "rule" -}}
+      {{- $description = printf "Look up %s in Pipelock Hub. Check the rule’s identifier, severity, and status, and see whether the stock policy loads it." (path.Base (strings.TrimSuffix "/" .path)) -}}
+    {{- end -}}
+    {{- $.AddPage (dict "path" .path "kind" "page" "type" "hub" "title" .title "description" $description "outputs" (slice "html" "markdown") "params" $params) -}}
   {{- end -}}
 {{- end -}}

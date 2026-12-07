@@ -11,7 +11,7 @@ faq:
   - q: "What counts as a \"security profile\"?"
     a: "A security profile is a named configuration for a specific agent, workflow, or trust boundary. Each profile gets its own DLP patterns, allowlists, rate limits, mode, enforce flag, MCP tool policy, session profiling thresholds, and request budgets. Agents can be identified by dedicated listener ports, source CIDRs, or headers. Community uses one default profile. Pro lets you create as many named profiles as you need. See the [Pro reference deployment](/learn/pipelock-pro-reference-deployment/) for the full architecture."
   - q: "Do licenses phone home?"
-    a: "No. License verification is fully offline using Ed25519 signatures. No network calls, no telemetry, no tracking. The binary verifies the license locally at startup."
+    a: "No. License verification is fully offline using Ed25519 signatures. License checks make no network calls, and there is no telemetry or tracking. The binary verifies the license locally at startup."
   - q: "Can one license run on multiple machines?"
     a: "Yes. No machine binding, no hardware fingerprinting. You can deploy Pipelock on as many machines as you need within your licensed scope."
   - q: "What happens when a license expires?"

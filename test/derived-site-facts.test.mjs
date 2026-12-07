@@ -55,6 +55,7 @@ function fixture(t) {
     cpSync(path.join(root, file), path.join(dir, destination), { recursive: true });
   };
   for (const file of ["hugo.toml", "data", "static/_headers", "static/rules/pipelock-community/bundle.yaml"]) copy(file);
+  write("data/hub/launch.toml", "open = false\n");
   for (const file of ["index.llms.txt", "index.llmsfull.txt", "partials/machine", "partials/hub-open.html", "partials/fact-value.html", "partials/fact-text.html", "partials/faq.html", "shortcodes/stat.html"]) {
     copy(`themes/pipelab/layouts/${file}`, `layouts/${file}`);
   }

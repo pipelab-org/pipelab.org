@@ -94,12 +94,15 @@ export function acquireRulesObjects(directory, { number, base, head }) {
     // Keep the transfer packed even for small fetches, and cap each file
     // before Git can write it. The indexer inherits the same limit. SIGXFSZ
     // is ignored so an oversized write fails with EFBIG instead of dumping core.
+    // Requested blob IDs may already be promised by the metadata-only fetch.
+    // Refetch those exact objects without negotiating them away as reachable.
+    const refetch = input === undefined ? [] : ["--refetch"];
     try {
       execFileSync("bash", ["-pc", 'set +o posix; trap "" XFSZ; ulimit -f "$1" || exit; shift; exec git "$@"',
         "rules-fetch", String(Math.ceil(maxBytes / 1024)), ...isolatedGit,
         "-c", "fetch.fsckObjects=true", "-c", "fetch.unpackLimit=1",
         "-C", repository, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
-        "--no-auto-maintenance", "--no-recurse-submodules", "--filter=blob:none", "origin", ...args], {
+        "--no-auto-maintenance", "--no-recurse-submodules", "--filter=blob:none", ...refetch, "origin", ...args], {
         ...gitOptions, input, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
       });
     } catch (cause) {

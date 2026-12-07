@@ -7,10 +7,11 @@
 {{ $rules := partial "hub-rule-pages.html" . }}
 <article class="section hub-page hub-detail" data-hub-id="{{ $l.id }}">
   <header class="hub-intro" data-hero="utility">
-    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">← All components</a>{{ end }}
+    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">All components</a>{{ end }}
     <div><span class="hub-type">{{ index $labels $l.type }}</span></div>
     <h1 data-hub-field="title">{{ $l.title }}</h1>
     <p class="hub-text" data-hub-field="summary">{{ $l.summary }}</p>
+    {{ partial "hub-listing-actions.html" . }}
   </header>
 
   <nav class="hub-jump-links" aria-label="On this listing">
@@ -18,20 +19,25 @@
     <a href="#evidence">Evidence</a>
     <a href="#limits">Limits</a>
     {{ if $rules }}<a href="#rules">Rules in this bundle</a>{{ end }}
-    {{ with $r.license_material }}<a href="#license">License</a>{{ end }}
   </nav>
 
   <div class="hub-detail-grid">
     <div class="hub-panel hub-detail-main">
+      {{ if ne $l.type "bundle" }}
       <h2 id="setup">Setup</h2>
       <ol class="hub-steps">
         {{ range $i, $step := $l.setup }}
         <li>
           <p class="hub-text" data-hub-field="setup.{{ $i }}.text">{{ $step.text }}</p>
-          {{ with $step.command }}<pre><code data-hub-field="setup.{{ $i }}.command">{{ . }}</code></pre>{{ end }}
+          {{ with $step.command }}<pre data-command><code data-hub-field="setup.{{ $i }}.command">{{ . }}</code></pre>{{ end }}
         </li>
         {{ end }}
       </ol>
+      {{ end }}
+      {{ if eq $l.type "bundle" }}
+      {{ $base := .RelPermalink }}{{ if eq $r.badge "official" }}{{ $base = relURL (printf "rules/%s/" $l.bundle_name) }}{{ end }}
+      <p><a class="hub-artifact-link" href="{{ $base }}bundle.yaml" download>Download rule pack</a> · <a class="hub-artifact-link" href="{{ $base }}bundle.yaml.sig" download>Download signature</a></p>
+      {{ end }}
       {{ if $r.config_assessment }}
       <p><a class="hub-artifact-link" href="{{ .RelPermalink }}pipelock.yaml" download>Download assessed configuration</a></p>
       {{ end }}
@@ -43,7 +49,8 @@
         <div><dt>Pipelock version</dt><dd data-hub-field="evidence.pipelock_version">{{ $l.evidence.pipelock_version }}</dd></div>
       </dl>
       <p class="hub-text" data-hub-field="evidence.method">{{ $l.evidence.method }}</p>
-      {{ else }}<p>Evidence not supplied.</p>{{ end }}
+      {{ else }}<p>No test report was supplied for this listing as a whole.</p>
+      {{ with partial "hub-evidence-recipe.html" . }}<p><a href="{{ .RelPermalink }}#evidence">See the recipe’s test with a synthetic patient record</a> for one example of this pack in use.</p>{{ end }}{{ end }}
       {{ if $r.conformance }}<p><a class="hub-artifact-link" href="{{ .RelPermalink }}conformance.json">Read the conformance results</a></p>{{ end }}
 
       <h2 id="limits">Limitations</h2>
@@ -56,20 +63,6 @@
         <ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
       </section>
       {{ end }}
-      {{ with $r.license_material }}
-      <section class="hub-license" id="license">
-        <h2>License</h2>
-        <p><a class="hub-artifact-link" href="{{ relURL (strings.TrimPrefix "/" .license.route) }}" download>Download {{ .license.name }}</a></p>
-        <pre><code data-hub-field="license_material.license">{{ .license.text }}</code></pre>
-        {{ with .notices }}
-        <h3>Notices</h3>
-        {{ range $i, $notice := . }}
-        <p><a class="hub-artifact-link" href="{{ relURL (strings.TrimPrefix "/" $notice.route) }}" download>Download {{ $notice.name }}</a></p>
-        <pre><code data-hub-field="license_material.notices.{{ $i }}">{{ $notice.text }}</code></pre>
-        {{ end }}
-        {{ end }}
-      </section>
-      {{ end }}
       {{ partial "hub-facts.html" . }}
     </div>
 
@@ -78,7 +71,14 @@
       <dl class="hub-meta">
         <div><dt>Name</dt><dd data-hub-field="maintainer.name">{{ $l.maintainer.name }}</dd></div>
         <div><dt>GitHub</dt><dd data-hub-field="maintainer.github">{{ $l.maintainer.github }}</dd></div>
-        <div><dt>License</dt><dd data-hub-field="license">{{ $l.license }}</dd></div>
+        <div><dt>License</dt><dd>
+          {{ if $r.license_material }}
+          <a href="{{ relURL (strings.TrimPrefix "/" $r.license_material.license.route) }}" data-hub-field="license">{{ $l.license }}</a>
+          {{ range $r.license_material.notices }}<a href="{{ relURL (strings.TrimPrefix "/" .route) }}">{{ .name }}</a>{{ end }}
+          {{ else if in (slice "Apache-2.0" "MIT" "BSD-2-Clause" "BSD-3-Clause" "ISC" "0BSD" "CC0-1.0") $l.license }}
+          <a href="https://spdx.org/licenses/{{ $l.license }}.html" target="_blank" rel="noopener noreferrer" data-hub-field="license">{{ $l.license }}</a>
+          {{ else }}<span data-hub-field="license">{{ $l.license }}</span>{{ end }}
+        </dd></div>
       </dl>
       <h3>External links</h3>
       <p>PipeLab doesn't review these external destinations.</p>
@@ -99,13 +99,15 @@
 {{ else }}
 <article class="section hub-page hub-reference">
   <header class="hub-intro" data-hero="utility">
-    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">← All components</a>{{ end }}
+    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">All components</a>{{ end }}
     {{ if eq $r.reference_kind "removal" }}<span class="hub-type">Removed listing</span>{{ end }}
     <h1>{{ .Title }}</h1>
     {{ if eq $r.reference_kind "removal" }}
     <p>This component was removed from the PipeLab Hub. If you already use it, read the reason below before relying on your installed copy.</p>
     {{ end }}
+    {{ partial "hub-listing-actions.html" . }}
   </header>
+  {{ if eq $r.path "contribute/" }}{{ partial "hub-contribute.html" . }}{{ end }}
   {{ partial "hub-facts.html" . }}
   {{ partial "page-formats.html" . }}
 </article>

@@ -169,6 +169,27 @@ async function staticServing(t, directory) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
+test("policy facts render as prose while technical facts keep their code semantics", t => {
+  const fixture = buildFixture(t);
+  const fact = { key: "Rehearsal only", value: "This page contains fictional text for the staging rehearsal." };
+  const references = [
+    { path: "contribute", title: "Rehearsal contributions", reference_kind: "policy" },
+    { path: "fixture-reference", title: "Fixture reference", reference_kind: "rule" },
+  ].map(reference => ({ ...reference, display_facts: [fact] }));
+  writeFileSync(path.join(fixture.dir, "data/hub/generated/references.json"), JSON.stringify(references));
+  const result = fixture.build("true");
+  assert.equal(result.status, 0, result.output);
+  for (const [route, tag] of [["contribute", "p"], ["fixture-reference", "code"]]) {
+    const prefix = `hub/${route}/`;
+    const nodes = elements(parseHTML(fixture.built(prefix + "index.html")));
+    const facts = nodes.filter(node => attr(node, "data-hub-fact") === fact.key);
+    assert.equal(facts.length, 1);
+    assert.equal(facts[0].tagName, tag);
+    assert.equal(textContent(facts[0]), fact.value);
+    assert.ok(fixture.built(prefix + "index.md").includes(JSON.stringify({ hub_fact: fact.key, value: fact.value })));
+  }
+});
+
 test("open builds publish only the signed community downloads selected by the catalog", t => {
   const f = buildFixture(t);
   const artifact = "hub/community/example/example-bundle/bundle.yaml";
@@ -251,9 +272,11 @@ test("community listings deliver license and notices on the page, mirror and as 
   assert.equal(f.built(directory + "notice.txt"), notice);
   assert.equal(f.built(directory + "bundle.yaml"), "fixture: exact-byte-download\n");
   const html = parseHTML(f.built(page + "index.html"));
-  const field = name => elements(html).find(node => attr(node, "data-hub-field") === name);
-  assert.equal(textContent(field("license_material.license")), license);
-  assert.equal(textContent(field("license_material.notices.0")), notice);
+  const sidebar = elements(html).find(node => node.tagName === "aside");
+  const sidebarLinks = elements(sidebar).filter(node => node.tagName === "a").map(node => attr(node, "href"));
+  assert.ok(sidebarLinks.includes(`/${directory}license.txt`));
+  assert.ok(sidebarLinks.includes(`/${directory}notice.txt`));
+  assert.ok(!textContent(html).includes(license) && !textContent(html).includes(notice));
   const markdown = f.built(page + "index.md");
   const blocks = [];
   const walker = new commonmark.Parser().parse(markdown).walker();
