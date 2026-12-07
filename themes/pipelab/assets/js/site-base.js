@@ -333,8 +333,8 @@
         setNavOpen(false);
         navToggle.focus();
       });
-      var mobileBreakpoint = window.getComputedStyle(document.documentElement).getPropertyValue('--bp-mobile').trim() || '768px';
-      var desktopNavMin = (parseFloat(mobileBreakpoint) || 768) + 1;
+      var mobileBreakpoint = window.getComputedStyle(document.documentElement).getPropertyValue('--bp-nav').trim() || '1080px';
+      var desktopNavMin = (parseFloat(mobileBreakpoint) || 1080) + 1;
       var desktopNavQuery = window.matchMedia('(min-width: ' + desktopNavMin + 'px)');
       var resetDesktopNav = function (event) {
         if (event.matches) setNavOpen(false);

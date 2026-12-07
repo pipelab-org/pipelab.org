@@ -675,7 +675,7 @@ const heroContracts = [
   ["blog/list.html", "editorial-index", false],
   ["learn/list.html", "editorial-index", false],
   ["compare/list.html", "editorial-index", false],
-  ["hub/list.html", "editorial-index", false],
+  ["hub/list.html", "brand-standard", true],
   ["hub/single.html", "utility", false],
   ["_default/list.html", "editorial-index", false],
   ["blog/single.html", "editorial-article", false],
@@ -716,7 +716,7 @@ for (const template of heroContracts.map(([template]) => template)) {
     issues.push(`${template}: data-hero belongs on the actual hero boundary, not the page article`);
   }
 }
-for (const template of ["blog/list.html", "learn/list.html", "compare/list.html", "hub/list.html"]) {
+for (const template of ["blog/list.html", "learn/list.html", "compare/list.html"]) {
   const source = readFileSync(path.join(repoRoot, "themes", "pipelab", "layouts", ...template.split("/")), "utf8");
   for (const sharedClass of ["editorial-index-inner", "editorial-index-eyebrow", "editorial-index-lead"]) {
     if (!source.includes(sharedClass)) {
@@ -1454,8 +1454,14 @@ if (!/\.hp-receipt-detail\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?max-height:\s*72
 if (!/--bp-mobile:\s*#\{\$bp-mobile\};/.test(variablesStyle)) {
   issues.push("theme variables: the shared mobile breakpoint must be exported to browser scripts");
 }
-if (!/getPropertyValue\('--bp-mobile'\)/.test(constellationSource) || !/getPropertyValue\('--bp-mobile'\)/.test(siteBaseSource)) {
-  issues.push("mobile interactions: constellation and navigation must consume the shared CSS breakpoint");
+if (!/getPropertyValue\('--bp-mobile'\)/.test(constellationSource)) {
+  issues.push("mobile interactions: constellation must consume the shared mobile breakpoint");
+}
+const navStyle = readFileSync(path.join(repoRoot, "themes/pipelab/assets/scss/_nav.scss"), "utf8");
+if (!/--bp-nav:\s*#\{\$bp-nav\};/.test(variablesStyle) ||
+    !/@media\s*\(max-width:\s*\$bp-nav\)/.test(navStyle) ||
+    !/getPropertyValue\('--bp-nav'\)/.test(siteBaseSource)) {
+  issues.push("navigation: the menu and its keyboard controls must use the shared navigation breakpoint");
 }
 if (!/link\.hasAttribute\('data-analytics-private'\)[\s\S]*?return;/.test(siteBaseSource)) {
   issues.push("site analytics: private evidence links must bypass generic path and link-text capture");

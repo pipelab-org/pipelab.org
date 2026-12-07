@@ -1,0 +1,44 @@
+<p>Share something you use, or tell us where a rule could work better. Use invented examples. You can save a draft locally or review a report on GitHub before posting.</p>
+
+
+<h2>What would you like to contribute?</h2>
+<nav aria-label="Choose a contribution" class="contribution-choices">
+  <ul class="editorial-chooser-list">
+    {{ range slice
+      (slice "rule" "Share a working rule" "Prepare a rule and two examples.")
+      (slice "report" "Suggest a rule or report a miss" "Describe what should happen with a made-up example.")
+      (slice "config" "Share a config" "See how to prepare your settings for review.")
+      (slice "pack" "Contribute a rule pack" "See the packaging and license requirements.") }}
+    <li class="editorial-chooser-route">
+      <a href="#{{ index . 0 }}">
+        <span class="editorial-index-card-marker" aria-hidden="true"><span></span></span>
+        <span class="editorial-chooser-copy">
+          <span class="editorial-chooser-label">{{ index . 1 }}</span>
+          <span class="editorial-chooser-note">{{ index . 2 }}</span>
+        </span>
+        <span class="editorial-chooser-arrow" aria-hidden="true">→</span>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</nav>
+<section class="hub-panel" id="report"><h2>Suggest a rule or report a mismatch</h2><p>Describe what should happen and give a made-up example. A maintainer can use it to decide whether to add or adjust a rule.</p>
+{{ $paths := slice }}
+{{ range where site.RegularPages "Type" "hub" }}{{ if or (eq .Params.hub.reference_kind "rule") (eq .Params.hub.listing.type "bundle") }}{{ $paths = $paths | append .RelPermalink }}{{ end }}{{ end }}
+<form id="hub-draft" data-listings="{{ $paths | jsonify }}"><label for="topic">Rule or listing</label><input id="topic" maxlength="160" required=""/>
+<label for="kind">What brings you here?</label><select id="kind" required=""><option value="">Choose one</option><option>Missed match</option><option>False alarm</option><option>New rule</option></select>
+<label for="expected">What should the rule do?</label><textarea id="expected" required="" rows="2"></textarea>
+<label for="sample">Synthetic example</label><textarea id="sample" placeholder="Use invented values only." required="" rows="2"></textarea>
+<p>Review opens GitHub with your report filled in. You decide whether to post it publicly.</p>
+<div class="hero-buttons hub-listing-actions"><button class="btn btn-primary" type="submit" value="review" disabled>Review on GitHub ↗</button>
+<button class="btn btn-ghost" type="submit" value="download" disabled>Download draft</button></div><p id="draft-state" role="status"></p></form>
+<p><a href="https://github.com/pipelab-org/pipelock-rules/issues" rel="noopener noreferrer" target="_blank">Browse existing issues</a> to see if someone has already reported this.</p>
+<noscript><p><a href="https://github.com/pipelab-org/pipelock-rules/issues/new?template=new_rule.md" rel="noopener noreferrer" target="_blank">Write a report directly on GitHub</a></p></noscript></section>
+<section class="hub-panel" id="rule"><h2>Share a working rule</h2><p>Paste your rule and two made-up examples so a maintainer can see what it should catch and what should pass. Your draft stays in this browser until you save it.</p>
+<form id="working-draft"><label for="rule-name">Rule name</label><input id="rule-name" maxlength="160" required=""/><label for="rule-source">Rule YAML</label><textarea id="rule-source" required="" rows="6" spellcheck="false"></textarea>
+<label for="match">Example it should catch</label><textarea id="match" required="" rows="2"></textarea><label for="pass">Example it should allow</label><textarea id="pass" required="" rows="2"></textarea>
+<button class="btn btn-primary" type="submit" disabled>Save rule and examples</button><p id="working-status" role="status"></p></form>
+<p>To submit your rule, follow the repository checks and open a pull request for review.</p><a class="btn btn-ghost" href="https://github.com/pipelab-org/pipelock-rules/blob/main/CONTRIBUTING.md#contributing-rules-to-an-existing-bundle" rel="noopener noreferrer" target="_blank">Open submission instructions ↗</a></section>
+<section class="hub-panel" id="pack"><h2>Contribute a rule pack</h2><p>Bring a collection of rules, its listing details, and the license for your pack. Maintainers review the contribution on GitHub.</p><a class="btn btn-ghost" href="https://github.com/pipelab-org/pipelock-rules/blob/main/docs/hub-contributions.md#community-pack-licenses" rel="noopener noreferrer" target="_blank">Read the rule pack requirements ↗</a></section>
+<section class="hub-panel" id="config"><h2>Share a config</h2><p>Explain who it helps, which Pipelock version you tested, and what changes when someone uses it. Remove private hostnames, credentials, and personal data. Submit the configuration and listing metadata together for maintainer review.</p><a class="btn btn-ghost" href="https://github.com/pipelab-org/pipelock-rules/blob/main/docs/hub-contributions.md" rel="noopener noreferrer" target="_blank">See the Hub contribution requirements</a></section>
+<section class="hub-panel"><h2>How a report becomes a change</h2><p><strong>Illustrative example.</strong> A contributor reports that a fictional training label triggered a rule. They supply a made-up line that should pass. A maintainer checks it, adds the example to the tests, and links the accepted change to the original report. Readers can follow that link to see who spotted the problem and who reviewed the fix.</p></section>

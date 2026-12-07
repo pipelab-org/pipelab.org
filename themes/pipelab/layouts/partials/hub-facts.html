@@ -5,21 +5,26 @@
   {{- with site.Data.hub.generated.sections -}}{{- range $key, $value := index . $route -}}{{- $facts = $facts | append (dict "key" $key "value" $value) -}}{{- end -}}{{- end -}}
 {{- end -}}
 {{- with $facts -}}
-{{- $fold := eq $.Kind "section" -}}
-{{- $reference := and (not $fold) (not $.Params.hub.listing) -}}
-{{- if $fold }}
-<details class="hub-panel hub-facts">
-  <summary>Technical details</summary>
-{{- else }}
-  {{ if $reference }}<section class="hub-panel hub-facts">{{ end }}
-  <h2>{{ if $.Params.hub.config_assessment }}Config assessment{{ else if eq $.Params.hub.reference_kind "removal" }}Removal details{{ else }}Technical details{{ end }}</h2>
-{{- end }}
-  {{ range . }}
-  <p class="hub-fact-row"><span>{{ .key }}</span> <code data-hub-fact="{{ .key }}">{{ .value }}</code></p>
-  {{ end }}
-{{- if $fold }}
-</details>
-{{- else if $reference }}
-</section>
-{{- end -}}
+  {{- $reference := $.Params.hub.reference_kind | default "" -}}
+  {{- $policy := eq $reference "policy" -}}
+  {{- $machine := or (eq $.Kind "section") (and $.Params.hub.listing (not $.Params.hub.config_assessment)) -}}
+  <div class="hub-facts">
+    {{ with $.Params.hub.listing }}{{ if eq .type "bundle" }}
+    <h2 id="setup">Setup</h2>
+    {{ range $i, $step := .setup }}
+    <p class="hub-text"><span data-hub-field="setup.{{ $i }}.text">{{ $step.text }}</span>{{ with $step.command }} <code data-hub-field="setup.{{ $i }}.command">{{ . }}</code>{{ end }}</p>
+    {{ end }}
+    {{ end }}{{ end }}
+    {{ if and (not $machine) (not $policy) }}
+    <h2>{{ if eq $reference "removal" }}Removal details{{ else if $.Params.hub.config_assessment }}Config assessment{{ else }}Rule reference{{ end }}</h2>
+    {{ end }}
+    {{ range . }}
+      {{ if $policy }}
+      <h2>{{ .key }}</h2>
+      <p class="hub-fact-prose" data-hub-fact="{{ .key }}">{{ .value }}</p>
+      {{ else }}
+      <p class="hub-fact-row"><span>{{ if eq $reference "rule" }}{{ index (last 1 (split .key ".")) 0 }}{{ else }}{{ .key }}{{ end }}</span> <code data-hub-fact="{{ .key }}">{{ .value }}</code></p>
+      {{ end }}
+    {{ end }}
+  </div>
 {{- end -}}

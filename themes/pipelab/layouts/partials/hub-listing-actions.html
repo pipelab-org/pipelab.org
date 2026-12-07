@@ -1,0 +1,14 @@
+{{ $related := dict
+  "healthcare-phi-pii" (slice "/hub/recipes/block-synthetic-patient-data" "Try the healthcare recipe")
+  "block-synthetic-patient-data" (slice "/hub/bundles/healthcare-phi-pii" "Explore the healthcare rules")
+  "record-verify-receipts" (slice "/hub/verifiers/pipelock-verifier" "Open the receipt verifier")
+  "pipelock-verifier" (slice "/hub/recipes/record-verify-receipts" "Try the receipt recipe") }}
+{{ $record := .Params.hub }}
+{{ $pair := index $related ($record.listing.id | default "") }}
+{{ $report := or (eq $record.listing.type "bundle") (eq $record.reference_kind "rule") }}
+{{ if or $pair $report }}
+<div class="hero-buttons hub-listing-actions">
+  {{ with $pair }}{{ $label := index . 1 }}{{ with site.GetPage (index . 0) }}<a class="btn btn-primary" href="{{ .RelPermalink }}">{{ $label }}</a>{{ end }}{{ end }}
+  {{ if $report }}{{ $query := querify "listing" .Title "path" .RelPermalink }}{{ with site.GetPage "/hub/contribute" }}<a class="btn btn-ghost" href="{{ printf "%s?%s#report" .RelPermalink $query }}">Report a rule problem</a>{{ end }}{{ end }}
+</div>
+{{ end }}

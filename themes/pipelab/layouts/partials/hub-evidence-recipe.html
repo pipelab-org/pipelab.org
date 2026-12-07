@@ -1,0 +1,5 @@
+{{ $recipe := false }}
+{{ if eq .Params.hub.listing.id "healthcare-phi-pii" }}
+  {{ with site.GetPage "/hub/recipes/block-synthetic-patient-data" }}{{ if .Params.hub.evidence_present }}{{ $recipe = . }}{{ end }}{{ end }}
+{{ end }}
+{{ return $recipe }}

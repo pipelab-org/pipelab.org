@@ -184,6 +184,7 @@
         </li>
 
         <li class="nav-item"><a class="nav-link" href="/pricing/"{{ if eq .RelPermalink "/pricing/" }} aria-current="page"{{ end }}>Pricing</a></li>
+        {{ if eq .Type "hub" }}{{ with site.GetPage "/hub/contribute" }}<li class="nav-item"><a class="nav-link" href="{{ .RelPermalink }}">Contribute</a></li>{{ end }}{{ end }}
       </ul>
 
       <div class="nav-actions">
