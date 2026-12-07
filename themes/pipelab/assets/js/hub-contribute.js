@@ -36,7 +36,18 @@ function validateDraft(form) {
 form.addEventListener("submit", event => {
   event.preventDefault();
   if (!validateDraft(form)) return;
-  const draft = ["Request",field("kind").value,"Rule or listing",field("topic").value,...(knownListings.has(listingPath) ? ["Listing path",listingPath] : []),"Expected behavior",field("expected").value,"Synthetic example",field("sample").value].join("\n\n");
+  const topic = field("topic").value.trim().replace(/[!-/:-@\[-`{-~]/g, "\\$&");
+  const listing = knownListings.has(listingPath)
+    ? `[${topic}](https://pipelab.org${listingPath})`
+    : topic;
+  const literalBlock = value => value.replace(/^/gm, "    ");
+  const draft = [
+    `**Rule or listing:** ${listing}  \n**Report type:** ${field("kind").value}`,
+    "## Expected behavior",
+    literalBlock(field("expected").value),
+    "## Synthetic example",
+    literalBlock(field("sample").value),
+  ].join("\n\n");
   const status = field("draft-state");
   if (event.submitter?.value === "download") {
     downloadDraft(draft, "hub-rule-draft.txt");
