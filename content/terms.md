@@ -2,22 +2,22 @@
 title: "Terms of Service"
 subtitle: "The rules for using Pipelock and pipelab.org."
 description: "Terms of Service for Pipelock and pipelab.org. Covers licensing, acceptable use, payment processing, liability, and termination."
-lastmod: 2026-03-15
+lastmod: 2026-11-21
 suppress_published: true
 disable_cta: true
 ---
 
-*Last updated: March 15, 2026*
+*Last updated: November 21, 2026*
 
 ## Scope and Precedence
 
-These Terms govern: (a) your use of pipelab.org (this website), (b) paid Pipelock subscriptions, license tokens, billing, and support, and (c) your use of the free Community edition of Pipelock downloaded from this website or linked distribution channels.
+These Terms govern: (a) your use of pipelab.org (this website), (b) paid Pipelock subscriptions, license tokens, billing, and support, (c) your use of the free Community edition of Pipelock downloaded from this website or linked distribution channels, and (d) your use of the PipeLab Hub, including its listings, links and downloads.
 
 Pipelock's source code is governed by its respective licenses: Apache 2.0 for the core and Elastic License v2 (ELv2, source-available) for the `enterprise/` directory. Those licenses grant your code rights (use, modify, distribute) independently of these Terms. Nothing in these Terms restricts rights granted by those licenses.
 
 Where these Terms and a code license conflict, the code license governs code rights. These Terms govern everything else: the commercial relationship, subscriptions, tokens, billing, support, website use, and the warranty and liability framework for all users (paid and free).
 
-Marketing materials, documentation, blog posts, comparison pages, and compliance mappings on this website or in the Pipelock repository are for informational purposes only. They do not create warranties, guarantees, or contractual obligations beyond what is stated in these Terms or in a separately signed order form. You acknowledge that you are not relying on any statement, representation, or description outside of these Terms in entering into this agreement or in using Pipelock.
+Marketing materials, documentation, blog posts, comparison pages, and compliance mappings on this website or in the Pipelock repository are for informational purposes only. They do not create warranties, guarantees, or contractual obligations beyond what is stated in these Terms or in a separately signed order form. You acknowledge that you are not relying on any statement, representation, or description outside these Terms and the documents named in Entire Agreement in entering into this agreement or in using Pipelock.
 
 Pipelock is built and maintained by The Waldrep Family LLC ("we", "us", "our"), a Georgia LLC.
 
@@ -51,7 +51,7 @@ Your license token is for your organization's internal use. Don't share it publi
 
 All payments are processed by [Polar.sh](https://polar.sh), which acts as the merchant of record. We do not store your credit card number or payment credentials. Polar handles billing, tax collection, invoicing, and refund processing on our behalf. Refunds are governed by our [Refund Policy](/refund/).
 
-By purchasing a subscription, you also agree to [Polar's Terms of Service](https://polar.sh/legal/master-services-terms).
+Purchases through Polar are also subject to [Polar's Checkout Buyer Terms](https://polar.sh/legal/checkout-buyer-terms).
 
 ## Acceptable Use
 
@@ -108,19 +108,27 @@ Pipelock may be subject to U.S. export control laws and regulations, including t
 
 ## Disclaimer of Warranties
 
-**PIPELOCK IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.**
+**TO THE EXTENT PERMITTED BY APPLICABLE LAW, PIPELOCK IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.**
 
 **WE DO NOT WARRANT THAT PIPELOCK WILL DETECT ALL THREATS, PREVENT ALL SECURITY INCIDENTS, BLOCK ALL UNAUTHORIZED ACCESS, OR FUNCTION WITHOUT INTERRUPTION OR ERROR. SECURITY THREATS EVOLVE. DETECTION PATTERNS MAY NOT COVER NEW, NOVEL, OR OBFUSCATED ATTACK TECHNIQUES.**
 
 **YOU ARE RESPONSIBLE FOR EVALUATING WHETHER PIPELOCK MEETS YOUR SECURITY REQUIREMENTS AND FOR MAINTAINING ADDITIONAL SECURITY CONTROLS APPROPRIATE TO YOUR RISK PROFILE. PIPELOCK IS ONE LAYER IN A DEFENSE-IN-DEPTH APPROACH AND SHOULD NOT BE YOUR SOLE SECURITY CONTROL.**
 
+## PipeLab Hub
+
+These Terms and the [Hub policies](/hub/policies/) govern your use of the PipeLab Hub. An item's license governs your rights in the item. If you contribute to the Hub, you confirm that you have the rights to submit and share the material. You license the listing text, recipes and configurations you contribute under Apache-2.0. For a third-party rule pack, you confirm that its declared license permits us to host and redistribute the exact files you submit. The pack keeps its declared license. See [Contribute to the Hub](/hub/contribute/). We may decline, remove or disable listings and downloads as described in the Hub policies.
+
+**ITEMS LISTED OR DISTRIBUTED THROUGH THE HUB ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND TO THE EXTENT PERMITTED BY LAW, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT AN ITEM WILL DETECT OR BLOCK A THREAT OR THAT ITS LISTING OR TEST RESULTS WILL MATCH YOUR ENVIRONMENT.**
+
+You retain rights that cannot be waived under applicable law.
+
 ## Limitation of Liability
 
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE WALDREP FAMILY LLC SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE PIPELOCK, REGARDLESS OF THE CAUSE OF ACTION OR THE THEORY OF LIABILITY. THIS INCLUDES BUT IS NOT LIMITED TO: LOST DATA, LOST PROFITS, LOST REVENUE, BUSINESS INTERRUPTION, SECURITY INCIDENTS, UNAUTHORIZED ACCESS, AND FINANCIAL LOSSES OF ANY KIND, INCLUDING LOSSES INVOLVING DIGITAL ASSETS, CRYPTOCURRENCY, OR BLOCKCHAIN TRANSACTIONS.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE WALDREP FAMILY LLC SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE PIPELOCK, THIS WEBSITE, OR THE PIPELAB HUB AND ITS ITEMS, REGARDLESS OF THE CAUSE OF ACTION OR THE THEORY OF LIABILITY. THIS INCLUDES BUT IS NOT LIMITED TO: LOST DATA, LOST PROFITS, LOST REVENUE, BUSINESS INTERRUPTION, SECURITY INCIDENTS, UNAUTHORIZED ACCESS, AND FINANCIAL LOSSES OF ANY KIND, INCLUDING LOSSES INVOLVING DIGITAL ASSETS, CRYPTOCURRENCY, OR BLOCKCHAIN TRANSACTIONS.
 
-OUR TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS ARISING OUT OF OR RELATED TO THESE TERMS OR YOUR USE OF PIPELOCK SHALL NOT EXCEED THE TOTAL AMOUNT YOU PAID US IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, OUR TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS ARISING OUT OF OR RELATED TO THESE TERMS OR YOUR USE OF PIPELOCK, THIS WEBSITE, OR THE PIPELAB HUB SHALL NOT EXCEED THE GREATER OF (A) THE TOTAL SUBSCRIPTION FEES YOU PAID FOR PIPELOCK, INCLUDING THROUGH POLAR AS MERCHANT OF RECORD, IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM OR (B) TEN U.S. DOLLARS ($10).
 
-FOR USERS OF THE FREE COMMUNITY EDITION WHO HAVE PAID NOTHING, OUR TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED FIFTY U.S. DOLLARS ($50).
+THESE EXCLUSIONS AND LIMITATIONS APPLY TO CLAIMS IN CONTRACT, TORT, INCLUDING OUR ORDINARY NEGLIGENCE, OR OTHERWISE. THEY DO NOT EXCLUDE OR LIMIT LIABILITY FOR OUR GROSS NEGLIGENCE, WILLFUL OR WANTON MISCONDUCT, FRAUD, DEATH OR PERSONAL INJURY TO THE EXTENT APPLICABLE LAW REQUIRES, OR LIABILITY THAT APPLICABLE LAW DOES NOT PERMIT US TO EXCLUDE OR LIMIT.
 
 ## Acknowledgment of Risk
 
@@ -128,9 +136,9 @@ You acknowledge that no security software can guarantee complete protection agai
 
 ## Indemnification
 
-You agree to indemnify, defend, and hold harmless The Waldrep Family LLC from and against any third-party claims, damages, losses, liabilities, and expenses (including reasonable legal fees) arising out of or related to: (a) your violation of these Terms, (b) your use of Pipelock in violation of applicable law, or (c) your negligent or willful misconduct in connection with your use of Pipelock.
+You agree to indemnify, defend, and hold harmless The Waldrep Family LLC from and against any third-party claims, damages, losses, liabilities, and expenses (including reasonable legal fees) arising out of or related to: (a) your violation of these Terms or the Hub policies, (b) your use of Pipelock or the Hub in violation of applicable law, (c) your negligent or willful misconduct in connection with your use of Pipelock or the Hub, or (d) material you submit to the Hub, including a claim that the material infringes or misuses someone else's rights.
 
-We will provide you with prompt written notice of any such claim and will reasonably cooperate with your defense at your expense. You may not settle any claim without our prior written consent if the settlement would impose obligations on us or admit fault on our behalf.
+We will provide you with prompt written notice of any such claim and will reasonably cooperate with your defense at your expense. A delay in notice reduces your obligation only to the extent the delay prejudices you. You may not settle any claim without our prior written consent if the settlement would impose obligations on us or admit fault on our behalf.
 
 ## Termination
 
@@ -140,7 +148,7 @@ We can terminate your license if you violate these terms. If we do, we will tell
 
 ## Changes to These Terms
 
-We may update these terms. If we make a material change, we will update the date at the top of this page and, for active subscribers, notify you by email. Continued use of paid features after a change means you accept the new terms. If you do not agree with material changes, you may cancel your subscription.
+We may update these terms. If we make a material change, we will update the date at the top of this page and, for active subscribers, notify you by email. Continued use of the website, the Hub, or paid features after a change means you accept the new terms. If you do not agree with a material change, stop using the website and the Hub, and you may cancel a paid subscription.
 
 ## Severability
 
@@ -148,13 +156,13 @@ If any provision of these Terms is held to be unenforceable, the remaining provi
 
 ## Entire Agreement
 
-These Terms, together with the applicable code license (Apache 2.0 or ELv2), the [Privacy Policy](/privacy/), the [Refund Policy](/refund/), and for paying customers, [Polar's Terms of Service](https://polar.sh/legal/master-services-terms) (which governs only the payment-processor relationship), constitute the entire agreement between you and The Waldrep Family LLC regarding your use of Pipelock and the website. Any prior or contemporaneous agreements, representations, or understandings are superseded.
+These Terms, the applicable Pipelock code license, the [Privacy Policy](/privacy/), the [Hub policies](/hub/policies/) for Hub use, and each item's license for rights in that item, are the entire agreement between you and The Waldrep Family LLC on your use of Pipelock, this website, and the Hub. The [Refund Policy](/refund/) applies to a purchase. For paying customers, [Polar's Checkout Buyer Terms](https://polar.sh/legal/checkout-buyer-terms) govern Polar's checkout and reseller services. Together, these documents supersede prior or contemporaneous agreements, representations, or understandings on those subjects.
 
 Enterprise customers with separately signed order forms, service agreements, or statements of work: those documents take precedence over these Terms to the extent of any conflict.
 
 ## Governing Law and Jurisdiction
 
-These terms are governed by the laws of the State of Georgia, USA, without regard to conflict of law principles. Any disputes arising under these Terms shall be resolved exclusively in the state or federal courts located in Georgia, USA. You consent to personal jurisdiction in those courts.
+These terms are governed by the laws of the State of Georgia, USA, without regard to conflict of law principles. Any disputes arising under these Terms shall be resolved exclusively in the state or federal courts located in Georgia, USA. You consent to personal jurisdiction in those courts. Nothing in these Terms limits mandatory rights or remedies under applicable consumer-protection law.
 
 ## Contact
 

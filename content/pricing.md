@@ -11,7 +11,7 @@ faq:
   - q: "What counts as a \"security profile\"?"
     a: "A security profile is a named configuration for a specific agent, workflow, or trust boundary. Each profile gets its own DLP patterns, allowlists, rate limits, mode, enforce flag, MCP tool policy, session profiling thresholds, and request budgets. Agents can be identified by dedicated listener ports, source CIDRs, or headers. Community uses one default profile. Pro lets you create as many named profiles as you need. See the [Pro reference deployment](/learn/pipelock-pro-reference-deployment/) for the full architecture."
   - q: "Do licenses phone home?"
-    a: "No. License verification is fully offline using Ed25519 signatures. No network calls, no telemetry, no tracking. The binary verifies the license locally at startup."
+    a: "No. License verification is fully offline using Ed25519 signatures. License checks make no network calls, and there is no telemetry or tracking. The binary verifies the license locally at startup."
   - q: "Can one license run on multiple machines?"
     a: "Yes. No machine binding, no hardware fingerprinting. You can deploy Pipelock on as many machines as you need within your licensed scope."
   - q: "What happens when a license expires?"
@@ -89,8 +89,8 @@ faq:
   <p class="pricing-tier-aud"><strong>Preview:</strong> Guard is a Linux HTTP/HTTPS egress-guard preview. It is excluded from the released capability manifest.</p>
 
   <div class="pricing-tier-cta">
-    <a href="/install/" class="btn btn-ghost" data-event="install_click" data-event-placement="pricing-tier">Install Community Free</a>
-    <p class="pricing-tier-aud"><a href="https://github.com/pipelab-org/pipelock" target="_blank" rel="noopener noreferrer" data-event="github_click" data-event-placement="pricing-tier">View on GitHub &rarr;</a> &middot; <a href="/pipelock/">See all capabilities &rarr;</a></p>
+    <a href="https://github.com/pipelab-org/pipelock" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Get Started</a>
+    <p class="pricing-tier-aud"><a href="/pipelock/">See all capabilities &rarr;</a></p>
   </div>
 </article>
 
@@ -152,8 +152,8 @@ faq:
   </div>
 
   <div class="pricing-tier-cta">
-    <a href="https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier-trial" data-event-value="pro_trial">Try Pro free for 30 days</a>
-    <p class="pricing-tier-aud">No card, no automatic charge. Or <a href="https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier" data-event-value="pro_founding">claim Founding Price ($49/mo)</a>.</p>
+    <a href="https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier" data-event-value="pro_founding">Claim Founding Price</a>
+    <p class="pricing-tier-aud"><a href="https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier-trial" data-event-value="pro_trial">Or try Pro free for 30 days</a>. No card, no automatic charge.</p>
     <p class="pricing-tier-aud">For startups, small teams, and solo builders coordinating multiple agent profiles.</p>
   </div>
 </article>
