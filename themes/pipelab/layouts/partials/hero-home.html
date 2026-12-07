@@ -54,7 +54,6 @@
         <a href="/install/" class="hp-btn hp-btn-primary"
            data-event="hero_install_click" data-event-placement="hero">
           Install Pipelock
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
         </a>
         <a href="/proof/" class="hp-btn hp-btn-ghost"
            data-event="hero_proof_click" data-event-placement="hero">
@@ -73,8 +72,8 @@
             <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_claude" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span><span class="comment">   # protect Claude Code</span></button>
             <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_mcp" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock mcp proxy -- ./mcp-server</span><span class="comment">   # wrap a stdio MCP server</span></button>
             <button type="button" class="hp-term-row" data-cmd-copy data-copy-source="hero_verify" data-copy-placement="hero-terminal"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span><span class="comment">   # verify offline</span></button>
+            <p id="install-requirements" class="hp-hero-foot">{{ (index (partial "install/methods.html" (dict "only" (slice "go"))) 0).note }}</p>
           </div>
-          <p class="hp-hero-foot">{{ (index (partial "install/methods.html" (dict "only" (slice "go"))) 0).note }}</p>
         </div>
       </div>
 

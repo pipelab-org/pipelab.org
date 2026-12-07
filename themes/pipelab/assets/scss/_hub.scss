@@ -186,12 +186,25 @@
 }
 
 .hub-back {
+  width: fit-content;
   margin-bottom: .85rem;
-  color: var(--text-muted);
+  padding-inline: .85rem;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius);
+  color: var(--text);
   font-size: var(--fs-code);
-  text-underline-offset: .2em;
+  text-decoration: none;
 
-  &:hover { color: var(--accent); }
+  &:hover, &:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 .hub-detail .hub-intro {
@@ -335,6 +348,28 @@
   }
   [id] { scroll-margin-top: 6rem; }
 }
+.hub-intro:has(+ .hub-contribution-intro) {
+  padding-bottom: 0;
+  h1 { margin-bottom: 0; }
+}
+
+.hub-contribution-intro {
+  margin-block: clamp(1rem, 2vw, 1.5rem);
+}
+
+#hub-draft .hero-buttons {
+  justify-content: flex-start;
+  margin-block: .25rem 1rem;
+  gap: .75rem;
+}
+
+@media (max-width: $bp-mobile) {
+  #hub-draft .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .hub-intro .hero-buttons { justify-content: flex-start; }
 .contribution-choices a[aria-current] {
   outline: 2px solid var(--accent);

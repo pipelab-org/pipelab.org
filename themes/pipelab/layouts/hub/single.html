@@ -7,7 +7,7 @@
 {{ $rules := partial "hub-rule-pages.html" . }}
 <article class="section hub-page hub-detail" data-hub-id="{{ $l.id }}">
   <header class="hub-intro" data-hero="utility">
-    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">← All components</a>{{ end }}
+    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">All components</a>{{ end }}
     <div><span class="hub-type">{{ index $labels $l.type }}</span></div>
     <h1 data-hub-field="title">{{ $l.title }}</h1>
     <p class="hub-text" data-hub-field="summary">{{ $l.summary }}</p>
@@ -99,7 +99,7 @@
 {{ else }}
 <article class="section hub-page hub-reference">
   <header class="hub-intro" data-hero="utility">
-    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">← All components</a>{{ end }}
+    {{ with $hub }}<a class="hub-back" href="{{ .RelPermalink }}">All components</a>{{ end }}
     {{ if eq $r.reference_kind "removal" }}<span class="hub-type">Removed listing</span>{{ end }}
     <h1>{{ .Title }}</h1>
     {{ if eq $r.reference_kind "removal" }}
