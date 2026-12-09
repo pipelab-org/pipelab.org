@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ $va := partial "verifier-assets.html" . }}
 
-<article class="verify-tool" data-wasm="{{ $va.wasm.url }}" data-wasm-exec="{{ $va.wasmExec.url }}" data-wasm-integrity="{{ $va.wasm.integrity }}" data-wasm-exec-integrity="{{ $va.wasmExec.integrity }}" data-sample-chain="{{ $va.capture.url }}" data-sample-chain-integrity="{{ $va.capture.integrity }}" data-sample-key="{{ $va.key.url }}" data-sample-key-integrity="{{ $va.key.integrity }}">
+<article class="verify-tool" data-wasm="{{ $va.wasm.url }}" data-wasm-exec="{{ $va.wasmExec.url }}" data-memfs="{{ $va.memfs.url }}" data-wasm-integrity="{{ $va.wasm.integrity }}" data-wasm-exec-integrity="{{ $va.wasmExec.integrity }}" data-memfs-integrity="{{ $va.memfs.integrity }}" data-sample-chain="{{ $va.capture.url }}" data-sample-chain-integrity="{{ $va.capture.integrity }}" data-sample-key="{{ $va.key.url }}" data-sample-key-integrity="{{ $va.key.integrity }}">
   <header class="verify-tool-hero" data-hero="utility">
     <div class="verify-tool-inner verify-tool-hero-grid">
       <div class="verify-tool-hero-copy">
@@ -23,7 +23,7 @@
       <div class="verify-tool-heading">
         <p class="verify-tool-eyebrow">Local input</p>
         <h2 id="verify-workbench-title" data-fx="decrypt">Add the chain and public key</h2>
-        <p>Use a JSONL receipt chain from any Pipelock deployment, or drop a PipeLab-published session bundle. Files stay on this device.</p>
+        <p>Use a JSONL receipt chain or a v3 receipt stream from any Pipelock deployment, or drop a PipeLab-published session bundle. Standalone pretty-printed receipts from <code>pipelock demo</code> do not open here. Files stay on this device.</p>
       </div>
 
       <div class="verify-tool-grid">
@@ -45,12 +45,12 @@
             </span>
             <span class="verify-tool-drop-copywrap">
               <span class="verify-tool-drop-title">Drop a chain or published bundle here</span>
-              <span class="verify-tool-drop-copy">JSONL chains and gzip-tar bundles up to 25 MB</span>
+              <span class="verify-tool-drop-copy">JSONL chains, v3 streams, and gzip-tar bundles up to 25 MB</span>
             </span>
             <span class="verify-tool-drop-action">Choose a file</span>
           </div>
 
-          <p id="verify-file-status" class="verify-tool-file-status" data-file-status>No file selected. You can paste a JSONL chain below.</p>
+          <p id="verify-file-status" class="verify-tool-file-status" data-file-status>No file selected. You can paste a JSONL chain or a v3 stream below.</p>
 
           <div class="verify-tool-or" aria-hidden="true"><span>or paste JSONL</span></div>
 
@@ -141,7 +141,7 @@
         </section>
         <section data-fx="spotlight">
           <h3>What neither result proves</h3>
-          <p>Verification does not prove the supplied records are complete, that every action crossed the mediation boundary, or that the operator was honest.</p>
+          <p>A passing result does not prove every action crossed Pipelock or that the operator was honest. Receipt v3 reports completeness on its own. Incomplete, end-unproven, and unknown counts are not shown as valid.</p>
         </section>
       </div>
       <div class="verify-tool-links">
@@ -152,6 +152,8 @@
   </section>
 </article>
 
+{{ $dispatchJS := resources.Get "js/verify-dispatch.js" | minify | fingerprint }}
 {{ $verifyJS := resources.Get "js/verify-tool.js" | minify | fingerprint }}
+<script src="{{ $dispatchJS.RelPermalink }}" integrity="{{ $dispatchJS.Data.Integrity }}" defer></script>
 <script src="{{ $verifyJS.RelPermalink }}" integrity="{{ $verifyJS.Data.Integrity }}" defer></script>
 {{ end }}

@@ -82,7 +82,7 @@ receipt="$(find /tmp/r -maxdepth 1 -name '*.json' | sort | head -n 1)"
 pipelock verify-receipt "$receipt" --key "$(cat /tmp/r/signer.pub)"
 ```
 
-That throws real attacks at a local instance, blocks them, and signs a receipt for each; you then verify one offline against the published key. Without `--key`, verification is structural only and reports `UNPINNED`. To view a recorded session as a read-only evidence page, free:
+That throws real attacks at a local instance, blocks them, and signs a receipt for each; you then verify one offline against the published key. Without `--key`, verification is structural only and reports `UNPINNED`. Those pretty-printed `.json` files do not open in the [browser verifier](/verify/). That page reads a JSONL receipt chain or a v3 `.receipt-v3.jsonl` stream. To view a recorded session as a read-only evidence page, free:
 
 ```bash
 pipelock evidence serve --receipt-dir /var/lib/pipelock/evidence --session agent-a

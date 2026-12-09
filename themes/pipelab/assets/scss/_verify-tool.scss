@@ -546,6 +546,27 @@
         letter-spacing: 0.07em;
       }
     }
+
+    &[data-console-state="unpinned"],
+    &[data-console-state="incomplete"] {
+      border-color: rgba(245, 207, 114, 0.55);
+
+      .verify-tool-console-mode,
+      .verify-tool-console-output-state {
+        color: #f5cf72;
+      }
+
+      .verify-tool-console-output pre {
+        border-color: rgba(245, 207, 114, 0.45);
+        box-shadow: inset 3px 0 #f5cf72;
+      }
+
+      .verify-tool-console-output code::first-line {
+        color: #f5cf72;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+      }
+    }
   }
 
   .verify-tool-console-bar {
@@ -712,6 +733,18 @@
   .verify-tool-console[data-console-state="fail"] {
     .verify-tool-console-output-state::before {
       content: "Failed";
+    }
+  }
+
+  .verify-tool-console[data-console-state="unpinned"] {
+    .verify-tool-console-output-state::before {
+      content: "Unpinned";
+    }
+  }
+
+  .verify-tool-console[data-console-state="incomplete"] {
+    .verify-tool-console-output-state::before {
+      content: "Incomplete";
     }
   }
 

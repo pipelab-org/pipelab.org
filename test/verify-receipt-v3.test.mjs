@@ -1,0 +1,210 @@
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { performance } from "node:perf_hooks";
+import { test } from "node:test";
+import vm from "node:vm";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Fixture is the public Pipelock conformance vector g02-valid-signature:
+// a closed two-record v3 stream that verifies pinned and complete.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dispatchSrc = readFileSync(path.join(root, "themes/pipelab/assets/js/verify-dispatch.js"), "utf8");
+const wasmExecSrc = readFileSync(path.join(root, "themes/pipelab/assets/verifier/wasm_exec.js"), "utf8");
+const memfsSrc = readFileSync(path.join(root, "themes/pipelab/assets/verifier/receipt-memfs.js"), "utf8");
+const fixtureName = "11111111111111111111111111111111-0000000000000000.receipt-v3.jsonl";
+const v3Text = readFileSync(path.join(root, "test/fixtures/verify", fixtureName), "utf8");
+const v3Key = readFileSync(path.join(root, "test/fixtures/verify/v3-pinned.pub"), "utf8").trim();
+const legacyText = readFileSync(path.join(root, "themes/pipelab/assets/verifier/evidence-proxy-0.jsonl"), "utf8");
+const legacyKey = readFileSync(path.join(root, "themes/pipelab/assets/verifier/receipt-key.pub.txt"), "utf8").trim();
+const shippedWasm = path.join(root, "themes/pipelab/assets/verifier/pipelock-verifier.wasm");
+const freshWasm = process.env.PIPELOCK_VERIFIER_WASM || "";
+
+function loadDispatch() {
+  const context = {
+    TextEncoder,
+    TextDecoder,
+    Uint8Array,
+    JSON,
+    console,
+  };
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(dispatchSrc, context);
+  return context.pipelabVerifyDispatch;
+}
+
+function tamperOneByte(text) {
+  const marker = '"instance":"example"';
+  const at = text.indexOf(marker);
+  assert.notEqual(at, -1);
+  const index = at + marker.length - 2;
+  assert.equal(text[index], "e");
+  return text.slice(0, index) + "f" + text.slice(index + 1);
+}
+
+function bootContext(wasmPath) {
+  const context = {
+    console,
+    TextEncoder,
+    TextDecoder,
+    Uint8Array,
+    WebAssembly,
+    URL,
+    crypto: webcrypto,
+    performance,
+    setTimeout,
+    clearTimeout,
+    Math,
+    Date,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    Error,
+    JSON,
+    Promise,
+    Map,
+    Set,
+  };
+  context.globalThis = context;
+  context.window = context;
+  context.wasmBytes = new Uint8Array(readFileSync(wasmPath));
+  vm.createContext(context);
+  vm.runInContext(wasmExecSrc, context);
+  vm.runInContext(memfsSrc, context);
+  vm.runInContext(dispatchSrc, context);
+  return context;
+}
+
+async function startWasm(context) {
+  await vm.runInContext(`(async () => {
+    const go = new Go();
+    const result = await WebAssembly.instantiate(wasmBytes, go.importObject);
+    const run = go.run(result.instance);
+    if (run && typeof run.catch === "function") run.catch(() => {});
+    const deadline = Date.now() + 8000;
+    while (typeof pipelockVerifyChain !== "function" && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    if (typeof pipelockVerifyChain !== "function") throw new Error("verifier did not initialize");
+  })()`, context);
+}
+
+function presented(context, text, fileName, pinnedKey) {
+  context.inputText = text;
+  context.inputName = fileName;
+  context.inputKey = pinnedKey;
+  return vm.runInContext(`pipelabVerifyDispatch.verify({
+    text: inputText,
+    fileName: inputName,
+    pinnedKey: inputKey,
+  }, {
+    pipelockVerifyChain: typeof pipelockVerifyChain === "function" ? pipelockVerifyChain : undefined,
+    pipelockVerifyReceiptV3: typeof pipelockVerifyReceiptV3 === "function" ? pipelockVerifyReceiptV3 : undefined,
+    pipelockMountReceiptGroup: typeof pipelockMountReceiptGroup === "function" ? pipelockMountReceiptGroup : undefined,
+    pipelockUnmountReceiptGroup: typeof pipelockUnmountReceiptGroup === "function" ? pipelockUnmountReceiptGroup : undefined,
+  })`, context);
+}
+
+function assertNotShownValid(result) {
+  assert.notEqual(result.state, "valid");
+  assert.notEqual(result.lines[0], "VERDICT: VALID");
+  assert.notEqual(result.lines[0], "CHAIN VALID");
+}
+
+test("v3 presentation keeps incomplete, unpinned, and unknown off the valid state", () => {
+  const dispatch = loadDispatch();
+  const incomplete = dispatch.presentV3({
+    verdict: "INCOMPLETE", integrity: "ok", completeness: "incomplete", exit_code: 3,
+    trust_state: "pinned", trust: { mode: "pinned_keys" }, counts: { complete: false, effects_unknown: 0 },
+  });
+  assert.equal(incomplete.state, "incomplete");
+  assertNotShownValid(incomplete);
+  assert.match(incomplete.lines.join("\n"), /COMPLETENESS: incomplete/);
+
+  const unpinned = dispatch.presentV3({
+    verdict: "SELF-CONSISTENT ONLY", integrity: "ok", completeness: "complete", exit_code: 0,
+    trust_state: "unpinned", trust: { mode: "unpinned" }, counts: { complete: true, effects_unknown: 0 },
+  });
+  assert.equal(unpinned.state, "unpinned");
+  assertNotShownValid(unpinned);
+  assert.match(unpinned.lines.join("\n"), /TRUST: unpinned/);
+
+  const unknown = dispatch.presentV3({
+    verdict: "VALID", integrity: "ok", completeness: "complete", exit_code: 0,
+    trust_state: "pinned", trust: { mode: "pinned_keys" }, counts: { complete: true, effects_unknown: 2 },
+  });
+  assert.equal(unknown.state, "incomplete");
+  assertNotShownValid(unknown);
+
+  const missing = dispatch.verify({ text: v3Text, fileName: fixtureName, pinnedKey: v3Key }, {});
+  assert.equal(missing.state, "fail");
+  assert.equal(missing.lines.includes(dispatch.unsupportedMessage), true);
+});
+
+test("standalone pipelock demo JSON is rejected instead of treated as a chain", () => {
+  const dispatch = loadDispatch();
+  const demo = JSON.stringify({
+    version: 1,
+    action_record: { verdict: "block" },
+    signature: "ed25519:abcd",
+    signer_key: "ab".repeat(32),
+  }, null, 2);
+  assert.equal(dispatch.isStandaloneReceipt(demo), true);
+  const result = dispatch.verify({ text: demo, fileName: "demo.json", pinnedKey: "ab".repeat(32) }, {
+    pipelockVerifyChain() { throw new Error("legacy chain must not see a demo JSON file"); },
+  });
+  assert.equal(result.state, "fail");
+  assert.match(result.lines.join("\n"), /do not open in this browser verifier/);
+  assertNotShownValid(result);
+});
+
+test("shipped verifier wasm does not claim to read v3 receipts", async () => {
+  const context = bootContext(shippedWasm);
+  await startWasm(context);
+  assert.equal(typeof context.pipelockVerifyReceiptV3, "undefined");
+  const result = presented(context, v3Text, fixtureName, v3Key);
+  assert.equal(result.state, "fail");
+  assert.equal(result.lines.includes("This verifier build doesn't read v3 receipts."), true);
+  assertNotShownValid(result);
+});
+
+test("fresh Pipelock wasm verifies a pinned v3 stream and still accepts the legacy reference chain", async (t) => {
+  if (!freshWasm) {
+    if (process.env.PIPELOCK_VERIFIER_WASM_REQUIRED === "1") throw new Error("PIPELOCK_VERIFIER_WASM is required");
+    t.skip("set PIPELOCK_VERIFIER_WASM to the wasm built from Pipelock main");
+    return;
+  }
+  const context = bootContext(freshWasm);
+  await startWasm(context);
+  assert.equal(typeof context.pipelockVerifyReceiptV3, "function");
+  assert.equal(typeof context.pipelockMountReceiptGroup, "function");
+
+  const valid = presented(context, v3Text, fixtureName, v3Key);
+  assert.equal(valid.state, "valid", valid.lines.join("\n"));
+  assert.equal(valid.lines[0], "VERDICT: VALID");
+  assert.match(valid.lines.join("\n"), /TRUST: pinned key/);
+  assert.match(valid.lines.join("\n"), /COMPLETENESS: complete/);
+  assert.match(valid.lines.join("\n"), /INTEGRITY: ok/);
+
+  const pasted = presented(context, v3Text, "", v3Key);
+  assert.equal(pasted.state, "valid", pasted.lines.join("\n"));
+
+  const tampered = presented(context, tamperOneByte(v3Text), fixtureName, v3Key);
+  assert.equal(tampered.state, "fail", tampered.lines.join("\n"));
+  assertNotShownValid(tampered);
+  assert.match(tampered.lines.join("\n"), /SIGNATURE_EQUATION/);
+
+  const wrongKey = "0123456789abcdef".repeat(4);
+  const wrong = presented(context, v3Text, fixtureName, wrongKey);
+  assert.equal(wrong.state, "fail", wrong.lines.join("\n"));
+  assertNotShownValid(wrong);
+  assert.match(wrong.lines.join("\n"), /FINDING: TRUST/);
+
+  const legacy = presented(context, legacyText, "evidence-proxy-0.jsonl", legacyKey);
+  assert.equal(legacy.state, "valid", legacy.lines.join("\n"));
+  assert.equal(legacy.lines[0], "CHAIN VALID");
+});
