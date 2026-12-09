@@ -43,6 +43,15 @@
     fileStatus.dataset.state = state || "idle";
   }
 
+  // Any change to the key or the input invalidates a shown result, so a green
+  // verdict never stays on screen for inputs it did not check.
+  function invalidateResult() {
+    if (consoleBox.dataset.consoleState === "running") return;
+    if (consoleBox.dataset.consoleState !== "idle") {
+      setOutput("idle", "Inputs changed. Click Verify locally to check them.");
+    }
+  }
+
   function hasPinnedKey() {
     return keyText.value.trim().length > 0;
   }
@@ -50,8 +59,8 @@
   function updateTrustState() {
     if (hasPinnedKey()) {
       trust.dataset.trustState = "pinned";
-      trustTitle.textContent = "Verified against the supplied key";
-      trustCopy.textContent = "The verifier will require each receipt-chain segment to match the public key you supplied.";
+      trustTitle.textContent = "Pinned to the supplied key";
+      trustCopy.textContent = "The verifier will require each receipt-chain segment to match the public key you supplied. Nothing is verified until you run it.";
       return;
     }
     trust.dataset.trustState = "unpinned";
@@ -255,7 +264,7 @@
     }
   }
 
-  chainFile.addEventListener("change", function () { setSelectedFile(chainFile.files && chainFile.files[0]); });
+  chainFile.addEventListener("change", function () { invalidateResult(); setSelectedFile(chainFile.files && chainFile.files[0]); });
   keyFile.addEventListener("change", async function () {
     var file = keyFile.files && keyFile.files[0];
     if (!file) return;
@@ -263,17 +272,28 @@
       setOutput("fail", "KEY REJECTED\nThe public-key file exceeds the 32 KB local limit.");
       return;
     }
-    var text = (await file.text()).trim();
+    // Hold verification until the new key is in place, so a click during the
+    // read can't verify against the previous key.
+    runButton.disabled = true;
+    invalidateResult();
+    var text;
+    try {
+      text = (await file.text()).trim();
+    } finally {
+      runButton.disabled = false;
+    }
     // Apply only if this is still the current selection; a slower earlier
     // read must not overwrite a newer file's key.
     if ((keyFile.files && keyFile.files[0]) !== file) return;
     keyText.value = text;
     updateTrustState();
+    invalidateResult();
   });
-  keyText.addEventListener("input", updateTrustState);
+  keyText.addEventListener("input", function () { updateTrustState(); invalidateResult(); });
   // Pasting or editing chain text supersedes an earlier file pick, so the
   // verify button always runs the input the user can currently see.
   chainText.addEventListener("input", function () {
+    invalidateResult();
     if (selectedFile && chainText.value.trim()) {
       selectedFile = null;
       chainFile.value = "";

@@ -162,14 +162,22 @@ test("standalone pipelock demo JSON is rejected instead of treated as a chain", 
   assertNotShownValid(result);
 });
 
-test("shipped verifier wasm does not claim to read v3 receipts", async () => {
+// The shipped asset is swapped to the exact release-candidate build at RC
+// time, so this test checks that the page is honest about whichever build is
+// installed: a build without v3 says so, and a v3-capable build verifies the
+// pinned fixture. The unsupported message itself is covered above with a
+// verifier context that has no v3 export.
+test("shipped verifier wasm is honest about v3 support", async () => {
   const context = bootContext(shippedWasm);
   await startWasm(context);
-  assert.equal(typeof context.pipelockVerifyReceiptV3, "undefined");
   const result = presented(context, v3Text, fixtureName, v3Key);
-  assert.equal(result.state, "fail");
-  assert.equal(result.lines.includes("This verifier build doesn't read v3 receipts."), true);
-  assertNotShownValid(result);
+  if (typeof context.pipelockVerifyReceiptV3 !== "function") {
+    assert.equal(result.state, "fail");
+    assert.equal(result.lines.includes("This verifier build doesn't read v3 receipts."), true);
+    assertNotShownValid(result);
+    return;
+  }
+  assert.equal(result.state, "valid");
 });
 
 test("fresh Pipelock wasm verifies a pinned v3 stream and still accepts the legacy reference chain", async (t) => {
