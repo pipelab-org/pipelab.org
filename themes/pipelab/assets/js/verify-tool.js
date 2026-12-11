@@ -28,6 +28,15 @@
   var trustCopy = tool.querySelector("[data-trust-copy]");
   var selectedFile = null;
   var verifierReady = null;
+  // Bumps when the key or the file changes, including while a check is running.
+  // A finished check paints only if this value is still the one it started with.
+  var inputGeneration = 0;
+  var activeRuns = 0;
+  var pendingKeyReads = 0;
+
+  function syncRunButton() {
+    runButton.disabled = activeRuns > 0 || pendingKeyReads > 0;
+  }
 
   function byteLength(text) {
     return new Blob([text]).size;
@@ -38,9 +47,31 @@
     output.textContent = Array.isArray(lines) ? lines.join("\n") : String(lines);
   }
 
+  var STALE_INPUT = "Inputs changed. Click Verify locally to check them.";
+
+  // A check that started on older inputs must not replace a newer result, and
+  // must not leave "running" up after the inputs moved.
+  function setRunOutput(generation, state, lines) {
+    if (generation !== inputGeneration) {
+      if (consoleBox.dataset.consoleState === "running" && activeRuns <= 1) setOutput("idle", STALE_INPUT);
+      return;
+    }
+    setOutput(state, lines);
+  }
+
   function setFileStatus(message, state) {
     fileStatus.textContent = message;
     fileStatus.dataset.state = state || "idle";
+  }
+
+  // Any change to the key or the input invalidates a shown result, so a green
+  // verdict never stays on screen for inputs it did not check.
+  function invalidateResult() {
+    inputGeneration++;
+    if (consoleBox.dataset.consoleState === "running") return;
+    if (consoleBox.dataset.consoleState !== "idle") {
+      setOutput("idle", STALE_INPUT);
+    }
   }
 
   function hasPinnedKey() {
@@ -50,8 +81,8 @@
   function updateTrustState() {
     if (hasPinnedKey()) {
       trust.dataset.trustState = "pinned";
-      trustTitle.textContent = "Verified against the supplied key";
-      trustCopy.textContent = "The verifier will require each receipt-chain segment to match the public key you supplied.";
+      trustTitle.textContent = "Pinned to the supplied key";
+      trustCopy.textContent = "The verifier will require each receipt-chain segment to match the public key you supplied. Nothing is verified until you run it.";
       return;
     }
     trust.dataset.trustState = "unpinned";
@@ -67,15 +98,15 @@
     return new Uint8Array(buffer);
   }
 
-  function loadScript(src, integrity) {
+  function loadScript(src, integrity, label) {
     return new Promise(function (resolve, reject) {
-      if (!integrity) { reject(new Error("the Go WASM runtime is missing its expected integrity digest")); return; }
+      if (!integrity) { reject(new Error(label + " is missing its expected integrity digest")); return; }
       var script = document.createElement("script");
       script.src = src;
       script.async = true;
       script.integrity = integrity;
       script.onload = resolve;
-      script.onerror = function () { reject(new Error("could not load the Go WASM runtime")); };
+      script.onerror = function () { reject(new Error("could not load " + label)); };
       document.head.appendChild(script);
     });
   }
@@ -98,7 +129,11 @@
     verifierReady = (async function () {
       // Always instantiate our own digest-verified module; preexisting
       // globals of the same names are not trusted to be the shipped verifier.
-      await loadScript(tool.dataset.wasmExec, tool.dataset.wasmExecIntegrity);
+      // The memory filesystem must load after the Go runtime stub, which marks
+      // its file flags as unused, and before the module starts.
+      await loadScript(tool.dataset.wasmExec, tool.dataset.wasmExecIntegrity, "the Go WASM runtime");
+      if (!tool.dataset.memfs || !tool.dataset.memfsIntegrity) throw new Error("the receipt filesystem helper is missing its expected integrity digest");
+      await loadScript(tool.dataset.memfs, tool.dataset.memfsIntegrity, "the receipt filesystem helper");
       var response = await fetch(tool.dataset.wasm, { cache: "force-cache", redirect: "error" });
       if (!response.ok) throw new Error("verifier download failed (" + response.status + ")");
       var wasm = await bytesWithLimit(response, MAX_WASM_BYTES, "verifier wasm");
@@ -108,6 +143,8 @@
       var run = go.run(result.instance);
       if (run && typeof run.catch === "function") run.catch(function () {});
       var deadline = Date.now() + 8000;
+      // pipelockVerifyReceiptV3 is optional. An older build still checks legacy
+      // chains; a v3 stream then gets an explicit unsupported result.
       while ((typeof window.pipelockVerifyChain !== "function" || typeof window.pipelockVerifyBundle !== "function") && Date.now() < deadline) {
         await new Promise(function (resolve) { setTimeout(resolve, 25); });
       }
@@ -132,25 +169,9 @@
       return;
     }
     selectedFile = file;
-    var kind = isJsonlFile(file) ? "JSONL receipt chain" : "published session bundle";
+    var kind = isJsonlFile(file) ? "JSONL receipt chain" : (/\.json$/i.test(file.name) ? "JSON receipt file" : "published session bundle");
     setFileStatus(kind + " selected: " + file.name + " (" + Math.ceil(file.size / 1024) + " KB).", "ready");
     if (isJsonlFile(file)) chainText.value = "";
-  }
-
-  function extractFirstSignerKey(chain) {
-    var lines = chain.split(/\r?\n/);
-    for (var i = 0; i < lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      var entry;
-      try {
-        entry = JSON.parse(lines[i]);
-      } catch (_) {
-        continue;
-      }
-      var key = entry && entry.detail && entry.detail.signer_key;
-      if (typeof key === "string" && /^[0-9a-f]{64}$/i.test(key.trim())) return key.trim();
-    }
-    throw new Error("cannot derive a TOFU key from a receipt's embedded signer key");
   }
 
   function assertChainRecordLimit(chain) {
@@ -178,21 +199,7 @@
     });
   }
 
-  function chainResultLines(result, pinned, tofuKey) {
-    var lines = [result && result.valid ? "CHAIN VALID" : "VERIFICATION FAILED"];
-    lines.push(pinned ? "TRUST: verified against the supplied key" : "TRUST: internal consistency only, key not pinned");
-    if (!pinned && tofuKey) lines.push("TOFU KEY: " + tofuKey);
-    var count = result && (result.receipts != null ? result.receipts : result.receiptCount);
-    if (count != null) lines.push("RECEIPTS: " + count);
-    var root = result && (result.root_hash || result.rootHash);
-    if (root) lines.push("ROOT HASH: " + root);
-    if (result && result.finalSeq != null) lines.push("FINAL SEQUENCE: " + result.finalSeq);
-    addChecks(lines, result);
-    if (!result || !result.valid) lines.push("ERROR: " + ((result && result.error) || "chain did not verify"));
-    lines.push("");
-    lines.push("LIMITS: This checks the supplied records for signatures, integrity, and order. It cannot prove records are complete, that all actions crossed Pipelock, or that an operator is honest.");
-    return lines;
-  }
+
 
   function bundleResultLines(result) {
     var lines = [result && result.valid ? "BUNDLE VALID" : "VERIFICATION FAILED", "TRUST: verified against the compiled PipeLab published key"];
@@ -205,53 +212,76 @@
     return lines;
   }
 
-  async function verifyChain(chain) {
+  async function verifyChain(chain, fileName, generation) {
     if (byteLength(chain) > MAX_INPUT_BYTES) throw new Error("chain text exceeds the 25 MB local input limit");
     assertChainRecordLimit(chain);
-    var pinned = hasPinnedKey();
-    var tofuKey = pinned ? "" : extractFirstSignerKey(chain);
-    // The current WASM wrapper requires at least one key argument. For the
-    // unpinned mode we adopt the first embedded signer key locally, which is
-    // intentionally reported as TOFU rather than as an operator-pinned result.
-    var trustedKey = pinned ? keyText.value.trim() : tofuKey;
-    var result = window.pipelockVerifyChain(chain, [trustedKey]);
-    setOutput(result && result.valid ? "valid" : "fail", chainResultLines(result, pinned, tofuKey));
+    if (generation !== inputGeneration) {
+      setRunOutput(generation, "idle", STALE_INPUT);
+      return;
+    }
+    if (!window.pipelabVerifyDispatch || typeof window.pipelabVerifyDispatch.verify !== "function") {
+      throw new Error("verifier dispatch did not load");
+    }
+    var presented = window.pipelabVerifyDispatch.verify({
+      text: chain,
+      fileName: fileName || "",
+      pinnedKey: keyText.value
+    }, window);
+    setRunOutput(generation, presented.state, presented.lines);
   }
 
-  async function verifyBundle(file) {
+  async function verifyBundle(file, generation) {
     var bytes = new Uint8Array(await file.arrayBuffer());
+    if (generation !== inputGeneration) {
+      setRunOutput(generation, "idle", STALE_INPUT);
+      return;
+    }
     if (bytes.byteLength > MAX_INPUT_BYTES) throw new Error("bundle exceeds the 25 MB local input limit");
     var result = window.pipelockVerifyBundle(bytes);
-    setOutput(result && result.valid ? "valid" : "fail", bundleResultLines(result));
+    setRunOutput(generation, result && result.valid ? "valid" : "fail", bundleResultLines(result));
   }
 
   async function runVerification() {
-    runButton.disabled = true;
+    var generation = inputGeneration;
+    activeRuns++;
+    syncRunButton();
     if (byteLength(keyText.value) > MAX_KEY_BYTES) {
-      setOutput("fail", "INPUT REJECTED\nThe pasted public key exceeds the 32 KB limit. An Ed25519 public key is 64 hex characters.");
-      runButton.disabled = false;
+      setRunOutput(generation, "fail", "INPUT REJECTED\nThe pasted public key exceeds the 32 KB limit. An Ed25519 public key is 64 hex characters.");
+      activeRuns--;
+      syncRunButton();
       return;
     }
-    setOutput("running", "Loading the verifier into this browser...");
+    setRunOutput(generation, "running", "Loading the verifier into this browser...");
     try {
       await ensureVerifier();
-      if (selectedFile && !isJsonlFile(selectedFile)) {
-        setOutput("running", "Checking the published session bundle locally...");
-        await verifyBundle(selectedFile);
+      if (generation !== inputGeneration) {
+        setRunOutput(generation, "idle", STALE_INPUT);
+        return;
+      }
+      if (selectedFile && !isJsonlFile(selectedFile) && !/\.json$/i.test(selectedFile.name)) {
+        setRunOutput(generation, "running", "Checking the published session bundle locally...");
+        await verifyBundle(selectedFile, generation);
       } else {
         var chain = selectedFile ? await selectedFile.text() : chainText.value;
-        if (!chain.trim()) throw new Error("add a JSONL receipt chain before verifying");
-        setOutput("running", "Checking the receipt chain locally...");
-        await verifyChain(chain);
+        var fileName = selectedFile ? selectedFile.name : "";
+        if (generation !== inputGeneration) {
+          setRunOutput(generation, "idle", STALE_INPUT);
+          return;
+        }
+        if (!chain.trim()) throw new Error("add a JSONL receipt chain or a v3 receipt stream before verifying");
+        setRunOutput(generation, "running", "Checking the receipt locally...");
+        await verifyChain(chain, fileName, generation);
       }
     } catch (error) {
-      setOutput("fail", ["VERIFICATION FAILED", "ERROR: " + (error && error.message ? error.message : "unknown error"), "", "Nothing was uploaded.", "", "Run locally instead:", "  pipelock verify-receipt --key <key> <file>", "  https://pipelab.org/learn/verify-a-receipt/"]);
+      setRunOutput(generation, "fail", ["VERIFICATION FAILED", "ERROR: " + (error && error.message ? error.message : "unknown error"), "", "Nothing was uploaded.", "", "Run locally instead:", "  pipelock verify-receipt --key <key> <file>", "  https://pipelab.org/learn/verify-a-receipt/"]);
     } finally {
-      runButton.disabled = false;
+      activeRuns--;
+      syncRunButton();
     }
   }
 
   async function loadSample() {
+    var sampleGen = ++inputGeneration;
     sampleButton.disabled = true;
     setOutput("running", "Loading the published reference capture into this page...");
     try {
@@ -264,6 +294,8 @@
       await checkDigest(chainBytes, tool.dataset.sampleChainIntegrity, "reference chain");
       var keyBytes = await bytesWithLimit(responses[1], MAX_KEY_BYTES, "reference key");
       await checkDigest(keyBytes, tool.dataset.sampleKeyIntegrity, "reference key");
+      if (sampleGen !== inputGeneration) return;
+      inputGeneration++;
       chainText.value = new TextDecoder().decode(chainBytes);
       keyText.value = new TextDecoder().decode(keyBytes).trim();
       selectedFile = null;
@@ -272,31 +304,52 @@
       updateTrustState();
       setOutput("idle", "Reference chain and its published key are ready. Click Verify locally.");
     } catch (error) {
-      setOutput("fail", "Could not load the reference capture: " + (error && error.message ? error.message : "unknown error"));
+      if (sampleGen === inputGeneration) {
+        setOutput("fail", "Could not load the reference capture: " + (error && error.message ? error.message : "unknown error"));
+      }
     } finally {
       sampleButton.disabled = false;
+      // Inputs changed while the sample loaded: drop its loading message too,
+      // unless a check that started since then owns the console.
+      if (sampleGen !== inputGeneration && activeRuns === 0 && consoleBox.dataset.consoleState === "running") {
+        setOutput("idle", STALE_INPUT);
+      }
     }
   }
 
-  chainFile.addEventListener("change", function () { setSelectedFile(chainFile.files && chainFile.files[0]); });
+  chainFile.addEventListener("change", function () { invalidateResult(); setSelectedFile(chainFile.files && chainFile.files[0]); });
   keyFile.addEventListener("change", async function () {
     var file = keyFile.files && keyFile.files[0];
     if (!file) return;
     if (file.size > MAX_KEY_BYTES) {
+      invalidateResult();
       setOutput("fail", "KEY REJECTED\nThe public-key file exceeds the 32 KB local limit.");
       return;
     }
-    var text = (await file.text()).trim();
+    // Hold verification until the new key is in place, so a click during the
+    // read can't verify against the previous key.
+    pendingKeyReads++;
+    syncRunButton();
+    invalidateResult();
+    var text;
+    try {
+      text = (await file.text()).trim();
+    } finally {
+      pendingKeyReads--;
+      syncRunButton();
+    }
     // Apply only if this is still the current selection; a slower earlier
     // read must not overwrite a newer file's key.
     if ((keyFile.files && keyFile.files[0]) !== file) return;
     keyText.value = text;
     updateTrustState();
+    invalidateResult();
   });
-  keyText.addEventListener("input", updateTrustState);
+  keyText.addEventListener("input", function () { updateTrustState(); invalidateResult(); });
   // Pasting or editing chain text supersedes an earlier file pick, so the
   // verify button always runs the input the user can currently see.
   chainText.addEventListener("input", function () {
+    invalidateResult();
     if (selectedFile && chainText.value.trim()) {
       selectedFile = null;
       chainFile.value = "";
@@ -312,7 +365,10 @@
   ["dragleave", "drop"].forEach(function (eventName) {
     dropzone.addEventListener(eventName, function (event) { event.preventDefault(); dropzone.classList.remove("is-dragging"); });
   });
-  dropzone.addEventListener("drop", function (event) { setSelectedFile(event.dataTransfer.files && event.dataTransfer.files[0]); });
+  dropzone.addEventListener("drop", function (event) {
+    invalidateResult();
+    setSelectedFile(event.dataTransfer.files && event.dataTransfer.files[0]);
+  });
   dropzone.addEventListener("click", function (event) { if (event.target !== chainFile) chainFile.click(); });
   dropzone.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chainFile.click(); }
