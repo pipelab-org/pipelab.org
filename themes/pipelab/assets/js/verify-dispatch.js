@@ -15,10 +15,10 @@
 
   function streamName(fileName) {
     var base = String(fileName || "").split(/[\\/]/).pop();
-    // A profile name that is not streamid-start.receipt-v3.jsonl is rejected
-    // as FILE_LAYOUT before the bytes are read. Pasted text uses a neutral
-    // name plus an explicit v3 format so the bytes are what get checked.
-    if (/^[0-9a-f]{32}-[0-9]{16}\.receipt-v3\.jsonl$/.test(base)) return base;
+    // Preserve any receipt-vN profile filename so the verifier enforces
+    // FILE_LAYOUT and UNKNOWN_PROFILE just like the CLI. Pasted text and
+    // non-profile filenames use a neutral name with explicit v3 format.
+    if (/\.receipt-v[0-9]+\.jsonl$/i.test(base)) return base;
     return "pasted.jsonl";
   }
 
@@ -77,7 +77,7 @@
     var completeness = String(parsed.completeness || "unknown");
     var mode = parsed.trust && parsed.trust.mode ? String(parsed.trust.mode) : "";
     var trustState = String(parsed.trust_state || "");
-    var pinned = trustState === "pinned" || mode === "pinned_keys";
+    var pinned = trustState === "pinned" && mode === "pinned_keys";
     // A missing counts object is not evidence that the count is complete.
     var counts = parsed.counts;
     var countsComplete = !!(counts && counts.complete === true);

@@ -68,12 +68,28 @@ function page() {
   tool.dataset.wasmExecIntegrity = "sha256-stub";
   tool.dataset.memfsIntegrity = "sha256-stub";
   tool.dataset.wasmIntegrity = "sha256-" + createHash("sha256").update(wasmBytes).digest("base64");
+  const sampleChainBytes = new TextEncoder().encode("{\"type\":\"action_receipt\"}\n");
+  const sampleKeyBytes = new TextEncoder().encode("cd".repeat(32) + "\n");
+  tool.dataset.sampleChain = "/sample.jsonl";
+  tool.dataset.sampleKey = "/sample.pub";
+  tool.dataset.sampleChainIntegrity = "sha256-" + createHash("sha256").update(sampleChainBytes).digest("base64");
+  tool.dataset.sampleKeyIntegrity = "sha256-" + createHash("sha256").update(sampleKeyBytes).digest("base64");
   return {
-    tool, chainFile, chainText, keyText, dropzone, fileStatus, output, consoleBox, runButton, wasmBytes,
+    tool, chainFile, chainText, keyFile, keyText, dropzone, fileStatus, output, consoleBox, runButton, sampleButton, wasmBytes, sampleChainBytes, sampleKeyBytes,
   };
 }
 
-function loadTool(ui, hooks) {
+function loadTool(ui, hooks, options = {}) {
+  const fetchFn = options.fetch || (async (url) => {
+    const bytes = url === ui.tool.dataset.sampleChain
+      ? ui.sampleChainBytes
+      : (url === ui.tool.dataset.sampleKey ? ui.sampleKeyBytes : ui.wasmBytes);
+    return {
+      ok: true,
+      headers: { get: () => String(bytes.byteLength) },
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    };
+  });
   const context = {
     console,
     setTimeout,
@@ -98,11 +114,7 @@ function loadTool(ui, hooks) {
         },
       },
     },
-    fetch: async () => ({
-      ok: true,
-      headers: { get: () => String(ui.wasmBytes.byteLength) },
-      arrayBuffer: async () => ui.wasmBytes.buffer,
-    }),
+    fetch: fetchFn,
     WebAssembly: { instantiate: async () => ({ instance: {} }) },
     Go: function Go() {
       return { importObject: {}, run() { return Promise.resolve(); } };
@@ -168,4 +180,121 @@ test("a check still running cannot paint a verdict after the key changes", async
   assert.equal(hooks.calls, 0);
   assert.notEqual(ui.consoleBox.dataset.consoleState, "valid");
   assert.match(ui.output.textContent, /Inputs changed/);
+});
+
+test("an oversized key file stops a running check from painting valid over the rejection", async () => {
+  const ui = page();
+  const hooks = { calls: 0 };
+  loadTool(ui, hooks);
+  let releaseText;
+  const file = {
+    name: "chain.jsonl",
+    size: 12,
+    type: "",
+    text() {
+      return new Promise((resolve) => {
+        releaseText = () => resolve("{\"payload\":1}\n");
+      });
+    },
+  };
+  ui.chainFile.files = [file];
+  ui.chainFile.dispatch("change", {});
+  ui.runButton.dispatch("click", {});
+  const deadline = Date.now() + 2000;
+  while (!releaseText && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(typeof releaseText, "function");
+  ui.keyFile.files = [{ name: "huge.pub", size: 40 * 1024 }];
+  ui.keyFile.dispatch("change", {});
+  assert.equal(ui.consoleBox.dataset.consoleState, "fail");
+  assert.match(ui.output.textContent, /KEY REJECTED/);
+  releaseText();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(hooks.calls, 0);
+  assert.equal(ui.consoleBox.dataset.consoleState, "fail");
+  assert.match(ui.output.textContent, /KEY REJECTED/);
+});
+
+test("loading a key file does not re-enable Verify while a check is still running", async () => {
+  const ui = page();
+  const hooks = { calls: 0 };
+  loadTool(ui, hooks);
+  let releaseText;
+  const file = {
+    name: "chain.jsonl",
+    size: 12,
+    type: "",
+    text() {
+      return new Promise((resolve) => {
+        releaseText = () => resolve("{\"payload\":1}\n");
+      });
+    },
+  };
+  ui.chainFile.files = [file];
+  ui.chainFile.dispatch("change", {});
+  ui.runButton.dispatch("click", {});
+  const deadline = Date.now() + 2000;
+  while (!releaseText && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  ui.keyFile.files = [{ name: "key.pub", size: 64, text: async () => "ef".repeat(32) }];
+  ui.keyFile.dispatch("change", {});
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(ui.runButton.disabled, true);
+  releaseText();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(ui.runButton.disabled, false);
+});
+
+test("loading the sample stops an in-flight check started during the fetch from painting valid", async () => {
+  const ui = page();
+  const hooks = { calls: 0 };
+  let releaseSample;
+  loadTool(ui, hooks, {
+    fetch(url) {
+      if (url === ui.tool.dataset.sampleChain) {
+        return new Promise((resolve) => {
+          releaseSample = () => resolve({
+            ok: true,
+            headers: { get: () => String(ui.sampleChainBytes.byteLength) },
+            arrayBuffer: async () => ui.sampleChainBytes.buffer.slice(ui.sampleChainBytes.byteOffset, ui.sampleChainBytes.byteOffset + ui.sampleChainBytes.byteLength),
+          });
+        });
+      }
+      const bytes = url === ui.tool.dataset.sampleKey ? ui.sampleKeyBytes : ui.wasmBytes;
+      return Promise.resolve({
+        ok: true,
+        headers: { get: () => String(bytes.byteLength) },
+        arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      });
+    },
+  });
+  let releaseText;
+  const file = {
+    name: "chain.jsonl",
+    size: 12,
+    type: "",
+    text() {
+      return new Promise((resolve) => {
+        releaseText = () => resolve("{\"payload\":1}\n");
+      });
+    },
+  };
+  ui.chainFile.files = [file];
+  ui.chainFile.dispatch("change", {});
+  ui.sampleButton.dispatch("click", {});
+  ui.runButton.dispatch("click", {});
+  const deadline = Date.now() + 2000;
+  while ((!releaseSample || !releaseText) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(typeof releaseSample, "function");
+  assert.equal(typeof releaseText, "function");
+  releaseSample();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  releaseText();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(hooks.calls, 0);
+  assert.notEqual(ui.consoleBox.dataset.consoleState, "valid");
 });

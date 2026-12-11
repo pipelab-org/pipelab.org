@@ -31,6 +31,12 @@
   // Bumps when the key or the file changes, including while a check is running.
   // A finished check paints only if this value is still the one it started with.
   var inputGeneration = 0;
+  var activeRuns = 0;
+  var pendingKeyReads = 0;
+
+  function syncRunButton() {
+    runButton.disabled = activeRuns > 0 || pendingKeyReads > 0;
+  }
 
   function byteLength(text) {
     return new Blob([text]).size;
@@ -47,7 +53,7 @@
   // must not leave "running" up after the inputs moved.
   function setRunOutput(generation, state, lines) {
     if (generation !== inputGeneration) {
-      if (consoleBox.dataset.consoleState === "running") setOutput("idle", STALE_INPUT);
+      if (consoleBox.dataset.consoleState === "running" && activeRuns <= 1) setOutput("idle", STALE_INPUT);
       return;
     }
     setOutput(state, lines);
@@ -237,10 +243,12 @@
 
   async function runVerification() {
     var generation = inputGeneration;
-    runButton.disabled = true;
+    activeRuns++;
+    syncRunButton();
     if (byteLength(keyText.value) > MAX_KEY_BYTES) {
       setRunOutput(generation, "fail", "INPUT REJECTED\nThe pasted public key exceeds the 32 KB limit. An Ed25519 public key is 64 hex characters.");
-      runButton.disabled = false;
+      activeRuns--;
+      syncRunButton();
       return;
     }
     setRunOutput(generation, "running", "Loading the verifier into this browser...");
@@ -267,12 +275,13 @@
     } catch (error) {
       setRunOutput(generation, "fail", ["VERIFICATION FAILED", "ERROR: " + (error && error.message ? error.message : "unknown error"), "", "Nothing was uploaded.", "", "Run locally instead:", "  pipelock verify-receipt --key <key> <file>", "  https://pipelab.org/learn/verify-a-receipt/"]);
     } finally {
-      runButton.disabled = false;
+      activeRuns--;
+      syncRunButton();
     }
   }
 
   async function loadSample() {
-    inputGeneration++;
+    var sampleGen = ++inputGeneration;
     sampleButton.disabled = true;
     setOutput("running", "Loading the published reference capture into this page...");
     try {
@@ -285,6 +294,8 @@
       await checkDigest(chainBytes, tool.dataset.sampleChainIntegrity, "reference chain");
       var keyBytes = await bytesWithLimit(responses[1], MAX_KEY_BYTES, "reference key");
       await checkDigest(keyBytes, tool.dataset.sampleKeyIntegrity, "reference key");
+      if (sampleGen !== inputGeneration) return;
+      inputGeneration++;
       chainText.value = new TextDecoder().decode(chainBytes);
       keyText.value = new TextDecoder().decode(keyBytes).trim();
       selectedFile = null;
@@ -293,7 +304,9 @@
       updateTrustState();
       setOutput("idle", "Reference chain and its published key are ready. Click Verify locally.");
     } catch (error) {
-      setOutput("fail", "Could not load the reference capture: " + (error && error.message ? error.message : "unknown error"));
+      if (sampleGen === inputGeneration) {
+        setOutput("fail", "Could not load the reference capture: " + (error && error.message ? error.message : "unknown error"));
+      }
     } finally {
       sampleButton.disabled = false;
     }
@@ -304,18 +317,21 @@
     var file = keyFile.files && keyFile.files[0];
     if (!file) return;
     if (file.size > MAX_KEY_BYTES) {
+      invalidateResult();
       setOutput("fail", "KEY REJECTED\nThe public-key file exceeds the 32 KB local limit.");
       return;
     }
     // Hold verification until the new key is in place, so a click during the
     // read can't verify against the previous key.
-    runButton.disabled = true;
+    pendingKeyReads++;
+    syncRunButton();
     invalidateResult();
     var text;
     try {
       text = (await file.text()).trim();
     } finally {
-      runButton.disabled = false;
+      pendingKeyReads--;
+      syncRunButton();
     }
     // Apply only if this is still the current selection; a slower earlier
     // read must not overwrite a newer file's key.

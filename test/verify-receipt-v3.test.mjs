@@ -162,6 +162,14 @@ test("v3 presentation keeps incomplete, unpinned, and unknown off the valid stat
   const omittedUnknown = dispatch.presentV3({ ...base, counts: { complete: true } });
   assert.notEqual(omittedUnknown.state, "valid");
   assertNotShownValid(omittedUnknown);
+  const splitTrust = dispatch.presentV3({
+    ...base,
+    trust_state: "unpinned",
+    trust: { mode: "pinned_keys" },
+    counts: { complete: true, effects_unknown: 0 },
+  });
+  assert.notEqual(splitTrust.state, "valid");
+  assertNotShownValid(splitTrust);
 
   const missing = dispatch.verify({ text: v3Text, fileName: fixtureName, pinnedKey: v3Key }, {});
   assert.equal(missing.state, "fail");
@@ -245,6 +253,21 @@ test("shipped verifier wasm verifies the pinned v3 conformance vector and the le
 
   const pasted = presented(context, v3Text, "", v3Key);
   assert.equal(pasted.state, "valid", pasted.lines.join("\n"));
+
+  const badLayout = presented(context, v3Text, "bad.receipt-v3.jsonl", v3Key);
+  assert.equal(badLayout.state, "fail", badLayout.lines.join("\n"));
+  assertNotShownValid(badLayout);
+  assert.match(badLayout.lines.join("\n"), /FILE_LAYOUT/);
+
+  const futureProfile = presented(
+    context,
+    v3Text,
+    "11111111111111111111111111111111-0000000000000000.receipt-v4.jsonl",
+    v3Key,
+  );
+  assert.equal(futureProfile.state, "incomplete", futureProfile.lines.join("\n"));
+  assertNotShownValid(futureProfile);
+  assert.match(futureProfile.lines.join("\n"), /UNKNOWN_PROFILE/);
 
   const tampered = presented(context, tamperOneByte(v3Text), fixtureName, v3Key);
   assert.equal(tampered.state, "fail", tampered.lines.join("\n"));
