@@ -28,6 +28,9 @@
   var trustCopy = tool.querySelector("[data-trust-copy]");
   var selectedFile = null;
   var verifierReady = null;
+  // Bumps when the key or the file changes, including while a check is running.
+  // A finished check paints only if this value is still the one it started with.
+  var inputGeneration = 0;
 
   function byteLength(text) {
     return new Blob([text]).size;
@@ -38,6 +41,18 @@
     output.textContent = Array.isArray(lines) ? lines.join("\n") : String(lines);
   }
 
+  var STALE_INPUT = "Inputs changed. Click Verify locally to check them.";
+
+  // A check that started on older inputs must not replace a newer result, and
+  // must not leave "running" up after the inputs moved.
+  function setRunOutput(generation, state, lines) {
+    if (generation !== inputGeneration) {
+      if (consoleBox.dataset.consoleState === "running") setOutput("idle", STALE_INPUT);
+      return;
+    }
+    setOutput(state, lines);
+  }
+
   function setFileStatus(message, state) {
     fileStatus.textContent = message;
     fileStatus.dataset.state = state || "idle";
@@ -46,9 +61,10 @@
   // Any change to the key or the input invalidates a shown result, so a green
   // verdict never stays on screen for inputs it did not check.
   function invalidateResult() {
+    inputGeneration++;
     if (consoleBox.dataset.consoleState === "running") return;
     if (consoleBox.dataset.consoleState !== "idle") {
-      setOutput("idle", "Inputs changed. Click Verify locally to check them.");
+      setOutput("idle", STALE_INPUT);
     }
   }
 
@@ -190,9 +206,13 @@
     return lines;
   }
 
-  async function verifyChain(chain, fileName) {
+  async function verifyChain(chain, fileName, generation) {
     if (byteLength(chain) > MAX_INPUT_BYTES) throw new Error("chain text exceeds the 25 MB local input limit");
     assertChainRecordLimit(chain);
+    if (generation !== inputGeneration) {
+      setRunOutput(generation, "idle", STALE_INPUT);
+      return;
+    }
     if (!window.pipelabVerifyDispatch || typeof window.pipelabVerifyDispatch.verify !== "function") {
       throw new Error("verifier dispatch did not load");
     }
@@ -201,43 +221,58 @@
       fileName: fileName || "",
       pinnedKey: keyText.value
     }, window);
-    setOutput(presented.state, presented.lines);
+    setRunOutput(generation, presented.state, presented.lines);
   }
 
-  async function verifyBundle(file) {
+  async function verifyBundle(file, generation) {
     var bytes = new Uint8Array(await file.arrayBuffer());
+    if (generation !== inputGeneration) {
+      setRunOutput(generation, "idle", STALE_INPUT);
+      return;
+    }
     if (bytes.byteLength > MAX_INPUT_BYTES) throw new Error("bundle exceeds the 25 MB local input limit");
     var result = window.pipelockVerifyBundle(bytes);
-    setOutput(result && result.valid ? "valid" : "fail", bundleResultLines(result));
+    setRunOutput(generation, result && result.valid ? "valid" : "fail", bundleResultLines(result));
   }
 
   async function runVerification() {
+    var generation = inputGeneration;
     runButton.disabled = true;
     if (byteLength(keyText.value) > MAX_KEY_BYTES) {
-      setOutput("fail", "INPUT REJECTED\nThe pasted public key exceeds the 32 KB limit. An Ed25519 public key is 64 hex characters.");
+      setRunOutput(generation, "fail", "INPUT REJECTED\nThe pasted public key exceeds the 32 KB limit. An Ed25519 public key is 64 hex characters.");
       runButton.disabled = false;
       return;
     }
-    setOutput("running", "Loading the verifier into this browser...");
+    setRunOutput(generation, "running", "Loading the verifier into this browser...");
     try {
       await ensureVerifier();
+      if (generation !== inputGeneration) {
+        setRunOutput(generation, "idle", STALE_INPUT);
+        return;
+      }
       if (selectedFile && !isJsonlFile(selectedFile) && !/\.json$/i.test(selectedFile.name)) {
-        setOutput("running", "Checking the published session bundle locally...");
-        await verifyBundle(selectedFile);
+        setRunOutput(generation, "running", "Checking the published session bundle locally...");
+        await verifyBundle(selectedFile, generation);
       } else {
         var chain = selectedFile ? await selectedFile.text() : chainText.value;
+        var fileName = selectedFile ? selectedFile.name : "";
+        if (generation !== inputGeneration) {
+          setRunOutput(generation, "idle", STALE_INPUT);
+          return;
+        }
         if (!chain.trim()) throw new Error("add a JSONL receipt chain or a v3 receipt stream before verifying");
-        setOutput("running", "Checking the receipt locally...");
-        await verifyChain(chain, selectedFile ? selectedFile.name : "");
+        setRunOutput(generation, "running", "Checking the receipt locally...");
+        await verifyChain(chain, fileName, generation);
       }
     } catch (error) {
-      setOutput("fail", ["VERIFICATION FAILED", "ERROR: " + (error && error.message ? error.message : "unknown error"), "", "Nothing was uploaded.", "", "Run locally instead:", "  pipelock verify-receipt --key <key> <file>", "  https://pipelab.org/learn/verify-a-receipt/"]);
+      setRunOutput(generation, "fail", ["VERIFICATION FAILED", "ERROR: " + (error && error.message ? error.message : "unknown error"), "", "Nothing was uploaded.", "", "Run locally instead:", "  pipelock verify-receipt --key <key> <file>", "  https://pipelab.org/learn/verify-a-receipt/"]);
     } finally {
       runButton.disabled = false;
     }
   }
 
   async function loadSample() {
+    inputGeneration++;
     sampleButton.disabled = true;
     setOutput("running", "Loading the published reference capture into this page...");
     try {
@@ -309,7 +344,10 @@
   ["dragleave", "drop"].forEach(function (eventName) {
     dropzone.addEventListener(eventName, function (event) { event.preventDefault(); dropzone.classList.remove("is-dragging"); });
   });
-  dropzone.addEventListener("drop", function (event) { setSelectedFile(event.dataTransfer.files && event.dataTransfer.files[0]); });
+  dropzone.addEventListener("drop", function (event) {
+    invalidateResult();
+    setSelectedFile(event.dataTransfer.files && event.dataTransfer.files[0]);
+  });
   dropzone.addEventListener("click", function (event) { if (event.target !== chainFile) chainFile.click(); });
   dropzone.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chainFile.click(); }

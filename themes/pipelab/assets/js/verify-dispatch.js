@@ -78,9 +78,11 @@
     var mode = parsed.trust && parsed.trust.mode ? String(parsed.trust.mode) : "";
     var trustState = String(parsed.trust_state || "");
     var pinned = trustState === "pinned" || mode === "pinned_keys";
-    var countsComplete = !parsed.counts || parsed.counts.complete !== false;
-    var unknownEffects = parsed.counts && typeof parsed.counts.effects_unknown === "number" ? parsed.counts.effects_unknown : null;
-    var noUnknown = unknownEffects === null || unknownEffects === 0;
+    // A missing counts object is not evidence that the count is complete.
+    var counts = parsed.counts;
+    var countsComplete = !!(counts && counts.complete === true);
+    var unknownEffects = counts && typeof counts.effects_unknown === "number" ? counts.effects_unknown : null;
+    var noUnknown = unknownEffects === 0;
     var green = parsed.exit_code === 0 && verdict === "VALID" && integrity === "ok" && completeness === "complete" && pinned && countsComplete && noUnknown;
     var headline = verdict === "VALID" && !green ? "NOT ACCEPTED" : verdict;
     var lines = [

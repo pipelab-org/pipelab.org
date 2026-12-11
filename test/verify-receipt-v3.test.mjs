@@ -46,7 +46,7 @@ function tamperOneByte(text) {
   return text.slice(0, index) + "f" + text.slice(index + 1);
 }
 
-function bootContext(wasmPath) {
+function bootContext(wasmPath, options = {}) {
   const context = {
     console,
     TextEncoder,
@@ -76,7 +76,7 @@ function bootContext(wasmPath) {
   context.wasmBytes = new Uint8Array(readFileSync(wasmPath));
   vm.createContext(context);
   vm.runInContext(wasmExecSrc, context);
-  vm.runInContext(memfsSrc, context);
+  if (options.memfs !== false) vm.runInContext(memfsSrc, context);
   vm.runInContext(dispatchSrc, context);
   return context;
 }
@@ -142,6 +142,17 @@ test("v3 presentation keeps incomplete, unpinned, and unknown off the valid stat
   assert.equal(unknown.state, "incomplete");
   assertNotShownValid(unknown);
 
+  const base = {
+    verdict: "VALID", integrity: "ok", completeness: "complete", exit_code: 0,
+    trust_state: "pinned", trust: { mode: "pinned_keys" },
+  };
+  const omittedComplete = dispatch.presentV3({ ...base, counts: { effects_unknown: 0 } });
+  assert.notEqual(omittedComplete.state, "valid");
+  assertNotShownValid(omittedComplete);
+  const omittedUnknown = dispatch.presentV3({ ...base, counts: { complete: true } });
+  assert.notEqual(omittedUnknown.state, "valid");
+  assertNotShownValid(omittedUnknown);
+
   const missing = dispatch.verify({ text: v3Text, fileName: fixtureName, pinnedKey: v3Key }, {});
   assert.equal(missing.state, "fail");
   assert.equal(missing.lines.includes(dispatch.unsupportedMessage), true);
@@ -197,6 +208,17 @@ test("the verifier files match provenance.json and there is one wasm copy", () =
   }
   assert.match(provenance.wasm.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(wasmFiles(root), ["themes/pipelab/assets/verifier/pipelock-verifier.wasm"]);
+});
+
+test("legacy chain still verifies when the receipt filesystem helper is absent", async () => {
+  const context = bootContext(shippedWasm, { memfs: false });
+  await startWasm(context);
+  assert.equal(typeof context.pipelockMountReceiptGroup, "undefined");
+  const legacy = presented(context, legacyText, "evidence-proxy-0.jsonl", legacyKey);
+  assert.equal(legacy.state, "valid", legacy.lines.join("\n"));
+  const blocked = presented(context, v3Text, fixtureName, v3Key);
+  assert.equal(blocked.state, "fail", blocked.lines.join("\n"));
+  assertNotShownValid(blocked);
 });
 
 test("shipped verifier wasm verifies the pinned v3 conformance vector and the legacy reference chain", async () => {
