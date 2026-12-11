@@ -309,6 +309,11 @@
       }
     } finally {
       sampleButton.disabled = false;
+      // Inputs changed while the sample loaded: drop its loading message too,
+      // unless a check that started since then owns the console.
+      if (sampleGen !== inputGeneration && activeRuns === 0 && consoleBox.dataset.consoleState === "running") {
+        setOutput("idle", STALE_INPUT);
+      }
     }
   }
 

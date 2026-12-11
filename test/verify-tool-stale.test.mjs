@@ -298,3 +298,41 @@ test("loading the sample stops an in-flight check started during the fetch from 
   assert.equal(hooks.calls, 0);
   assert.notEqual(ui.consoleBox.dataset.consoleState, "valid");
 });
+
+test("an input change during the sample load does not leave the console running", async () => {
+  const ui = page();
+  const hooks = { calls: 0 };
+  let releaseSample;
+  loadTool(ui, hooks, {
+    fetch(url) {
+      if (url === ui.tool.dataset.sampleChain) {
+        return new Promise((resolve) => {
+          releaseSample = () => resolve({
+            ok: true,
+            headers: { get: () => String(ui.sampleChainBytes.byteLength) },
+            arrayBuffer: async () => ui.sampleChainBytes.buffer.slice(ui.sampleChainBytes.byteOffset, ui.sampleChainBytes.byteOffset + ui.sampleChainBytes.byteLength),
+          });
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        headers: { get: () => String(ui.sampleKeyBytes.byteLength) },
+        arrayBuffer: async () => ui.sampleKeyBytes.buffer.slice(ui.sampleKeyBytes.byteOffset, ui.sampleKeyBytes.byteOffset + ui.sampleKeyBytes.byteLength),
+      });
+    },
+  });
+  ui.sampleButton.dispatch("click", {});
+  assert.equal(ui.consoleBox.dataset.consoleState, "running");
+  ui.keyText.value = "ab".repeat(32);
+  ui.keyText.dispatch("input", {});
+  const deadline = Date.now() + 2000;
+  while (!releaseSample && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  releaseSample();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.notEqual(ui.consoleBox.dataset.consoleState, "running");
+  assert.equal(ui.keyText.value, "ab".repeat(32));
+  assert.equal(ui.sampleButton.disabled, false);
+  assert.equal(hooks.calls, 0);
+});
