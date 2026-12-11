@@ -117,6 +117,16 @@ function assertNotShownValid(result) {
   assert.notEqual(result.lines[0], "CHAIN VALID");
 }
 
+test("the verify page says a restart that continues in another file is a CLI check", () => {
+  const page = readFileSync(path.join(root, "themes/pipelab/layouts/verify/single.html"), "utf8");
+  const markdown = readFileSync(path.join(root, "themes/pipelab/layouts/verify/single.markdown.md"), "utf8");
+  for (const copy of [page, markdown]) {
+    assert.match(copy, /one file/);
+    assert.match(copy, /later file after a restart/);
+    assert.match(copy, /pipelock verify-receipt/);
+  }
+});
+
 test("v3 presentation keeps incomplete, unpinned, and unknown off the valid state", () => {
   const dispatch = loadDispatch();
   const incomplete = dispatch.presentV3({
