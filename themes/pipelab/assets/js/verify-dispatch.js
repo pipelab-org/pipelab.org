@@ -7,18 +7,32 @@
   var V3_PREFIX = "{\"payloadType\":\"application/vnd.pipelock.receipt.";
   var UNSUPPORTED_V3 = "This verifier build doesn't read v3 receipts.";
 
+  function fileBase(fileName) {
+    return String(fileName || "").split(/[\\/]/).pop();
+  }
+
+  // The publisher's profile suffix is case-sensitive
+  // (`\.receipt-v([0-9]+)\.jsonl$`). A different case is not that name.
+  function exactReceiptProfile(name) {
+    return /\.receipt-v[0-9]+\.jsonl$/.test(name);
+  }
+
+  function caseVariantReceiptProfile(name) {
+    return /\.receipt-v[0-9]+\.jsonl$/i.test(name) && !exactReceiptProfile(name);
+  }
+
   function claimsReceiptV3(text, fileName) {
-    var name = String(fileName || "").split(/[\\/]/).pop();
-    if (/\.receipt-v[0-9]+\.jsonl$/i.test(name)) return true;
+    var name = fileBase(fileName);
+    if (exactReceiptProfile(name)) return true;
     return String(text || "").replace(/^\s+/, "").indexOf(V3_PREFIX) === 0;
   }
 
   function streamName(fileName) {
-    var base = String(fileName || "").split(/[\\/]/).pop();
-    // Preserve any receipt-vN profile filename so the verifier enforces
-    // FILE_LAYOUT and UNKNOWN_PROFILE just like the CLI. Pasted text and
-    // non-profile filenames use a neutral name with explicit v3 format.
-    if (/\.receipt-v[0-9]+\.jsonl$/i.test(base)) return base;
+    var base = fileBase(fileName);
+    // Keep an exact profile name so FILE_LAYOUT and UNKNOWN_PROFILE run.
+    // Keep a case-variant too: rewriting it to a neutral name plus an explicit
+    // format skips those checks and can show a pinned stream as valid.
+    if (exactReceiptProfile(base) || caseVariantReceiptProfile(base)) return base;
     return "pasted.jsonl";
   }
 
@@ -185,15 +199,20 @@
         key = normalizeKey(pinnedRaw);
         if (!key) return failed("The pinned public key must be 64 hexadecimal characters.");
       }
+      var mounted = streamName(fileName);
       var files = {};
-      files[streamName(fileName)] = new TextEncoder().encode(text);
+      files[mounted] = new TextEncoder().encode(text);
+      // Explicit format is only for a name the profile rule does not spell.
+      // A case-variant suffix must not take that path: the verifier would
+      // accept the bytes without FILE_LAYOUT or UNKNOWN_PROFILE.
+      var options = {
+        keys: key ? [key] : [],
+        allow_unpinned: !key
+      };
+      if (!caseVariantReceiptProfile(mounted)) options.format = "v3";
       var raw;
       try {
-        raw = api.pipelockVerifyReceiptV3(files, {
-          format: "v3",
-          keys: key ? [key] : [],
-          allow_unpinned: !key
-        }, "result");
+        raw = api.pipelockVerifyReceiptV3(files, options, "result");
       } catch (error) {
         return failed(error && error.message ? error.message : "receipt v3 verification failed");
       }

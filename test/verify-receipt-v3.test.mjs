@@ -283,6 +283,36 @@ test("shipped verifier wasm verifies the pinned v3 conformance vector and the le
   assert.equal(legacy.lines[0], "CHAIN VALID");
 });
 
+// The publisher's profile suffix is case-sensitive. Changing only that case
+// must not skip FILE_LAYOUT or UNKNOWN_PROFILE by taking the explicit-format
+// path, and it must not pull a legacy chain into the v3 reader.
+test("a case-variant receipt profile suffix is not a pinned v3 accept", async () => {
+  const context = await shippedVerifier();
+  const upperLayout = presented(context, v3Text, "bad.receipt-v3.JSONL", v3Key);
+  assert.equal(upperLayout.state, "fail", upperLayout.lines.join("\n"));
+  assertNotShownValid(upperLayout);
+  assert.match(upperLayout.lines.join("\n"), /V3_CONTENT_UNCLAIMED/);
+
+  const upperStream = presented(context, v3Text, fixtureName.replace(".jsonl", ".JSONL"), v3Key);
+  assert.equal(upperStream.state, "fail", upperStream.lines.join("\n"));
+  assertNotShownValid(upperStream);
+  assert.match(upperStream.lines.join("\n"), /V3_CONTENT_UNCLAIMED/);
+
+  const upperFuture = presented(
+    context,
+    v3Text,
+    "11111111111111111111111111111111-0000000000000000.receipt-v4.JSONL",
+    v3Key,
+  );
+  assert.equal(upperFuture.state, "fail", upperFuture.lines.join("\n"));
+  assertNotShownValid(upperFuture);
+  assert.match(upperFuture.lines.join("\n"), /V3_CONTENT_UNCLAIMED/);
+
+  const legacyCase = presented(context, legacyText, "evidence-proxy-0.receipt-v3.JSONL", legacyKey);
+  assert.equal(legacyCase.state, "valid", legacyCase.lines.join("\n"));
+  assert.equal(legacyCase.lines[0], "CHAIN VALID");
+});
+
 // Each case records what pipelock verify-receipt returned for the same bytes
 // and key at parity.pipelock_commit; the page must reach the same outcome.
 for (const c of parity.cases) {
