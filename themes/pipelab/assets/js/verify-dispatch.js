@@ -159,7 +159,11 @@
       lines.push("NOT A PINNED RESULT: the records may agree with their embedded key. That key was not pinned.");
     }
     lines.push("");
-    lines.push("LIMITS: This checks the supplied records for signatures, integrity, and order. It cannot prove records are complete, that all actions crossed Pipelock, or that an operator is honest.");
+    // The browser legacy path checks only the signed action receipts. The CLI
+    // also checks the recorder hash chain and evidence receipts, so an edit to
+    // an unsigned recorder entry fails there but not here.
+    lines.push("SCOPE: This checks the signed action receipts in the file for signatures, integrity, and order. It doesn't check other recorder entries, such as decision summaries, checkpoints, or evidence receipts. Run pipelock verify-receipt to check the whole file.");
+    lines.push("LIMITS: It can't prove records are complete, that all actions crossed Pipelock, or that an operator is honest.");
     return { state: state, lines: lines };
   }
 

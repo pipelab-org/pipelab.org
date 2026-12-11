@@ -25,3 +25,18 @@ the Pipelock verifier and its emitter tests:
   binds to its action receipt through `request_id`, and the receipt's target
   is sanitized. Recording the blocked credential inside signed, published
   evidence would itself be the leak the block prevented.
+
+## Verifier build
+
+`pipelock-verifier.wasm` is built from the Pipelock repository with
+`deploy/wasm-verify/build.sh`. `receipt-memfs.js` is a byte-for-byte copy of
+that repository's `deploy/wasm-verify/receipt-memfs.js`; the page loads it after
+`wasm_exec.js` instead of appending it, as `build.sh` does. `provenance.json`
+records the source commit, Go version and SHA-256 of all three files, and
+`test/verify-receipt-v3.test.mjs` fails if the bytes don't match it or if a
+second `.wasm` file is added to the repository.
+
+To install a new build, run `build.sh` at the chosen commit, copy
+`pipelock-verifier.wasm`, check that `receipt-memfs.js` and the Go
+`wasm_exec.js` are unchanged (or copy the new ones), update
+`provenance.json`, and run `node --test test/verify-receipt-v3.test.mjs`.

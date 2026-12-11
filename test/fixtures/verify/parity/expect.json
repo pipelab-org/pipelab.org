@@ -1,0 +1,78 @@
+{
+  "about": "Browser /verify parity cases. Each sample was written by a pipelock run whose only traffic was two requests it blocked locally (a cloud metadata address and an AWS documentation example key). Tampered cases change one byte of a valid sample at the given offset. cli records what pipelock verify-receipt --key <signer> <file> returned for that input.",
+  "pipelock_commit": "f7a703d6f52bcaa0de0401a38355b4054fd8c1e5",
+  "samples": {
+    "v3": {
+      "file": "b368b2cb848ecb4ea477b73120657e76-0000000000000000.receipt-v3.jsonl",
+      "signer": "v3-signer.pub"
+    },
+    "legacy": {
+      "file": "evidence-proxy.run.ccd2c239ce138f1bdbc03485605c0356-0.jsonl",
+      "signer": "legacy-signer.pub"
+    }
+  },
+  "cases": [
+    {
+      "name": "v3 valid",
+      "sample": "v3",
+      "cli": { "exit": 0, "verdict": "VALID" },
+      "browser": { "state": "valid", "first": "VERDICT: VALID" }
+    },
+    {
+      "name": "v3 pasted without a file name",
+      "sample": "v3",
+      "pasted": true,
+      "cli": { "exit": 0, "verdict": "VALID" },
+      "browser": { "state": "valid", "first": "VERDICT: VALID" }
+    },
+    {
+      "name": "v3 signature byte changed",
+      "sample": "v3",
+      "tamper": { "offset": 1460, "from": "V", "to": "A" },
+      "cli": { "exit": 1, "verdict": "INVALID" },
+      "browser": { "state": "fail", "first": "VERDICT: INVALID" }
+    },
+    {
+      "name": "v3 payload profile byte changed",
+      "sample": "v3",
+      "tamper": { "offset": 1338, "from": "3", "to": "A" },
+      "cli": { "exit": 3, "verdict": "UNSUPPORTED" },
+      "browser": { "state": "incomplete", "first": "VERDICT: UNSUPPORTED" }
+    },
+    {
+      "name": "v3 wrong pinned key",
+      "sample": "v3",
+      "key": "wrong-signer.pub",
+      "cli": { "exit": 1, "verdict": "INVALID" },
+      "browser": { "state": "fail", "first": "VERDICT: INVALID" }
+    },
+    {
+      "name": "legacy valid",
+      "sample": "legacy",
+      "cli": { "exit": 3, "verdict": "CHAIN VALID; evidence receipts VALID PREFIX, END UNPROVEN" },
+      "browser": { "state": "valid", "first": "CHAIN VALID" }
+    },
+    {
+      "name": "legacy signed action receipt byte changed",
+      "sample": "legacy",
+      "tamper": { "offset": 4541, "from": "k", "to": "c" },
+      "cli": { "exit": 1, "verdict": "CHAIN BROKEN" },
+      "browser": { "state": "fail", "first": "VERIFICATION FAILED" }
+    },
+    {
+      "name": "legacy wrong pinned key",
+      "sample": "legacy",
+      "key": "wrong-signer.pub",
+      "cli": { "exit": 1, "verdict": "CHAIN BROKEN" },
+      "browser": { "state": "fail", "first": "VERIFICATION FAILED" }
+    },
+    {
+      "name": "legacy unsigned decision summary byte changed (known browser gap)",
+      "sample": "legacy",
+      "tamper": { "offset": 3539, "from": "5", "to": "1" },
+      "cli": { "exit": 1, "verdict": "CHAIN BROKEN" },
+      "browser": { "state": "valid", "first": "CHAIN VALID", "requiresScopeLine": true },
+      "note": "The browser legacy path checks only the signed action receipts. The CLI also checks the recorder hash chain. The page result says so in its SCOPE line."
+    }
+  ]
+}

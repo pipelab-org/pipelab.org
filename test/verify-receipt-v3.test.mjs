@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash, webcrypto } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { test } from "node:test";
 import vm from "node:vm";
@@ -19,7 +19,9 @@ const v3Key = readFileSync(path.join(root, "test/fixtures/verify/v3-pinned.pub")
 const legacyText = readFileSync(path.join(root, "themes/pipelab/assets/verifier/evidence-proxy-0.jsonl"), "utf8");
 const legacyKey = readFileSync(path.join(root, "themes/pipelab/assets/verifier/receipt-key.pub.txt"), "utf8").trim();
 const shippedWasm = path.join(root, "themes/pipelab/assets/verifier/pipelock-verifier.wasm");
-const freshWasm = process.env.PIPELOCK_VERIFIER_WASM || "";
+const verifierDir = path.join(root, "themes/pipelab/assets/verifier");
+const parityDir = path.join(root, "test/fixtures/verify/parity");
+const parity = JSON.parse(readFileSync(path.join(parityDir, "expect.json"), "utf8"));
 
 function loadDispatch() {
   const context = {
@@ -162,32 +164,43 @@ test("standalone pipelock demo JSON is rejected instead of treated as a chain", 
   assertNotShownValid(result);
 });
 
-// The shipped asset is swapped to the exact release-candidate build at RC
-// time, so this test checks that the page is honest about whichever build is
-// installed: a build without v3 says so, and a v3-capable build verifies the
-// pinned fixture. The unsupported message itself is covered above with a
-// verifier context that has no v3 export.
-test("shipped verifier wasm is honest about v3 support", async () => {
-  const context = bootContext(shippedWasm);
-  await startWasm(context);
-  const result = presented(context, v3Text, fixtureName, v3Key);
-  if (typeof context.pipelockVerifyReceiptV3 !== "function") {
-    assert.equal(result.state, "fail");
-    assert.equal(result.lines.includes("This verifier build doesn't read v3 receipts."), true);
-    assertNotShownValid(result);
-    return;
+function sha256(file) {
+  return createHash("sha256").update(readFileSync(file)).digest("hex");
+}
+
+// Every .wasm file in the repository, skipping generated and dependency trees.
+function wasmFiles(dir, found = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if ([".git", "node_modules", "public", "resources"].includes(entry.name)) continue;
+    const target = path.join(dir, entry.name);
+    if (entry.isDirectory()) wasmFiles(target, found);
+    else if (entry.name.endsWith(".wasm")) found.push(path.relative(root, target));
   }
-  assert.equal(result.state, "valid");
+  return found;
+}
+
+let shipped;
+function shippedVerifier() {
+  shipped ??= (async () => {
+    const context = bootContext(shippedWasm);
+    await startWasm(context);
+    return context;
+  })();
+  return shipped;
+}
+
+test("the verifier files match provenance.json and there is one wasm copy", () => {
+  const provenance = JSON.parse(readFileSync(path.join(verifierDir, "provenance.json"), "utf8"));
+  for (const part of ["wasm", "receipt_memfs", "wasm_exec"]) {
+    const file = path.join(verifierDir, provenance[part].file);
+    assert.equal(sha256(file), provenance[part].sha256, `${provenance[part].file} does not match provenance.json`);
+  }
+  assert.match(provenance.wasm.commit, /^[0-9a-f]{40}$/);
+  assert.deepEqual(wasmFiles(root), ["themes/pipelab/assets/verifier/pipelock-verifier.wasm"]);
 });
 
-test("fresh Pipelock wasm verifies a pinned v3 stream and still accepts the legacy reference chain", async (t) => {
-  if (!freshWasm) {
-    if (process.env.PIPELOCK_VERIFIER_WASM_REQUIRED === "1") throw new Error("PIPELOCK_VERIFIER_WASM is required");
-    t.skip("set PIPELOCK_VERIFIER_WASM to the wasm built from Pipelock main");
-    return;
-  }
-  const context = bootContext(freshWasm);
-  await startWasm(context);
+test("shipped verifier wasm verifies the pinned v3 conformance vector and the legacy reference chain", async () => {
+  const context = await shippedVerifier();
   assert.equal(typeof context.pipelockVerifyReceiptV3, "function");
   assert.equal(typeof context.pipelockMountReceiptGroup, "function");
 
@@ -206,13 +219,36 @@ test("fresh Pipelock wasm verifies a pinned v3 stream and still accepts the lega
   assertNotShownValid(tampered);
   assert.match(tampered.lines.join("\n"), /SIGNATURE_EQUATION/);
 
-  const wrongKey = "0123456789abcdef".repeat(4);
-  const wrong = presented(context, v3Text, fixtureName, wrongKey);
-  assert.equal(wrong.state, "fail", wrong.lines.join("\n"));
-  assertNotShownValid(wrong);
-  assert.match(wrong.lines.join("\n"), /FINDING: TRUST/);
+  const unpinned = presented(context, v3Text, fixtureName, "");
+  assert.equal(unpinned.state, "unpinned", unpinned.lines.join("\n"));
+  assertNotShownValid(unpinned);
 
   const legacy = presented(context, legacyText, "evidence-proxy-0.jsonl", legacyKey);
   assert.equal(legacy.state, "valid", legacy.lines.join("\n"));
   assert.equal(legacy.lines[0], "CHAIN VALID");
 });
+
+// Each case records what pipelock verify-receipt returned for the same bytes
+// and key at parity.pipelock_commit; the page must reach the same outcome.
+for (const c of parity.cases) {
+  test(`CLI parity: ${c.name}`, async () => {
+    const context = await shippedVerifier();
+    const sample = parity.samples[c.sample];
+    let text = readFileSync(path.join(parityDir, sample.file), "utf8");
+    if (c.tamper) {
+      assert.equal(text[c.tamper.offset], c.tamper.from, "tamper offset no longer points at the recorded byte");
+      text = text.slice(0, c.tamper.offset) + c.tamper.to + text.slice(c.tamper.offset + 1);
+    }
+    const key = readFileSync(path.join(parityDir, c.key || sample.signer), "utf8").trim();
+    const result = presented(context, text, c.pasted ? "" : sample.file, key);
+    const shown = result.lines.join("\n");
+    assert.equal(result.state, c.browser.state, shown);
+    assert.equal(result.lines[0], c.browser.first, shown);
+    if (c.cli.exit === 0) assert.equal(result.state, "valid", shown);
+    if (c.cli.exit === 1 && !c.browser.requiresScopeLine) assertNotShownValid(result);
+    if (c.sample === "v3") assert.equal(result.lines[0], `VERDICT: ${c.cli.verdict}`, shown);
+    if (c.sample === "legacy" && result.state === "valid") {
+      assert.match(shown, /^SCOPE: This checks the signed action receipts in the file/m);
+    }
+  });
+}
