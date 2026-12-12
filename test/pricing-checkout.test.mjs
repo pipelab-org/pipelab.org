@@ -79,6 +79,8 @@ test("checkout actions follow the frame and stay reachable on touch and keyboard
   assert.match(css, /&:has\(iframe:not\(\[hidden\]\)\)\s*\{\s*width: 100%;\s*height: 100dvh;/);
   assert.match(css, /&:has\(\[role="status"\]\[hidden\]\) \.pricing-checkout-actions[^]*?\(pointer: fine\)[^]*?button:not\(:focus\)[^]*?clip-path: inset\(50%\)/);
   assert.match(css, /\(any-pointer: coarse\)[^]*?clip-path: none/);
+  // Match the specificity of form:not([hidden]) so its shorthand cannot erase the inset.
+  assert.match(css, /form:not\(\[hidden\]\)[^]*?form\.pricing-checkout-actions\s*\{\s*padding-block: 0\.25rem calc\(0\.25rem \+ env\(safe-area-inset-bottom\)\)/);
   assert.doesNotMatch(css, /display:\s*none|visibility:\s*hidden|\border:/);
 });
 

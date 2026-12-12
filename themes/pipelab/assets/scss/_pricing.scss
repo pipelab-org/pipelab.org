@@ -2442,7 +2442,7 @@ html:has(.pricing-checkout[open]) { overflow: hidden; }
     gap: 0.5rem;
   }
 
-  .pricing-checkout-actions {
+  form.pricing-checkout-actions {
     padding-block: 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
 
     a:not([hidden]) {
