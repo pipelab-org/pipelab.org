@@ -74,7 +74,8 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   };
   const dialog = {
     querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : status,
-    showModal() {}, addEventListener(type, fn) { if (type === "close") close = fn; },
+    showModal() { dialog.open = true; },
+    addEventListener(type, fn) { if (type === "close") close = fn; },
     appendChild(child) { frame = child; },
   };
   const elements = {
@@ -124,12 +125,15 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   const notify = event => message({ ...loaded, source: frame.contentWindow,
     data: { type: "POLAR_CHECKOUT", event, redirect: true, successURL: "https://example.org/" } });
   // Dismissing before Pay does not put the next checkout on hold.
+  dialog.open = false;
   close();
-  for (const event of ["confirmed", "success"]) {
+  for (const result of ["success", "error", null]) {
+    const event = result ? "confirmed" : "success";
     click({ button: 0, preventDefault() {} });
     assert.equal(hosted.hidden, false);
     assert.equal(status.textContent, "Opening Polar checkout…");
     notify("loaded");
+    const original = frame;
     notify(event);
     notify("loaded");
     assert.equal(hosted.hidden, true);
@@ -138,23 +142,37 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
     assert.match(status.textContent, /Check your email/);
     assert.doesNotMatch(status.textContent, /succeeded|successful|try again|retry/i);
     assert.equal(window.location.href, undefined);
+    dialog.open = false;
     close();
     link.href = annual;
     for (let i = 0; i < 2; i++) {
       let prevented = false;
       click({ button: 0, preventDefault() { prevented = true; } });
       assert.equal(prevented, true);
-      assert.equal(frame, null);
+      assert.equal(frame, event === "confirmed" ? original : null);
       assert.equal(hosted.hidden, true);
       assert.equal(recovery.hidden, false);
       assert.match(status.textContent, /payment status is unknown/);
+      if (result) assert.match(status.textContent, /original monthly checkout/);
       assert.doesNotMatch(status.textContent, /succeeded|successful|try again|retry/i);
-      if (i === 0) close();
+      if (i === 0) { dialog.open = false; close(); }
+    }
+    if (event === "confirmed") {
+      dialog.open = false;
+      close();
+      assert.equal(frame, original);
+      notify(result);
+      assert.equal(frame, null);
+      click({ button: 0, preventDefault() {} });
+      assert.equal(hosted.hidden, true);
+      assert.equal(frame, null);
     }
     acknowledge();
+    link.href = monthly;
     assert.equal(frame, null);
     close();
   }
+  link.href = annual;
   click({ button: 0, preventDefault() {} });
   assert.equal(hosted.href, annual);
   assert.equal(hosted.hidden, false);
