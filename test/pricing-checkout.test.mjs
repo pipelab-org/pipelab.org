@@ -1,0 +1,163 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const read = file => readFileSync(file, "utf8");
+const layout = read("themes/pipelab/layouts/pricing/single.html");
+const card = read("content/pricing.md");
+const paid = "https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb?product_id=";
+const monthly = paid + "c5798a7b-a63f-4289-81df-ae71d14cd54b";
+const annual = paid + "4b8274c0-cdbe-4e20-8648-ebfdc7a2ddd3";
+const trial = "https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L";
+
+function links(value) {
+  return [...(layout + card).matchAll(/<a href="([^"]+)"[^>]+data-event-value="([^"]+)"/g)]
+    .filter(match => match[2] === value).map(match => match[1]);
+}
+
+test("hosted offers work without the billing script", () => {
+  assert.deepEqual(links("pro_founding"), [monthly, monthly, annual]);
+  assert.deepEqual(links("pro_trial"), [trial, trial, trial]);
+  assert.match(card, /data-billing-toggle hidden/);
+  assert.match(card, /data-annual-option> or <a href="[^"]+"[^>]*>pay \$490\/yr/);
+});
+
+test("billing changes both paid destinations and labels together", () => {
+  const buttons = ["monthly", "annual"].map(bill => ({
+    dataset: { bill }, classList: { toggle() {} },
+    addEventListener(_, fn) { this.click = () => fn({ currentTarget: this }); },
+    setAttribute(_, value) { this.pressed = value; },
+  }));
+  const prices = links("pro_founding").slice(0, 2).map(href => {
+    const link = { href };
+    return { closest: () => link };
+  });
+  const toggle = { hidden: true };
+  const alternative = { querySelector: () => ({ href: annual }) };
+  const elements = { "[data-billing-toggle]": toggle, "[data-annual-option]": alternative };
+  const document = {
+    querySelector: key => elements[key],
+    querySelectorAll: key => key === "[data-billing-price]" ? prices : buttons,
+  };
+  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), { document });
+  assert.equal(toggle.hidden, false);
+  assert.equal(alternative.hidden, true);
+  for (const [index, url, label] of [[1, annual, "$490/yr"], [0, monthly, "$49/mo"]]) {
+    buttons[index].click();
+    assert.equal(buttons[index].pressed, "true");
+    assert.equal(buttons[1 - index].pressed, "false");
+    for (const price of prices) {
+      assert.equal(price.textContent, label);
+      assert.equal(price.closest().href, url);
+    }
+  }
+});
+
+test("disabled checkout leaves the site frame policy unchanged", () => {
+  assert.match(read("hugo.toml"), /^  polar_embed = false$/m);
+  assert.doesNotMatch(read("static/_headers"), /frame-src [^;\n]*polar\.sh/);
+});
+
+test("embed keeps the hosted offer available and ignores unrelated frames", () => {
+  let click, message, expire, frame, close, delay;
+  const hosted = {}, status = {};
+  const link = {
+    href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro $49/mo",
+    addEventListener(_, fn) { click = fn; },
+  };
+  const dialog = {
+    querySelector: key => key === "a" ? hosted : status,
+    showModal() {}, addEventListener(type, fn) { if (type === "close") close = fn; },
+    appendChild(child) { frame = child; },
+  };
+  const elements = {
+    ".pricing-checkout": dialog, "[data-billing-toggle]": {},
+    "[data-annual-option]": { querySelector: () => ({ href: annual }) },
+  };
+  const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
+  const document = {
+    querySelector: key => elements[key],
+    querySelectorAll: key => key.startsWith("a[") ? [link] :
+      key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
+    createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
+  };
+  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
+  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
+    document, window, URL, setTimeout(fn, ms) { expire = fn; delay = ms; }, clearTimeout() { expire = null; },
+  });
+  click({ button: 0, ctrlKey: true });
+  assert.equal(frame, undefined);
+  click({ button: 0, preventDefault() {} });
+  assert.equal(delay, 10000);
+  assert.equal(frame.allow, "payment https://polar.sh");
+  assert.equal(frame.referrerPolicy, "origin");
+  assert.equal(frame.title, "Pipelock Pro checkout (Claim Pro $49/mo)");
+  assert.equal(hosted.href, monthly);
+  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fexample.org");
+  const loaded = { origin: "https://polar.sh", source: frame.contentWindow,
+    data: { type: "POLAR_CHECKOUT", event: "loaded" } };
+  message({ ...loaded, source: {} });
+  message({ ...loaded, origin: "https://example.org" });
+  assert.equal(frame.hidden, true);
+  expire();
+  assert.equal(frame, null);
+  assert.equal(hosted.href, monthly);
+  click({ button: 0, preventDefault() {} });
+  message({ ...loaded, source: frame.contentWindow });
+  assert.equal(frame.hidden, false);
+  assert.equal(expire, null);
+  close();
+  assert.equal(frame, null);
+  link.href = "https://example.org/";
+  link.origin = new URL(link.href).origin;
+  click({ button: 0, preventDefault() { assert.fail("intercepted another host"); } });
+  assert.equal(frame, null);
+});
+
+test("embed ignores modified, handled and foreign messages and falls back visibly", () => {
+  let click, message, expire, frame;
+  const hosted = {}, status = {};
+  const link = {
+    href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro",
+    addEventListener(_, fn) { click = fn; },
+  };
+  const dialog = {
+    querySelector: key => key === "a" ? hosted : status,
+    showModal() {}, close() { dialog.closed = true; }, addEventListener() {},
+    appendChild(child) { frame = child; },
+  };
+  const elements = {
+    ".pricing-checkout": dialog, "[data-billing-toggle]": {},
+    "[data-annual-option]": { querySelector: () => ({ href: annual }) },
+  };
+  const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
+  const document = {
+    querySelector: key => elements[key],
+    querySelectorAll: key => key.startsWith("a[") ? [link] :
+      key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
+    createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
+  };
+  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
+  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
+    document, window, URL, setTimeout(fn) { expire = fn; }, clearTimeout() {},
+  });
+  for (const modifier of [{ button: 1 }, { button: 0, shiftKey: true }, { button: 0, altKey: true },
+    { button: 0, metaKey: true }, { button: 0, ctrlKey: true }, { button: 0, defaultPrevented: true }]) {
+    click({ ...modifier, preventDefault() { assert.fail("intercepted " + JSON.stringify(modifier)); } });
+    assert.equal(frame, undefined);
+  }
+  let prevented = 0;
+  click({ button: 0, preventDefault() { prevented++; } });
+  assert.equal(prevented, 1);
+  const trusted = { origin: "https://polar.sh", source: frame.contentWindow };
+  message({ ...trusted, data: null });
+  message({ ...trusted, data: { type: "OTHER", event: "loaded" } });
+  message({ ...trusted, data: { type: "OTHER", event: "close" } });
+  assert.equal(frame.hidden, true);
+  assert.equal(dialog.closed, undefined);
+  message({ ...trusted, data: { type: "POLAR_CHECKOUT", event: "close" } });
+  assert.equal(dialog.closed, true);
+  expire();
+  assert.match(status.textContent, /Open it in a new tab/);
+});

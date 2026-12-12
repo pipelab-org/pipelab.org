@@ -32,7 +32,7 @@ faq:
 
 <div class="pricing-plans">
 
-<div class="pricing-billing-toggle" data-billing-toggle role="group" aria-label="Billing period">
+<div class="pricing-billing-toggle" data-billing-toggle hidden role="group" aria-label="Billing period">
   <button type="button" class="pricing-bill-btn is-active" data-bill="monthly" data-event="pricing_billing_selected" data-event-placement="pricing-toggle" data-event-value="monthly" aria-pressed="true">Monthly</button>
   <button type="button" class="pricing-bill-btn" data-bill="annual" data-event="pricing_billing_selected" data-event-placement="pricing-toggle" data-event-value="annual" aria-pressed="false">Annual <span class="pricing-bill-save">save 17%</span></button>
 </div>
@@ -153,7 +153,7 @@ faq:
 
   <div class="pricing-tier-cta">
     <a href="https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L" class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier-trial" data-event-value="pro_trial">Try Pro free for 30 days</a>
-    <p class="pricing-tier-aud">No card, no automatic charge. Or <a href="https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier" data-event-value="pro_founding">claim Founding Price ($49/mo)</a>.</p>
+    <p class="pricing-tier-aud">No card, no automatic charge. Or <a href="https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb?product_id=c5798a7b-a63f-4289-81df-ae71d14cd54b" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier" data-event-value="pro_founding">claim Founding Price (<span data-billing-price>$49/mo</span>)</a><span data-annual-option> or <a href="https://buy.polar.sh/polar_cl_QTxAmBq1Fxuok8crBrvzbWsSm0IZfpQF875fM1FtvNb?product_id=4b8274c0-cdbe-4e20-8648-ebfdc7a2ddd3" target="_blank" rel="noopener noreferrer" data-event="checkout_started" data-event-placement="pricing-tier" data-event-value="pro_founding">pay $490/yr</a></span>.</p>
     <p class="pricing-tier-aud">For startups, small teams, and solo builders coordinating multiple agent profiles.</p>
   </div>
 </article>
