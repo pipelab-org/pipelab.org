@@ -43,7 +43,9 @@
   toggle.hidden = false;
 
   var dialog = document.querySelector('.pricing-checkout');
-  if (!dialog || !dialog.showModal) return;
+  // Previews and alternate hosts keep the same interval-specific hosted links.
+  if (!dialog || !dialog.showModal || window.location.origin !== 'https://pipelab.org' ||
+      window.location.pathname !== '/pricing/') return;
   var hosted = dialog.querySelector('a');
   var status = dialog.querySelector('[role="status"]');
   var frame;
@@ -60,14 +62,24 @@
     if (!frame || event.source !== frame.contentWindow || event.origin !== 'https://polar.sh' ||
         !event.data || event.data.type !== 'POLAR_CHECKOUT') return;
     if (event.data.event === 'close') dialog.close();
-    if (event.data.event === 'loaded') {
+    if (event.data.event === 'confirmed' || event.data.event === 'success') {
+      // Don't offer another checkout during processing. Polar owns confirmation.
+      clearTimeout(timeout);
+      hosted.hidden = true;
+      status.hidden = false;
+      status.textContent = event.data.event === 'confirmed'
+        ? 'Polar is processing your payment. Keep this window open.'
+        : 'Check your email for confirmation from Polar before trying again.';
+      return;
+    }
+    if (event.data.event === 'loaded' && !hosted.hidden) {
       clearTimeout(timeout);
       status.hidden = true;
       frame.hidden = false;
     }
   });
 
-  document.querySelectorAll('a[data-event-value="pro_founding"], a[data-event-value="pro_trial"]').forEach(function (link) {
+  document.querySelectorAll('a[data-event-value="pro_founding"]').forEach(function (link) {
     link.addEventListener('click', function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
           event.shiftKey || event.altKey || link.origin !== 'https://buy.polar.sh') return;
@@ -75,6 +87,7 @@
       // Match Polar's embedded checkout link protocol. Keep the hosted URL intact.
       url.searchParams.set('embed', 'true');
       url.searchParams.set('embed_origin', window.location.origin);
+      hosted.hidden = false;
       hosted.href = link.href;
       status.hidden = false;
       status.textContent = 'Opening Polar checkout…';

@@ -54,9 +54,14 @@ test("billing changes both paid destinations and labels together", () => {
   }
 });
 
-test("disabled checkout leaves the site frame policy unchanged", () => {
-  assert.match(read("hugo.toml"), /^  polar_embed = false$/m);
-  assert.doesNotMatch(read("static/_headers"), /frame-src [^;\n]*polar\.sh/);
+test("only pricing permits the Polar link and checkout frames", () => {
+  assert.match(read("hugo.toml"), /^  polar_embed = true$/m);
+  const headers = read("static/_headers");
+  const policy = headers.match(/^  Content-Security-Policy: (.+)$/m)[1];
+  const pricing = headers.match(/^\/pricing\/\n  ! Content-Security-Policy\n  Content-Security-Policy: (.+)$/m)[1];
+  assert.match(policy, /frame-src [^;]+/);
+  assert.equal(pricing, policy.replace(/frame-src [^;]+/, "$& https://buy.polar.sh https://polar.sh"));
+  assert.equal(headers.split("\n").filter(line => line.includes("polar.sh")).length, 1);
 });
 
 test("embed keeps the hosted offer available and ignores unrelated frames", () => {
@@ -78,12 +83,20 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
   const document = {
     querySelector: key => elements[key],
-    querySelectorAll: key => key.startsWith("a[") ? [link] :
+    querySelectorAll: key => key === 'a[data-event-value="pro_founding"]' ? [link] :
       key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
     createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
   };
-  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
-  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
+  const window = { location: { origin: "https://pipelab.org", pathname: "/pricing/" }, addEventListener(_, fn) { message = fn; } };
+  const script = read("themes/pipelab/assets/js/pricing-billing.js");
+  for (const location of [
+    { origin: "https://preview.example.org", pathname: "/pricing/" },
+    { origin: "https://pipelab.org", pathname: "/another-page/" },
+  ]) {
+    runInNewContext(script, { document, window: { ...window, location }, URL });
+    assert.equal(click, undefined);
+  }
+  runInNewContext(script, {
     document, window, URL, setTimeout(fn, ms) { expire = fn; delay = ms; }, clearTimeout() { expire = null; },
   });
   click({ button: 0, ctrlKey: true });
@@ -94,7 +107,7 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   assert.equal(frame.referrerPolicy, "origin");
   assert.equal(frame.title, "Pipelock Pro checkout (Claim Pro $49/mo)");
   assert.equal(hosted.href, monthly);
-  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fexample.org");
+  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fpipelab.org");
   const loaded = { origin: "https://polar.sh", source: frame.contentWindow,
     data: { type: "POLAR_CHECKOUT", event: "loaded" } };
   message({ ...loaded, source: {} });
@@ -107,6 +120,15 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   message({ ...loaded, source: frame.contentWindow });
   assert.equal(frame.hidden, false);
   assert.equal(expire, null);
+  const notify = event => message({ ...loaded, source: frame.contentWindow,
+    data: { type: "POLAR_CHECKOUT", event, redirect: true, successURL: "https://example.org/" } });
+  notify("confirmed");
+  assert.equal(hosted.hidden, true);
+  notify("success");
+  assert.equal(hosted.hidden, true);
+  assert.equal(status.hidden, false);
+  assert.equal(window.location.origin, "https://pipelab.org");
+  assert.equal(window.location.href, undefined);
   close();
   assert.equal(frame, null);
   link.href = "https://example.org/";
@@ -134,11 +156,11 @@ test("embed ignores modified, handled and foreign messages and falls back visibl
   const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
   const document = {
     querySelector: key => elements[key],
-    querySelectorAll: key => key.startsWith("a[") ? [link] :
+    querySelectorAll: key => key === 'a[data-event-value="pro_founding"]' ? [link] :
       key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
     createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
   };
-  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
+  const window = { location: { origin: "https://pipelab.org", pathname: "/pricing/" }, addEventListener(_, fn) { message = fn; } };
   runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
     document, window, URL, setTimeout(fn) { expire = fn; }, clearTimeout() {},
   });
