@@ -54,21 +54,38 @@ test("billing changes both paid destinations and labels together", () => {
   }
 });
 
-test("disabled checkout leaves the site frame policy unchanged", () => {
-  assert.match(read("hugo.toml"), /^  polar_embed = false$/m);
-  assert.doesNotMatch(read("static/_headers"), /frame-src [^;\n]*polar\.sh/);
+test("only pricing permits the Polar link and checkout frames", () => {
+  assert.match(read("hugo.toml"), /^  polar_embed = true$/m);
+  const headers = read("static/_headers");
+  const policy = headers.match(/^  Content-Security-Policy: (.+)$/m)[1];
+  const pricing = headers.match(/^\/pricing\/\n  ! Content-Security-Policy\n  Content-Security-Policy: (.+)$/m)[1];
+  assert.match(policy, /frame-src [^;]+/);
+  assert.equal(pricing, policy.replace(/frame-src [^;]+/, "$& https://buy.polar.sh https://polar.sh"));
+  assert.equal(headers.split("\n").filter(line => line.includes("polar.sh")).length, 1);
 });
 
-test("embed keeps the hosted offer available and ignores unrelated frames", () => {
-  let click, message, expire, frame, close, delay;
-  const hosted = {}, status = {};
+test("recovery starts hidden even with checkout form styles", () => {
+  assert.match(layout, /data-payment-failed hidden/);
+  assert.match(read("themes/pipelab/assets/scss/_pricing.scss"), /\.pricing-checkout \{[^]*?form:not\(\[hidden\]\) \{/);
+});
+
+for (const outcome of ["error", "success", "direct success"]) {
+  test("checkout protects the original payment through " + outcome, () => exerciseCheckout(outcome));
+}
+
+function exerciseCheckout(outcome) {
+  let click, message, expire, frame, close, delay, acknowledge;
+  const recovery = { hidden: true, addEventListener(_, fn) { acknowledge = fn; } };
+  const hosted = {}, status = {}, help = { hidden: true };
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro $49/mo",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : status,
-    showModal() {}, addEventListener(type, fn) { if (type === "close") close = fn; },
+    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
+    showModal() { dialog.open = true; },
+    close() { dialog.open = false; close(); },
+    addEventListener(type, fn) { if (type === "close") close = fn; },
     appendChild(child) { frame = child; },
   };
   const elements = {
@@ -78,12 +95,20 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
   const document = {
     querySelector: key => elements[key],
-    querySelectorAll: key => key.startsWith("a[") ? [link] :
+    querySelectorAll: key => key === 'a[data-event-value="pro_founding"]' ? [link] :
       key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
     createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
   };
-  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
-  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
+  const window = { location: { origin: "https://pipelab.org", pathname: "/pricing/" }, addEventListener(_, fn) { message = fn; } };
+  const script = read("themes/pipelab/assets/js/pricing-billing.js");
+  for (const location of [
+    { origin: "https://preview.example.org", pathname: "/pricing/" },
+    { origin: "https://pipelab.org", pathname: "/another-page/" },
+  ]) {
+    runInNewContext(script, { document, window: { ...window, location }, URL });
+    assert.equal(click, undefined);
+  }
+  runInNewContext(script, {
     document, window, URL, setTimeout(fn, ms) { expire = fn; delay = ms; }, clearTimeout() { expire = null; },
   });
   click({ button: 0, ctrlKey: true });
@@ -94,7 +119,7 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   assert.equal(frame.referrerPolicy, "origin");
   assert.equal(frame.title, "Pipelock Pro checkout (Claim Pro $49/mo)");
   assert.equal(hosted.href, monthly);
-  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fexample.org");
+  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fpipelab.org");
   const loaded = { origin: "https://polar.sh", source: frame.contentWindow,
     data: { type: "POLAR_CHECKOUT", event: "loaded" } };
   message({ ...loaded, source: {} });
@@ -107,23 +132,102 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   message({ ...loaded, source: frame.contentWindow });
   assert.equal(frame.hidden, false);
   assert.equal(expire, null);
+  const notify = event => message({ ...loaded, source: frame.contentWindow,
+    data: { type: "POLAR_CHECKOUT", event, redirect: true, successURL: "https://example.org/" } });
+  // Dismissing before Pay does not put the next checkout on hold.
+  dialog.open = false;
   close();
+  function reopen() {
+    let prevented = false;
+    click({ button: 0, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+  }
+  function dismiss() {
+    dialog.open = false;
+    close();
+  }
+  function rejectRecovery() {
+    let blocked = false;
+    acknowledge({ preventDefault() { blocked = true; } });
+    assert.equal(blocked, true);
+    assert.equal(recovery.hidden, true);
+    assert.equal(hosted.hidden, true);
+    assert.doesNotMatch(status.textContent, /succeeded|successful|try again|retry/i);
+  }
+  reopen();
+  notify("loaded");
+  const original = frame;
+  if (outcome !== "direct success") {
+    notify("confirmed");
+    notify("error");
+    rejectRecovery();
+    notify("confirmed");
+    notify("loaded");
+    notify("close");
+    assert.equal(expire, null);
+    assert.equal(dialog.open, true);
+    dismiss();
+    link.href = annual;
+    for (let i = 0; i < 2; i++) {
+      reopen();
+      assert.equal(recovery.hidden, true);
+      rejectRecovery();
+      assert.equal(frame, original);
+      assert.equal(help.hidden, false);
+      assert.match(status.textContent, /monthly/);
+      dismiss();
+    }
+  }
+  notify(outcome === "error" ? "error" : "success");
+  if (dialog.open) {
+    notify("confirmed");
+    notify("error");
+    dismiss();
+  }
   assert.equal(frame, null);
+  reopen();
+  assert.equal(frame, null);
+  assert.equal(hosted.hidden, true);
+  assert.equal(help.hidden, false);
+  assert.equal(status.hidden, false);
+  assert.equal(window.location.href, undefined);
+  if (outcome !== "error") {
+    rejectRecovery();
+    assert.match(status.textContent, /Check your email/);
+    return;
+  }
+  assert.match(status.textContent, /unknown/);
+  assert.equal(recovery.hidden, false);
+  acknowledge({ preventDefault() { assert.fail("verified failure blocked"); } });
+  assert.equal(frame, null);
+  dismiss();
+  reopen();
+  assert.equal(hosted.href, annual);
+  assert.equal(hosted.hidden, false);
+  assert.equal(help.hidden, true);
+  // A queued close event from the previous dialog must not remove this frame.
+  dialog.open = true;
+  const reopened = frame;
+  close();
+  assert.ok(reopened);
+  assert.equal(frame, reopened);
+  dialog.open = false;
+  close();
   link.href = "https://example.org/";
   link.origin = new URL(link.href).origin;
   click({ button: 0, preventDefault() { assert.fail("intercepted another host"); } });
   assert.equal(frame, null);
-});
+}
 
 test("embed ignores modified, handled and foreign messages and falls back visibly", () => {
   let click, message, expire, frame;
-  const hosted = {}, status = {};
+  const hosted = {}, status = {}, help = {}, recovery = { addEventListener() {} };
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : status,
+    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
     showModal() {}, close() { dialog.closed = true; }, addEventListener() {},
     appendChild(child) { frame = child; },
   };
@@ -134,11 +238,11 @@ test("embed ignores modified, handled and foreign messages and falls back visibl
   const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
   const document = {
     querySelector: key => elements[key],
-    querySelectorAll: key => key.startsWith("a[") ? [link] :
+    querySelectorAll: key => key === 'a[data-event-value="pro_founding"]' ? [link] :
       key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
     createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
   };
-  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
+  const window = { location: { origin: "https://pipelab.org", pathname: "/pricing/" }, addEventListener(_, fn) { message = fn; } };
   runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
     document, window, URL, setTimeout(fn) { expire = fn; }, clearTimeout() {},
   });
