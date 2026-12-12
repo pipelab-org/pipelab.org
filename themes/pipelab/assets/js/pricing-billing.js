@@ -9,7 +9,12 @@
   var period = document.querySelector('[data-price-period]');
   var strike = document.querySelector('[data-strike-monthly]');
   var detail = document.querySelector('[data-tier-period-detail]');
-  if (!btns.length) return;
+  var toggle = document.querySelector('[data-billing-toggle]');
+  var prices = document.querySelectorAll('[data-billing-price]');
+  var annual = document.querySelector('[data-annual-option]');
+  if (!btns.length || !prices.length || !annual || !toggle) return;
+  var monthlyUrl = prices[0].closest('a').href;
+  var annualUrl = annual.querySelector('a').href;
 
   function setBilling(mode) {
     var isAnnual = mode === 'annual';
@@ -18,6 +23,10 @@
       btns[i].classList.toggle('is-active', on);
       btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    prices.forEach(function (price) {
+      price.textContent = isAnnual ? '$490/yr' : '$49/mo';
+      price.closest('a').href = isAnnual ? annualUrl : monthlyUrl;
+    });
     if (amount) amount.textContent = isAnnual ? '490' : '49';
     if (period) period.textContent = isAnnual ? '/yr' : '/mo';
     if (strike) strike.textContent = isAnnual ? strike.dataset.strikeAnnual : strike.dataset.strikeMonthly;
@@ -29,4 +38,59 @@
       setBilling(e.currentTarget.dataset.bill);
     });
   }
+  setBilling('monthly');
+  annual.hidden = true;
+  toggle.hidden = false;
+
+  var dialog = document.querySelector('.pricing-checkout');
+  if (!dialog || !dialog.showModal) return;
+  var hosted = dialog.querySelector('a');
+  var status = dialog.querySelector('[role="status"]');
+  var frame;
+  var timeout;
+
+  function clearCheckout() {
+    clearTimeout(timeout);
+    if (frame) frame.remove();
+    frame = null;
+  }
+
+  dialog.addEventListener('close', clearCheckout);
+  window.addEventListener('message', function (event) {
+    if (!frame || event.source !== frame.contentWindow || event.origin !== 'https://polar.sh' ||
+        !event.data || event.data.type !== 'POLAR_CHECKOUT') return;
+    if (event.data.event === 'close') dialog.close();
+    if (event.data.event === 'loaded') {
+      clearTimeout(timeout);
+      status.hidden = true;
+      frame.hidden = false;
+    }
+  });
+
+  document.querySelectorAll('a[data-event-value="pro_founding"], a[data-event-value="pro_trial"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || link.origin !== 'https://buy.polar.sh') return;
+      var url = new URL(link.href);
+      // Match Polar's embedded checkout link protocol. Keep the hosted URL intact.
+      url.searchParams.set('embed', 'true');
+      url.searchParams.set('embed_origin', window.location.origin);
+      hosted.href = link.href;
+      status.hidden = false;
+      status.textContent = 'Opening Polar checkout…';
+      dialog.showModal();
+      frame = document.createElement('iframe');
+      frame.title = link.textContent.trim();
+      frame.referrerPolicy = 'origin';
+      frame.allow = 'payment https://polar.sh';
+      frame.hidden = true;
+      frame.src = url.href;
+      dialog.appendChild(frame);
+      timeout = setTimeout(function () {
+        clearCheckout();
+        status.textContent = 'Checkout did not load. Open it in a new tab to continue.';
+      }, 10000);
+      event.preventDefault();
+    });
+  });
 })();
