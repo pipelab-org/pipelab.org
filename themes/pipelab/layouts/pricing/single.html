@@ -56,12 +56,15 @@
   </section>
 </article>
 {{ if site.Params.polar_embed }}
-<dialog class="pricing-checkout" aria-label="Polar checkout">
+<dialog class="pricing-checkout" aria-label="Polar checkout" aria-describedby="checkout-status">
   <form method="dialog">
     <a target="_blank" rel="noopener noreferrer">Open checkout in a new tab</a>
     <button type="submit" class="btn btn-ghost" autofocus>Close</button>
   </form>
-  <p role="status">Opening Polar checkout…</p>
+  <p id="checkout-status" role="status">Opening Polar checkout…</p>
+  <form method="dialog" data-payment-failed hidden>
+    <button type="submit" class="btn btn-ghost">I verified my payment failed</button>
+  </form>
 </dialog>
 {{ end }}
 {{- $pricingBilling := resources.Get "js/pricing-billing.js" | minify | fingerprint -}}

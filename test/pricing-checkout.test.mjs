@@ -65,14 +65,15 @@ test("only pricing permits the Polar link and checkout frames", () => {
 });
 
 test("embed keeps the hosted offer available and ignores unrelated frames", () => {
-  let click, message, expire, frame, close, delay;
+  let click, message, expire, frame, close, delay, acknowledge;
+  const recovery = { hidden: true, addEventListener(_, fn) { acknowledge = fn; } };
   const hosted = {}, status = {};
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro $49/mo",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : status,
+    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : status,
     showModal() {}, addEventListener(type, fn) { if (type === "close") close = fn; },
     appendChild(child) { frame = child; },
   };
@@ -122,25 +123,48 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   assert.equal(expire, null);
   const notify = event => message({ ...loaded, source: frame.contentWindow,
     data: { type: "POLAR_CHECKOUT", event, redirect: true, successURL: "https://example.org/" } });
-  notify("confirmed");
-  assert.equal(hosted.hidden, true);
-  notify("success");
-  assert.equal(hosted.hidden, true);
-  assert.equal(status.hidden, false);
-  assert.equal(window.location.origin, "https://pipelab.org");
-  assert.equal(window.location.href, undefined);
+  // Dismissing before Pay does not put the next checkout on hold.
   close();
-  assert.equal(frame, null);
-  // The next checkout after a processed payment gets its hosted fallback back.
+  for (const event of ["confirmed", "success"]) {
+    click({ button: 0, preventDefault() {} });
+    assert.equal(hosted.hidden, false);
+    assert.equal(status.textContent, "Opening Polar checkout…");
+    notify("loaded");
+    notify(event);
+    notify("loaded");
+    assert.equal(hosted.hidden, true);
+    assert.equal(status.hidden, false);
+    assert.equal(recovery.hidden, true);
+    assert.match(status.textContent, /Check your email/);
+    assert.doesNotMatch(status.textContent, /succeeded|successful|try again|retry/i);
+    assert.equal(window.location.href, undefined);
+    close();
+    link.href = annual;
+    for (let i = 0; i < 2; i++) {
+      let prevented = false;
+      click({ button: 0, preventDefault() { prevented = true; } });
+      assert.equal(prevented, true);
+      assert.equal(frame, null);
+      assert.equal(hosted.hidden, true);
+      assert.equal(recovery.hidden, false);
+      assert.match(status.textContent, /payment status is unknown/);
+      assert.doesNotMatch(status.textContent, /succeeded|successful|try again|retry/i);
+      if (i === 0) close();
+    }
+    acknowledge();
+    assert.equal(frame, null);
+    close();
+  }
   click({ button: 0, preventDefault() {} });
+  assert.equal(hosted.href, annual);
   assert.equal(hosted.hidden, false);
-  assert.equal(status.textContent, "Opening Polar checkout…");
-  // Processing state survives a late loaded message and never reopens the offer.
-  notify("confirmed");
-  message({ ...loaded, source: frame.contentWindow });
-  assert.equal(hosted.hidden, true);
-  assert.equal(status.hidden, false);
-  assert.equal(status.textContent, "Polar is processing your payment. Keep this window open.");
+  // A queued close event from the previous dialog must not remove this frame.
+  dialog.open = true;
+  const reopened = frame;
+  close();
+  assert.ok(reopened);
+  assert.equal(frame, reopened);
+  dialog.open = false;
   close();
   link.href = "https://example.org/";
   link.origin = new URL(link.href).origin;
@@ -150,13 +174,13 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
 
 test("embed ignores modified, handled and foreign messages and falls back visibly", () => {
   let click, message, expire, frame;
-  const hosted = {}, status = {};
+  const hosted = {}, status = {}, recovery = { addEventListener() {} };
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : status,
+    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : status,
     showModal() {}, close() { dialog.closed = true; }, addEventListener() {},
     appendChild(child) { frame = child; },
   };
