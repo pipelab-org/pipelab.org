@@ -114,3 +114,50 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   click({ button: 0, preventDefault() { assert.fail("intercepted another host"); } });
   assert.equal(frame, null);
 });
+
+test("embed ignores modified, handled and foreign messages and falls back visibly", () => {
+  let click, message, expire, frame;
+  const hosted = {}, status = {};
+  const link = {
+    href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro",
+    addEventListener(_, fn) { click = fn; },
+  };
+  const dialog = {
+    querySelector: key => key === "a" ? hosted : status,
+    showModal() {}, close() { dialog.closed = true; }, addEventListener() {},
+    appendChild(child) { frame = child; },
+  };
+  const elements = {
+    ".pricing-checkout": dialog, "[data-billing-toggle]": {},
+    "[data-annual-option]": { querySelector: () => ({ href: annual }) },
+  };
+  const button = { dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} } };
+  const document = {
+    querySelector: key => elements[key],
+    querySelectorAll: key => key.startsWith("a[") ? [link] :
+      key === "[data-billing-price]" ? [{ closest: () => link }] : [button],
+    createElement: () => ({ contentWindow: {}, remove() { frame = null; } }),
+  };
+  const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
+  runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
+    document, window, URL, setTimeout(fn) { expire = fn; }, clearTimeout() {},
+  });
+  for (const modifier of [{ button: 1 }, { button: 0, shiftKey: true }, { button: 0, altKey: true },
+    { button: 0, metaKey: true }, { button: 0, ctrlKey: true }, { button: 0, defaultPrevented: true }]) {
+    click({ ...modifier, preventDefault() { assert.fail("intercepted " + JSON.stringify(modifier)); } });
+    assert.equal(frame, undefined);
+  }
+  let prevented = 0;
+  click({ button: 0, preventDefault() { prevented++; } });
+  assert.equal(prevented, 1);
+  const trusted = { origin: "https://polar.sh", source: frame.contentWindow };
+  message({ ...trusted, data: null });
+  message({ ...trusted, data: { type: "OTHER", event: "loaded" } });
+  message({ ...trusted, data: { type: "OTHER", event: "close" } });
+  assert.equal(frame.hidden, true);
+  assert.equal(dialog.closed, undefined);
+  message({ ...trusted, data: { type: "POLAR_CHECKOUT", event: "close" } });
+  assert.equal(dialog.closed, true);
+  expire();
+  assert.match(status.textContent, /Open it in a new tab/);
+});
