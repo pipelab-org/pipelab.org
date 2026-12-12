@@ -131,6 +131,17 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   assert.equal(window.location.href, undefined);
   close();
   assert.equal(frame, null);
+  // The next checkout after a processed payment gets its hosted fallback back.
+  click({ button: 0, preventDefault() {} });
+  assert.equal(hosted.hidden, false);
+  assert.equal(status.textContent, "Opening Polar checkout…");
+  // Processing state survives a late loaded message and never reopens the offer.
+  notify("confirmed");
+  message({ ...loaded, source: frame.contentWindow });
+  assert.equal(hosted.hidden, true);
+  assert.equal(status.hidden, false);
+  assert.equal(status.textContent, "Polar is processing your payment. Keep this window open.");
+  close();
   link.href = "https://example.org/";
   link.origin = new URL(link.href).origin;
   click({ button: 0, preventDefault() { assert.fail("intercepted another host"); } });
