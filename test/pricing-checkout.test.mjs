@@ -54,16 +54,13 @@ test("billing changes both paid destinations and labels together", () => {
   }
 });
 
-test("pricing only adds Polar checkout frames to the default policy", () => {
-  const headers = read("static/_headers");
-  const policy = headers.match(/^  Content-Security-Policy: .+$/m)[0];
-  assert.match(policy, /frame-src [^;]+$/);
-  assert.equal(headers.match(/^\/pricing\/\n  ! Content-Security-Policy\n(.+)$/m)[1],
-    policy + " https://buy.polar.sh https://polar.sh");
+test("disabled checkout leaves the site frame policy unchanged", () => {
+  assert.match(read("hugo.toml"), /^  polar_embed = false$/m);
+  assert.doesNotMatch(read("static/_headers"), /frame-src [^;\n]*polar\.sh/);
 });
 
 test("embed keeps the hosted offer available and ignores unrelated frames", () => {
-  let click, message, expire, frame;
+  let click, message, expire, frame, close, delay;
   const hosted = {}, status = {};
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro $49/mo",
@@ -71,7 +68,7 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   };
   const dialog = {
     querySelector: key => key === "a" ? hosted : status,
-    showModal() {}, addEventListener() {},
+    showModal() {}, addEventListener(type, fn) { if (type === "close") close = fn; },
     appendChild(child) { frame = child; },
   };
   const elements = {
@@ -87,11 +84,15 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   };
   const window = { location: { origin: "https://example.org" }, addEventListener(_, fn) { message = fn; } };
   runInNewContext(read("themes/pipelab/assets/js/pricing-billing.js"), {
-    document, window, URL, setTimeout(fn) { expire = fn; }, clearTimeout() { expire = null; },
+    document, window, URL, setTimeout(fn, ms) { expire = fn; delay = ms; }, clearTimeout() { expire = null; },
   });
   click({ button: 0, ctrlKey: true });
   assert.equal(frame, undefined);
   click({ button: 0, preventDefault() {} });
+  assert.equal(delay, 10000);
+  assert.equal(frame.allow, "payment https://polar.sh");
+  assert.equal(frame.referrerPolicy, "origin");
+  assert.equal(frame.title, "Pipelock Pro checkout (Claim Pro $49/mo)");
   assert.equal(hosted.href, monthly);
   assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fexample.org");
   const loaded = { origin: "https://polar.sh", source: frame.contentWindow,
@@ -106,4 +107,10 @@ test("embed keeps the hosted offer available and ignores unrelated frames", () =
   message({ ...loaded, source: frame.contentWindow });
   assert.equal(frame.hidden, false);
   assert.equal(expire, null);
+  close();
+  assert.equal(frame, null);
+  link.href = "https://example.org/";
+  link.origin = new URL(link.href).origin;
+  click({ button: 0, preventDefault() { assert.fail("intercepted another host"); } });
+  assert.equal(frame, null);
 });

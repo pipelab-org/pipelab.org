@@ -80,7 +80,7 @@
       status.textContent = 'Opening Polar checkout…';
       dialog.showModal();
       frame = document.createElement('iframe');
-      frame.title = link.textContent.trim();
+      frame.title = 'Pipelock Pro checkout (' + link.textContent.trim() + ')';
       frame.referrerPolicy = 'origin';
       frame.allow = 'payment https://polar.sh';
       frame.hidden = true;
