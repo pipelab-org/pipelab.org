@@ -73,20 +73,32 @@ for (const outcome of ["error", "success", "direct success"]) {
   test("checkout protects the original payment through " + outcome, () => exerciseCheckout(outcome));
 }
 
+test("checkout actions follow the frame and stay reachable on touch and keyboard", () => {
+  assert.match(layout, /data-payment-failed hidden[^]*?class="pricing-checkout-actions"[^]*?>Close<\/button>/);
+  const css = read("themes/pipelab/assets/scss/_pricing.scss").split(".pricing-checkout {")[1];
+  assert.match(css, /&:has\(iframe:not\(\[hidden\]\)\)\s*\{\s*width: 100%;\s*height: 100dvh;/);
+  assert.match(css, /&:has\(\[role="status"\]\[hidden\]\) \.pricing-checkout-actions[^]*?\(pointer: fine\)[^]*?button:not\(:focus\)[^]*?clip-path: inset\(50%\)/);
+  assert.match(css, /\(any-pointer: coarse\)[^]*?clip-path: none/);
+  // Match the specificity of form:not([hidden]) so its shorthand cannot erase the inset.
+  assert.match(css, /form:not\(\[hidden\]\)[^]*?form\.pricing-checkout-actions\s*\{\s*padding-block: 0\.25rem calc\(0\.25rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.doesNotMatch(css, /display:\s*none|visibility:\s*hidden|\border:/);
+});
+
 function exerciseCheckout(outcome) {
   let click, message, expire, frame, close, delay, acknowledge;
   const recovery = { hidden: true, addEventListener(_, fn) { acknowledge = fn; } };
-  const hosted = {}, status = {}, help = { hidden: true };
+  const hosted = { parentElement: {} }, status = {}, help = { hidden: true };
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro $49/mo",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
+    querySelector: key => key === ".pricing-checkout-actions a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
     showModal() { dialog.open = true; },
     close() { dialog.open = false; close(); },
     addEventListener(type, fn) { if (type === "close") close = fn; },
-    appendChild(child) { frame = child; },
+    focus() { document.activeElement = dialog; },
+    insertBefore(child, before) { assert.equal(before, hosted.parentElement); frame = child; },
   };
   const elements = {
     ".pricing-checkout": dialog, "[data-billing-toggle]": {},
@@ -115,11 +127,12 @@ function exerciseCheckout(outcome) {
   assert.equal(frame, undefined);
   click({ button: 0, preventDefault() {} });
   assert.equal(delay, 10000);
+  assert.equal(document.activeElement, dialog);
   assert.equal(frame.allow, "payment https://polar.sh");
   assert.equal(frame.referrerPolicy, "origin");
   assert.equal(frame.title, "Pipelock Pro checkout (Claim Pro $49/mo)");
   assert.equal(hosted.href, monthly);
-  assert.equal(frame.src, monthly + "&embed=true&embed_origin=https%3A%2F%2Fpipelab.org");
+  assert.equal(frame.src, monthly + "&embed=true&theme=dark&embed_origin=https%3A%2F%2Fpipelab.org");
   const loaded = { origin: "https://polar.sh", source: frame.contentWindow,
     data: { type: "POLAR_CHECKOUT", event: "loaded" } };
   message({ ...loaded, source: {} });
@@ -221,15 +234,16 @@ function exerciseCheckout(outcome) {
 
 test("embed ignores modified, handled and foreign messages and falls back visibly", () => {
   let click, message, expire, frame;
-  const hosted = {}, status = {}, help = {}, recovery = { addEventListener() {} };
+  const hosted = { parentElement: {} }, status = {}, help = {}, recovery = { addEventListener() {} };
   const link = {
     href: monthly, origin: new URL(monthly).origin, textContent: "Claim Pro",
     addEventListener(_, fn) { click = fn; },
   };
   const dialog = {
-    querySelector: key => key === "a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
+    querySelector: key => key === ".pricing-checkout-actions a" ? hosted : key === "[data-payment-failed]" ? recovery : key === "[data-payment-help]" ? help : status,
     showModal() {}, close() { dialog.closed = true; }, addEventListener() {},
-    appendChild(child) { frame = child; },
+    focus() { document.activeElement = dialog; },
+    insertBefore(child, before) { assert.equal(before, hosted.parentElement); frame = child; },
   };
   const elements = {
     ".pricing-checkout": dialog, "[data-billing-toggle]": {},

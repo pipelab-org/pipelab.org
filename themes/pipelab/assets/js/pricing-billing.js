@@ -46,15 +46,21 @@
   // Previews and alternate hosts keep the same interval-specific hosted links.
   if (!dialog || !dialog.showModal || window.location.origin !== 'https://pipelab.org' ||
       window.location.pathname !== '/pricing/') return;
-  var hosted = dialog.querySelector('a');
+  var hosted = dialog.querySelector('.pricing-checkout-actions a');
   var status = dialog.querySelector('[role="status"]');
   var recovery = dialog.querySelector('[data-payment-failed]');
   var help = dialog.querySelector('[data-payment-help]');
-  if (!recovery || !help) return;
+  if (!hosted || !recovery || !help) return;
   // Provider events guide the dialog. They do not verify payment or grant access.
   var paymentEvent = null;
   var frame;
   var timeout;
+
+  function openCheckout() {
+    dialog.showModal();
+    // Start on the dialog, outside both the new-tab link and the Polar frame.
+    dialog.focus();
+  }
 
   function clearCheckout() {
     clearTimeout(timeout);
@@ -119,25 +125,26 @@
       if (paymentEvent) {
         event.preventDefault();
         showPaymentStatus();
-        dialog.showModal();
+        openCheckout();
         return;
       }
       var url = new URL(link.href);
       // Match Polar's embedded checkout link protocol. Keep the hosted URL intact.
       url.searchParams.set('embed', 'true');
+      url.searchParams.set('theme', 'dark');
       url.searchParams.set('embed_origin', window.location.origin);
       hosted.hidden = false;
       hosted.href = link.href;
       status.hidden = false;
       status.textContent = 'Opening Polar checkout…';
-      dialog.showModal();
+      openCheckout();
       frame = document.createElement('iframe');
       frame.title = 'Pipelock Pro checkout (' + link.textContent.trim() + ')';
       frame.referrerPolicy = 'origin';
       frame.allow = 'payment https://polar.sh';
       frame.hidden = true;
       frame.src = url.href;
-      dialog.appendChild(frame);
+      dialog.insertBefore(frame, hosted.parentElement);
       timeout = setTimeout(function () {
         clearCheckout();
         status.textContent = 'Checkout did not load. Open it in a new tab to continue.';
