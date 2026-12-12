@@ -49,9 +49,10 @@
   var hosted = dialog.querySelector('a');
   var status = dialog.querySelector('[role="status"]');
   var recovery = dialog.querySelector('[data-payment-failed]');
-  if (!recovery) return;
-  var checkPayment = false;
-  var processing = false;
+  var help = dialog.querySelector('[data-payment-help]');
+  if (!recovery || !help) return;
+  // Provider events guide the dialog. They do not verify payment or grant access.
+  var paymentEvent = null;
   var frame;
   var timeout;
 
@@ -61,35 +62,49 @@
     frame = null;
   }
 
-  // Closing the frame gives us no information about the payment outcome.
-  recovery.addEventListener('submit', function () {
-    processing = false;
-    checkPayment = false;
-    clearCheckout();
+  function showPaymentStatus() {
+    hosted.hidden = true;
+    help.hidden = false;
+    status.hidden = false;
+    recovery.hidden = paymentEvent !== 'error' || !!frame;
+    if (paymentEvent === 'confirmed') {
+      var interval = hosted.href === annualUrl ? 'annual' : 'monthly';
+      status.textContent = 'Your ' + interval + ' checkout is still open. Complete any bank verification below. Check your email and payment method before making another payment.';
+    } else if (paymentEvent === 'error') {
+      status.textContent = 'Your payment status is unknown. Check your email and payment method for pending or completed charges. Only continue if you verified the payment failed.';
+    } else {
+      status.textContent = 'Check your email for confirmation from Polar. Don’t pay again if you see a pending or completed charge.';
+    }
+  }
+
+  recovery.addEventListener('submit', function (event) {
+    if (paymentEvent !== 'error' || frame || recovery.hidden) {
+      event.preventDefault();
+      return;
+    }
+    paymentEvent = null;
     recovery.hidden = true;
+    help.hidden = true;
   });
   dialog.addEventListener('close', function () {
     // A queued close can arrive after the dialog has already reopened.
     // Keep the original Polar session alive for any bank verification step.
-    if (!dialog.open && !processing) clearCheckout();
+    if (!dialog.open && paymentEvent !== 'confirmed') clearCheckout();
   });
   window.addEventListener('message', function (event) {
     if (!frame || event.source !== frame.contentWindow || event.origin !== 'https://polar.sh' ||
         !event.data || event.data.type !== 'POLAR_CHECKOUT') return;
-    if (event.data.event === 'close' && !processing) dialog.close();
-    if (event.data.event === 'confirmed' || event.data.event === 'success' ||
-        (processing && event.data.event === 'error')) {
-      // Don't offer another checkout during processing. Polar owns confirmation.
+    var name = event.data.event;
+    if (name === 'close' && paymentEvent !== 'confirmed') dialog.close();
+    if (name === 'success' || (name === 'confirmed' && paymentEvent !== 'success') ||
+        (name === 'error' && paymentEvent === 'confirmed')) {
       clearTimeout(timeout);
-      processing = event.data.event === 'confirmed';
-      checkPayment = true;
-      hosted.hidden = true;
-      status.hidden = false;
-      if (!processing && !dialog.open) clearCheckout();
-      status.textContent = 'Check your email for confirmation from Polar. If you’re unsure, check your payment method for a pending or completed charge.';
+      paymentEvent = name;
+      if (name !== 'confirmed' && !dialog.open) clearCheckout();
+      showPaymentStatus();
       return;
     }
-    if (event.data.event === 'loaded' && !hosted.hidden) {
+    if (name === 'loaded' && !paymentEvent) {
       clearTimeout(timeout);
       status.hidden = true;
       frame.hidden = false;
@@ -100,13 +115,10 @@
     link.addEventListener('click', function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
           event.shiftKey || event.altKey || link.origin !== 'https://buy.polar.sh') return;
-      if (frame && !processing) clearCheckout();
-      if (checkPayment) {
+      if (frame && paymentEvent !== 'confirmed') clearCheckout();
+      if (paymentEvent) {
         event.preventDefault();
-        var interval = hosted.href === annualUrl ? 'annual' : 'monthly';
-        status.textContent = (processing ? 'Your original ' + interval + ' checkout is still open. ' : '') +
-          'Your payment status is unknown. Check your email and payment method for pending or completed charges. If you’re unsure, don’t pay again.';
-        recovery.hidden = false;
+        showPaymentStatus();
         dialog.showModal();
         return;
       }

@@ -62,6 +62,7 @@
     <button type="submit" class="btn btn-ghost" autofocus>Close</button>
   </form>
   <p id="checkout-status" role="status">Opening Polar checkout…</p>
+  <p data-payment-help hidden>Unsure about a charge? <a href="mailto:{{ site.Params.email }}">Contact PipeLab</a> before paying again.</p>
   <form method="dialog" data-payment-failed hidden>
     <button type="submit" class="btn btn-ghost">I verified my payment failed</button>
   </form>
