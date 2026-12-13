@@ -134,7 +134,7 @@ function page() {
   return { root, plans, invoices, summary, help, email, signOut, signOutStatus };
 }
 
-async function boot(account) {
+async function boot(account, { signOutStatus = 500 } = {}) {
   const ui = page();
   const document = {
     createElement: (tag) => new El(tag),
@@ -158,6 +158,7 @@ async function boot(account) {
     if (String(url).endsWith("/me")) {
       return new Response(JSON.stringify(account), { status: 200, headers: { "Content-Type": "application/json" } });
     }
+    if (String(url).endsWith("/sign-out")) return new Response(null, { status: signOutStatus });
     return new Response("{}", { status: 500 });
   };
   window.fetch = fetch;
@@ -202,6 +203,60 @@ test("a partly refunded one-time license does not say it stops renewing", async 
   assert.match(ui.summary.textContent, /partly refunded/);
   assert.doesNotMatch(ui.summary.textContent, /renew/i);
   assert.match(ui.help.textContent, /luckypipe@pipelab.org/);
+});
+
+const signedIn = {
+  ...oneTimeAtRisk,
+  plans: [{
+    id: "sub",
+    kind: "subscription",
+    name: "Pro",
+    tier_label: "Pro",
+    features: "Pipelock Pro features",
+    status: "active",
+    license: "issued",
+    renews: true,
+  }],
+  invoices: [{
+    id: "inv",
+    date: "2026-12-01T00:00:00Z",
+    description: "Secret invoice",
+    amount: 4900,
+    currency: "usd",
+    status: "paid",
+    invoice: "ready",
+  }],
+};
+
+async function click(el) {
+  const event = { target: el };
+  let node = el;
+  while (node) {
+    for (const fn of node.listeners?.click || []) await fn(event);
+    node = node.parentElement;
+  }
+}
+
+test("sign-out keeps the account on screen when the cookie is not cleared", async () => {
+  const ui = await boot(signedIn, { signOutStatus: 500 });
+  assert.match(ui.email.textContent, /buyer@example.com/);
+  assert.match(ui.invoices.textContent, /Secret invoice/);
+  await click(ui.signOut);
+  assert.match(ui.email.textContent, /buyer@example.com/);
+  assert.match(ui.invoices.textContent, /Secret invoice/);
+  assert.match(ui.signOutStatus.textContent, /couldn’t sign you out/i);
+  assert.equal(ui.root.querySelector('[data-state="account"]').hidden, false);
+});
+
+test("sign-out removes the rendered account only after the cookie is cleared", async () => {
+  const ui = await boot(signedIn, { signOutStatus: 204 });
+  assert.match(ui.invoices.textContent, /Secret invoice/);
+  await click(ui.signOut);
+  assert.equal(ui.email.textContent, "");
+  assert.equal(ui.invoices.textContent, "");
+  assert.equal(ui.summary.textContent, "");
+  assert.equal(ui.root.querySelector('[data-state="account"]').hidden, true);
+  assert.equal(ui.root.querySelector('[data-state="signin"]').hidden, false);
 });
 
 test("a subscription with a failed payment still says the license stops renewing", async () => {

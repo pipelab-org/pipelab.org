@@ -59,7 +59,20 @@
     window.setTimeout(() => { live.textContent = message || ''; }, 30);
   };
 
+  // Leaving the signed-in view hides that card, which is not the same as
+  // removing the email, plans and invoices from the page.
+  const clearRenderedAccount = () => {
+    const emailField = root.querySelector('[data-field="email"]');
+    if (emailField) emailField.textContent = '';
+    for (const sel of ['[data-plans]', '[data-invoices]', '[data-license-summary]', '[data-license-help]', '[data-signout-status]']) {
+      const node = root.querySelector(sel);
+      if (node) node.textContent = '';
+    }
+    root.querySelectorAll('[data-inline]').forEach((node) => { node.textContent = ''; });
+  };
+
   const show = (name, { focus = true } = {}) => {
+    if (name !== 'account') clearRenderedAccount();
     states.forEach((node) => { node.hidden = node.dataset.state !== name; });
     const active = root.querySelector('[data-state="' + name + '"]');
     if (!focus || !active) return;
