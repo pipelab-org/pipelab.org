@@ -1,0 +1,219 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
+
+const accountSrc = readFileSync(new URL("../themes/pipelab/assets/js/account.js", import.meta.url), "utf8");
+
+function matches(el, selector) {
+  if (!el || !el.dataset) return false;
+  if (selector.startsWith(".")) return el.className.split(/\s+/).includes(selector.slice(1));
+  const attr = selector.match(/^\[([^\]=]+)(?:="([^"]*)")?\]$/);
+  if (!attr) return false;
+  if (!attr[1].startsWith("data-")) return false;
+  const name = attr[1].slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  if (!Object.hasOwn(el.dataset, name)) return false;
+  return attr[2] === undefined || el.dataset[name] === attr[2];
+}
+
+class El {
+  constructor(tag) {
+    this.tagName = String(tag).toUpperCase();
+    this.children = [];
+    this.parentElement = null;
+    this.dataset = {};
+    this.hidden = false;
+    this.className = "";
+    this._text = "";
+    this.disabled = false;
+    this.value = "";
+    this.href = "";
+    this.listeners = {};
+    this.attributes = new Set();
+  }
+
+  get textContent() {
+    if (this.children.length) return this.children.map((child) => child.textContent || "").join("");
+    return this._text;
+  }
+
+  set textContent(value) {
+    this._text = value == null ? "" : String(value);
+    this.children = [];
+    if (this._text) this.children.push({ textContent: this._text, children: [], parentElement: this });
+  }
+
+  appendChild(child) {
+    child.parentElement = this;
+    this.children.push(child);
+    return child;
+  }
+
+  addEventListener(type, fn) {
+    (this.listeners[type] ||= []).push(fn);
+  }
+
+  querySelector(selector) {
+    return this.querySelectorAll(selector)[0] || null;
+  }
+
+  querySelectorAll(selector) {
+    const found = [];
+    const walk = (node) => {
+      for (const child of node.children) {
+        if (matches(child, selector)) found.push(child);
+        walk(child);
+      }
+    };
+    walk(this);
+    return found;
+  }
+
+  closest(selector) {
+    let node = this;
+    while (node) {
+      if (matches(node, selector)) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  contains(other) {
+    let node = other;
+    while (node) {
+      if (node === this) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  setAttribute(name) { this.attributes.add(name); }
+  hasAttribute(name) { return this.attributes.has(name); }
+  focus() {}
+}
+
+function node(tag, dataset = {}, children = []) {
+  const el = new El(tag);
+  el.dataset = { ...dataset };
+  for (const child of children) el.appendChild(child);
+  return el;
+}
+
+function page() {
+  const plans = node("ul", { plans: "" });
+  const invoices = node("tbody", { invoices: "" });
+  const summary = node("p", { licenseSummary: "" });
+  const help = node("p", { licenseHelp: "" });
+  const email = node("strong", { field: "email" });
+  const signOut = node("button", { action: "sign-out" });
+  const signOutStatus = node("p", { signoutStatus: "" });
+  const root = node("div", { account: "", portalUrl: "https://polar.sh/pipelock/portal" }, [
+    node("p", { live: "" }),
+    node("div", { notice: "" }),
+    node("div", { state: "loading" }),
+    node("div", { state: "signin" }),
+    node("div", { state: "confirm" }),
+    node("div", { state: "account" }, [
+      email,
+      signOut,
+      signOutStatus,
+      plans,
+      node("div", { plansEmpty: "" }),
+      summary,
+      node("p", { licenseActions: "" }),
+      help,
+      node("p", { inline: "" }),
+      node("section", { billing: "" }, [node("p", { inline: "" })]),
+      node("div", { invoicesWrap: "" }, [invoices]),
+      node("p", { invoicesEmpty: "" }),
+      node("p", { inline: "" }),
+    ]),
+    node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" })]),
+  ]);
+  root.dataset.portalUrl = "https://polar.sh/pipelock/portal";
+  return { root, plans, invoices, summary, help, email, signOut, signOutStatus };
+}
+
+async function boot(account) {
+  const ui = page();
+  const document = {
+    createElement: (tag) => new El(tag),
+    createTextNode: (text) => ({ textContent: String(text), children: [] }),
+    getElementById: () => null,
+    querySelector: (selector) => (matches(ui.root, selector) ? ui.root : ui.root.querySelector(selector)),
+    querySelectorAll: (selector) => {
+      const found = matches(ui.root, selector) ? [ui.root] : [];
+      return found.concat(ui.root.querySelectorAll(selector));
+    },
+  };
+  const window = {
+    location: { hash: "", pathname: "/account/", search: "", assign() {} },
+    history: { replaceState() {} },
+    addEventListener() {},
+    setTimeout,
+    clearTimeout,
+  };
+  window.window = window;
+  const fetch = async (url) => {
+    if (String(url).endsWith("/me")) {
+      return new Response(JSON.stringify(account), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response("{}", { status: 500 });
+  };
+  window.fetch = fetch;
+  vm.runInNewContext(accountSrc, {
+    window,
+    document,
+    fetch,
+    Response,
+    URL,
+    Intl,
+    Object,
+    JSON,
+    setTimeout,
+    clearTimeout,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  return ui;
+}
+
+const oneTimeAtRisk = {
+  signed_in: true,
+  email: "buyer@example.com",
+  preview: false,
+  license_resend: false,
+  support_email: "luckypipe@pipelab.org",
+  plans: [{
+    id: "o9",
+    kind: "one_time",
+    name: "Pro",
+    tier_label: "Pro",
+    features: "Pipelock Pro features",
+    status: "attention",
+    license: "at_risk",
+    access_until: "2027-01-01T00:00:00Z",
+    renews: false,
+  }],
+  invoices: [],
+};
+
+test("a partly refunded one-time license does not say it stops renewing", async () => {
+  const ui = await boot(oneTimeAtRisk);
+  assert.match(ui.summary.textContent, /partly refunded/);
+  assert.doesNotMatch(ui.summary.textContent, /renew/i);
+  assert.match(ui.help.textContent, /luckypipe@pipelab.org/);
+});
+
+test("a subscription with a failed payment still says the license stops renewing", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{
+      ...oneTimeAtRisk.plans[0],
+      id: "sub",
+      kind: "subscription",
+      license: "at_risk",
+      status: "attention",
+    }],
+  });
+  assert.match(ui.summary.textContent, /stops renewing/);
+});

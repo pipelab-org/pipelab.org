@@ -509,8 +509,12 @@ export function oneTimePlan(order, now) {
   let accessUntil = info && info.oneTimeDays ? addDays(order.created_at, info.oneTimeDays) : null;
   let status = "active";
   if (order.status === "refunded" || order.status === "void") status = "ended";
-  else if (order.status !== "paid") status = "attention";
+  // A partial refund is still that purchase. Apply the term end before calling
+  // it payment trouble, the same way a paid order ends. Other unpaid orders
+  // are not licenses yet and do not get a term.
+  else if (order.status !== "paid" && order.status !== "partially_refunded") status = "attention";
   else if (accessUntil && Date.parse(accessUntil) <= now) status = "ended";
+  else if (order.status === "partially_refunded") status = "attention";
   if (tier === "trial" && status === "active") status = "trial";
   return {
     id: order.id,

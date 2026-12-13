@@ -208,6 +208,8 @@
       summary.textContent = current.renews
         ? covers + '. It renews automatically while the plan is active.'
         : covers + (until ? ' until ' + until + '.' : '.');
+    } else if (current.license === 'at_risk' && current.kind === 'one_time') {
+      summary.textContent = 'Your license is still on this purchase, but the payment was partly refunded. Check billing for details.';
     } else if (current.license === 'at_risk') {
       summary.textContent = 'Your license keeps working for now, but it stops renewing if the payment isn’t fixed.';
     } else if (current.license === 'paused') {

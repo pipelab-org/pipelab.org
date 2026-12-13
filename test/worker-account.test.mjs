@@ -411,6 +411,8 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
     { id: "o6", status: "draft", total_amount: 4900, created_at: "2026-12-11T00:00:00Z", subscription_id: "a", product: product("founding_pro") },
     { id: "o7", status: "draft", total_amount: 4900, created_at: "2026-12-11T00:00:00Z", billing_reason: "purchase", product: product("pro") },
     { id: "o8", status: "pending", total_amount: 4900, created_at: "2026-12-10T00:00:00Z", billing_reason: "purchase", product: product("pro") },
+    { id: "o9", status: "partially_refunded", total_amount: 4900, created_at: "2026-12-01T00:00:00Z", billing_reason: "purchase", product: product("pro") },
+    { id: "o10", status: "partially_refunded", total_amount: 500000, created_at: "2026-08-01T00:00:00Z", billing_reason: "purchase", product: product("enterprise_eval") },
   ], NOW);
   const byId = Object.fromEntries(model.plans.map((p) => [p.id, p]));
   assert.equal(byId.a.status, "active");
@@ -440,6 +442,10 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
   assert.equal(byId.o7, undefined, "a draft checkout is not a plan");
   assert.equal(byId.o8.status, "attention");
   assert.equal(byId.o8.license, "not_included", "an unpaid one-time order has no license yet");
+  assert.equal(byId.o9.status, "attention");
+  assert.equal(byId.o9.license, "at_risk", "a partial refund of a current one-time purchase is still a license");
+  assert.equal(byId.o10.status, "ended", "a partial refund does not keep a finished term alive");
+  assert.equal(byId.o10.license, "expired");
 });
 
 // ── Actions ────────────────────────────────────────────────────
