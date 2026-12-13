@@ -572,7 +572,9 @@ export function invoiceRow(order) {
 }
 
 const STATUS_ORDER = { attention: 0, active: 1, trial: 2, canceling: 3, paused: 4, ended: 5 };
-const LIVE_STATUSES = new Set(["attention", "active", "canceling", "paused"]);
+// "trial" is a paid plan still in its trial. The card-free trial is excluded
+// separately by tier, so it cannot count as the plan that replaces itself.
+const LIVE_STATUSES = new Set(["attention", "active", "trial", "canceling", "paused"]);
 
 export function accountModel(customer, subscriptions, orders, now) {
   const plans = subscriptions.map((s) => subscriptionPlan(s, now));

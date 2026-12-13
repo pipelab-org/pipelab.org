@@ -311,9 +311,14 @@ test("only the card-free trial promises no automatic charge", async () => {
   const base = { ...oneTimeAtRisk.plans[0], kind: "subscription", status: "trial", license: "issued" };
   const free = await boot({ ...oneTimeAtRisk, plans: [{ ...base, tier: "trial", tier_label: "Pro trial" }] });
   assert.match(free.plans.textContent, /No automatic charge/);
+  assert.match(free.plans.textContent, /Upgrade to keep Pro/);
+  assert.doesNotMatch(free.billingCopy.textContent, /card|cancel/);
+  assert.match(free.billingCopy.textContent, /past orders/);
   const paid = await boot({ ...oneTimeAtRisk, plans: [{ ...base, tier: "pro" }] });
   assert.doesNotMatch(paid.plans.textContent, /No automatic charge/);
   assert.match(paid.plans.textContent, /charges your card when the trial ends/);
+  assert.doesNotMatch(paid.plans.textContent, /Upgrade to keep Pro/);
+  assert.match(paid.billingCopy.textContent, /Update your card/);
 });
 
 test("retry after a temporary confirmation failure returns to the retained link", async () => {

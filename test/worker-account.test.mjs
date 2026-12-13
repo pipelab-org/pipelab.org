@@ -494,6 +494,19 @@ test("unpaid subscriptions are revoked, and a pending purchase does not replace 
   assert.deepEqual(ids, ["o1", "o8"], "the trial stays while the purchase is unpaid");
 });
 
+test("a paid plan still in its trial replaces the free trial", () => {
+  const product = (tier) => ({ name: tier, metadata: { pipelock_tier: tier } });
+  const model = accountModel(customer(), [
+    { id: "paid", status: "trialing", trial_end: "2026-12-30T00:00:00Z", current_period_end: "2026-12-30T00:00:00Z", started_at: "2026-12-06T00:00:00Z", product: product("founding_pro") },
+  ], [
+    { id: "o1", status: "paid", total_amount: 0, created_at: "2026-12-05T00:00:00Z", billing_reason: "purchase", product: product("trial") },
+  ], NOW);
+  assert.deepEqual(model.plans.map((p) => p.id), ["paid"], "the card-free trial is no longer a current plan");
+  assert.equal(model.plans[0].status, "trial");
+  assert.equal(model.plans[0].license, "issued");
+  assert.deepEqual(model.invoices.map((i) => i.id), ["o1"], "the $0 trial order stays in the invoice list");
+});
+
 // ── Actions ────────────────────────────────────────────────────
 
 test("manage billing creates a customer session on click and returns only a Polar URL", async () => {

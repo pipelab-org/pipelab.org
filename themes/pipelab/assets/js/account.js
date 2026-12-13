@@ -163,7 +163,8 @@
 
   // The one next step a plan in this state needs, if it isn't billing.
   const planAction = (plan) => {
-    if (plan.status === 'trial') return { href: '/pricing/', label: 'Upgrade to keep Pro after the trial' };
+    // A card-backed trial already has a paid plan; billing is where it is canceled.
+    if (plan.status === 'trial' && plan.tier === 'trial') return { href: '/pricing/', label: 'Upgrade to keep Pro after the trial' };
     if (plan.status === 'ended') return { href: '/pricing/', label: 'See plans' };
     return null;
   };
@@ -292,11 +293,13 @@
     // Nothing to bill yet: no plans and no orders means Polar's portal is empty.
     const billing = root.querySelector('[data-billing]');
     if (billing) billing.hidden = !(account.plans || []).length && !(account.invoices || []).length;
-    // Card and plan changes only make sense for a subscription that is still
-    // running; a trial or an ended plan has only past orders and details.
+    // Card and plan changes only make sense for a paid subscription that is
+    // still running. The card-free trial and an ended plan have past orders
+    // and billing details, not a card to update.
     const copy = root.querySelector('[data-billing-copy]');
     if (copy) {
-      const running = (account.plans || []).some((plan) => plan.kind === 'subscription' && plan.status !== 'ended');
+      const running = (account.plans || []).some((plan) =>
+        plan.kind === 'subscription' && plan.status !== 'ended' && plan.tier !== 'trial');
       copy.textContent = running
         ? 'Update your card, change or cancel your plan, and edit billing details in Polar’s portal. You’ll come back here when you’re done.'
         : 'See your past orders and edit billing details in Polar’s portal. You’ll come back here when you’re done.';
