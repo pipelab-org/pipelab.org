@@ -17,6 +17,9 @@
     return fromHash || (typeof stashed === 'string' ? stashed : '');
   };
   let linkToken = takeLinkToken();
+  // Bumped when a new sign-in link arrives. Requests started before it ignore
+  // their results, so an older read or confirmation cannot replace the new link.
+  let flow = 0;
 
   const root = document.querySelector('[data-account]');
   if (!root) return;
@@ -143,8 +146,12 @@
       parts.push(money(plan.amount, plan.currency) + (plan.interval === 'year' ? ' per year' : plan.interval === 'month' ? ' per month' : ''));
     }
     const until = day(plan.access_until);
-    if (plan.status === 'active' && until) parts.push('Renews ' + until);
-    else if (plan.status === 'trial' && until) parts.push('Trial ends ' + until + '. No automatic charge.');
+    if (plan.status === 'active' && until) parts.push((plan.renews ? 'Renews ' : 'Access until ') + until);
+    // Only the card-free trial has no charge; a card-backed trial on a paid
+    // plan bills when it ends.
+    else if (plan.status === 'trial' && until) {
+      parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
+    }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase isn’t fully paid or was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
@@ -304,8 +311,10 @@
   };
 
   const loadAccount = async ({ focus = true } = {}) => {
+    const started = flow;
     show('loading', { focus: false });
     const { status, data } = await api('me');
+    if (started !== flow) return;
     if (status === 200 && data.signed_in) {
       renderAccount(data);
       show('account', { focus });
@@ -327,9 +336,12 @@
     busy = true;
     const button = root.querySelector('[data-action="confirm"]');
     if (button) button.disabled = true;
-    const { status, data } = await api('session', { body: { token: linkToken } });
+    const submitted = linkToken;
+    const started = flow;
+    const { status, data } = await api('session', { body: { token: submitted } });
     busy = false;
     if (button) button.disabled = false;
+    if (started !== flow) return;
     if (status === 200) {
       linkToken = '';
       await loadAccount();
@@ -420,7 +432,9 @@
       setNotice('');
       show('signin');
     } else if (action === 'retry') {
-      loadAccount();
+      // A link that failed to confirm for a temporary reason is still usable.
+      if (linkToken) offerConfirm();
+      else loadAccount();
     } else if (action === 'sign-out') {
       if (busy) return;
       busy = true;
@@ -508,6 +522,7 @@
   window.addEventListener('hashchange', () => {
     const token = takeLinkToken();
     if (!token) return;
+    flow += 1;
     linkToken = token;
     offerConfirm();
   });

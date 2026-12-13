@@ -108,12 +108,14 @@ function page() {
   const signOut = node("button", { action: "sign-out" });
   const signOutStatus = node("p", { signoutStatus: "" });
   const billingCopy = node("p", { billingCopy: "" });
+  const confirmButton = node("button", { action: "confirm" });
+  const retryButton = node("button", { action: "retry" });
   const root = node("div", { account: "", portalUrl: "https://polar.sh/pipelock/portal" }, [
     node("p", { live: "" }),
     node("div", { notice: "" }),
     node("div", { state: "loading" }),
     node("div", { state: "signin" }),
-    node("div", { state: "confirm" }),
+    node("div", { state: "confirm" }, [confirmButton]),
     node("div", { state: "account" }, [
       email,
       signOut,
@@ -129,13 +131,13 @@ function page() {
       node("p", { invoicesEmpty: "" }),
       node("p", { inline: "" }),
     ]),
-    node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" })]),
+    node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" }), retryButton]),
   ]);
   root.dataset.portalUrl = "https://polar.sh/pipelock/portal";
-  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy };
+  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton };
 }
 
-async function boot(account, { signOutStatus = 500 } = {}) {
+async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {}) {
   const ui = page();
   const document = {
     createElement: (tag) => new El(tag),
@@ -148,14 +150,18 @@ async function boot(account, { signOutStatus = 500 } = {}) {
     },
   };
   const window = {
-    location: { hash: "", pathname: "/account/", search: "", assign() {} },
-    history: { replaceState() {} },
-    addEventListener() {},
+    location: { hash, pathname: "/account/", search: "", assign() {} },
+    history: { replaceState() { window.location.hash = ""; } },
+    listeners: {},
+    addEventListener(type, fn) { (window.listeners[type] ||= []).push(fn); },
     setTimeout,
     clearTimeout,
   };
   window.window = window;
-  const fetch = async (url) => {
+  const fetch = async (url, init) => {
+    for (const [suffix, handler] of Object.entries(routes)) {
+      if (String(url).endsWith(suffix)) return handler(init);
+    }
     if (String(url).endsWith("/me")) {
       return new Response(JSON.stringify(account), { status: 200, headers: { "Content-Type": "application/json" } });
     }
@@ -176,6 +182,7 @@ async function boot(account, { signOutStatus = 500 } = {}) {
     clearTimeout,
   });
   await new Promise((resolve) => setTimeout(resolve, 60));
+  ui.window = window;
   return ui;
 }
 
@@ -286,4 +293,76 @@ test("billing offers card and plan changes only while a subscription is running"
 
   const ended = await boot({ ...oneTimeAtRisk, plans: [{ ...sub, status: "ended", license: "expired" }] });
   assert.doesNotMatch(ended.billingCopy.textContent, /card|cancel/);
+});
+
+const visible = (ui) => ["loading", "signin", "confirm", "account", "unavailable"].find(
+  (name) => ui.root.querySelector(`[data-state="${name}"]`).hidden === false
+);
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const tick = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test("a fixed one-time term says access until, not renews", async () => {
+  const ui = await boot({ ...oneTimeAtRisk, plans: [{ ...oneTimeAtRisk.plans[0], status: "active", license: "issued" }] });
+  assert.match(ui.plans.textContent, /Access until/);
+  assert.doesNotMatch(ui.plans.textContent, /Renews/);
+});
+
+test("only the card-free trial promises no automatic charge", async () => {
+  const base = { ...oneTimeAtRisk.plans[0], kind: "subscription", status: "trial", license: "issued" };
+  const free = await boot({ ...oneTimeAtRisk, plans: [{ ...base, tier: "trial", tier_label: "Pro trial" }] });
+  assert.match(free.plans.textContent, /No automatic charge/);
+  const paid = await boot({ ...oneTimeAtRisk, plans: [{ ...base, tier: "pro" }] });
+  assert.doesNotMatch(paid.plans.textContent, /No automatic charge/);
+  assert.match(paid.plans.textContent, /charges your card when the trial ends/);
+});
+
+test("retry after a temporary confirmation failure returns to the retained link", async () => {
+  const ui = await boot(signedIn, { hash: "#signin=A", routes: { "/session": async () => json(500, {}) } });
+  assert.equal(visible(ui), "confirm");
+  await click(ui.confirmButton);
+  await tick();
+  assert.equal(visible(ui), "unavailable");
+  await click(ui.retryButton);
+  assert.equal(visible(ui), "confirm", "the link can still be confirmed");
+});
+
+test("an older confirmation cannot clear a newer sign-in link", async () => {
+  let release;
+  const sent = [];
+  const ui = await boot(signedIn, {
+    hash: "#signin=A",
+    routes: {
+      "/session": (init) => {
+        const token = JSON.parse(init.body).token;
+        sent.push(token);
+        if (token === "A") return new Promise((resolve) => { release = () => resolve(json(410, { message: "expired" })); });
+        return json(200, {});
+      },
+    },
+  });
+  await click(ui.confirmButton);
+  ui.window.location.hash = "#signin=B";
+  for (const fn of ui.window.listeners.hashchange || []) fn();
+  assert.equal(visible(ui), "confirm");
+  release();
+  await tick();
+  assert.equal(visible(ui), "confirm", "the expired older link did not replace the new one");
+  await click(ui.confirmButton);
+  await tick(80);
+  assert.deepEqual(sent, ["A", "B"]);
+  assert.equal(visible(ui), "account");
+});
+
+test("an older account read cannot hide a newer sign-in link", async () => {
+  let release;
+  const ui = await boot(signedIn, {
+    routes: { "/me": () => new Promise((resolve) => { release = () => resolve(json(200, { signed_in: false })); }) },
+  });
+  assert.equal(visible(ui), "loading");
+  ui.window.location.hash = "#signin=B";
+  for (const fn of ui.window.listeners.hashchange || []) fn();
+  assert.equal(visible(ui), "confirm");
+  release();
+  await tick();
+  assert.equal(visible(ui), "confirm");
 });

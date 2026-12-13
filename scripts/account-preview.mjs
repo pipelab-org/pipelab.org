@@ -33,13 +33,25 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/worker.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// An absent option takes its default; an option given without a value is a
+// usage error rather than a silent fallback to a different preview.
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
-  return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+  if (i === -1) return fallback;
+  const value = process.argv[i + 1];
+  if (!value || value.startsWith("--")) {
+    console.error(`account-preview: --${name} needs a value`);
+    process.exit(2);
+  }
+  return value;
 };
 
 const HOST = arg("host", "127.0.0.1");
-const PORT = Number(arg("port", 8791));
+const PORT = Number(arg("port", "8791"));
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error("account-preview: --port must be a TCP port number");
+  process.exit(2);
+}
 const PUBLIC = path.resolve(arg("public", path.join(repoRoot, "public")));
 const ENV_FILE = arg("env-file", "");
 
@@ -124,7 +136,14 @@ const TYPES = {
 };
 
 function serveStatic(req, res, url) {
-  let pathname = decodeURIComponent(url.pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400);
+    res.end();
+    return;
+  }
   let file = path.join(PUBLIC, pathname);
   // Compare with a trailing separator so a sibling such as public-old/ is refused.
   if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) {
@@ -145,7 +164,12 @@ function serveStatic(req, res, url) {
     status = 404;
     file = path.join(PUBLIC, "404.html");
   }
-  const headers = { ...headersFor(pathname), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };
+  // The extension gives the default type; an explicit _headers rule wins.
+  const ruled = headersFor(pathname);
+  const explicitType = Object.keys(ruled).some((key) => key.toLowerCase() === "content-type");
+  const headers = explicitType
+    ? ruled
+    : { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", ...ruled };
   res.writeHead(status, headers);
   res.end(readFileSync(file));
 }

@@ -94,8 +94,12 @@
     }
   };
 
+  // A page that opts out of analytics must not hand events to the next page
+  // either: a queued navigation event would be sent from there.
+  var analyticsOptOut = config.analytics === false;
+
   var queuePendingNavigationEvent = function (eventName, properties, link) {
-    if (!eventName) return false;
+    if (!eventName || analyticsOptOut) return false;
     var destPath = '';
     try {
       destPath = normalizePath(new URL(link.getAttribute('href'), window.location.href).pathname);
@@ -149,7 +153,7 @@
   };
 
   var captureEvent = function (eventName, properties) {
-    if (!eventName) return;
+    if (!eventName || analyticsOptOut) return;
     if (typeof window.posthogReady === 'function') {
       window.posthogReady(function (posthog) {
         if (posthog && typeof posthog.capture === 'function') {

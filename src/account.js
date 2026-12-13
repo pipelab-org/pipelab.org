@@ -465,10 +465,15 @@ export function subscriptionPlan(sub, now) {
       accessUntil = isoOrNull(sub.ends_at) || periodEnd;
       break;
     case "past_due":
-    case "unpaid":
     case "incomplete":
       status = "attention";
       accessUntil = periodEnd;
+      break;
+    case "unpaid":
+      // Polar sets unpaid when payment retries are exhausted and revokes the
+      // subscription at once (subscription.revoked), so access has ended.
+      status = "ended";
+      accessUntil = endedAt;
       break;
     case "paused":
       status = "paused";
@@ -581,7 +586,10 @@ export function accountModel(customer, subscriptions, orders, now) {
   // Once a paid Pipelock plan is live, the free trial is history: its license
   // is replaced and "upgrade" would ask a paying customer to buy again. The $0
   // order stays in the invoice list.
-  const paidLive = plans.some((p) => p.tier && p.tier !== "trial" && LIVE_STATUSES.has(p.status));
+  // A pending or unpaid purchase carries no license yet, so it replaces nothing.
+  const paidLive = plans.some(
+    (p) => p.tier && p.tier !== "trial" && LIVE_STATUSES.has(p.status) && p.license !== "not_included"
+  );
   if (paidLive) {
     for (let i = plans.length - 1; i >= 0; i--) if (plans[i].tier === "trial") plans.splice(i, 1);
   }
