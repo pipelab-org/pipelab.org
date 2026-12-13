@@ -109,12 +109,18 @@ function page() {
   const signOutStatus = node("p", { signoutStatus: "" });
   const billingCopy = node("p", { billingCopy: "" });
   const confirmButton = node("button", { action: "confirm" });
+  const portalButton = node("button", { action: "portal" });
+  const emailInput = new El("input");
+  emailInput.checkValidity = () => true;
+  const signinSubmit = node("button", { signinSubmit: "" });
+  const signinForm = node("form", { signinForm: "" }, [signinSubmit]);
   const retryButton = node("button", { action: "retry" });
   const root = node("div", { account: "", portalUrl: "https://polar.sh/pipelock/portal" }, [
     node("p", { live: "" }),
     node("div", { notice: "" }),
     node("div", { state: "loading" }),
-    node("div", { state: "signin" }),
+    node("div", { state: "signin" }, [signinForm, node("p", { fieldError: "" })]),
+    node("div", { state: "sent" }, [node("p", { sentMessage: "" })]),
     node("div", { state: "confirm" }, [confirmButton]),
     node("div", { state: "account" }, [
       email,
@@ -126,7 +132,7 @@ function page() {
       node("p", { licenseActions: "" }),
       help,
       node("p", { inline: "" }),
-      node("section", { billing: "" }, [billingCopy, node("p", { inline: "" })]),
+      node("section", { billing: "" }, [billingCopy, portalButton, node("p", { inline: "" })]),
       node("div", { invoicesWrap: "" }, [invoices]),
       node("p", { invoicesEmpty: "" }),
       node("p", { inline: "" }),
@@ -134,7 +140,7 @@ function page() {
     node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" }), retryButton]),
   ]);
   root.dataset.portalUrl = "https://polar.sh/pipelock/portal";
-  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton };
+  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton, portalButton, emailInput, signinForm };
 }
 
 async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {}) {
@@ -142,7 +148,7 @@ async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {
   const document = {
     createElement: (tag) => new El(tag),
     createTextNode: (text) => ({ textContent: String(text), children: [] }),
-    getElementById: () => null,
+    getElementById: (id) => (id === "account-email" ? ui.emailInput : null),
     querySelector: (selector) => (matches(ui.root, selector) ? ui.root : ui.root.querySelector(selector)),
     querySelectorAll: (selector) => {
       const found = matches(ui.root, selector) ? [ui.root] : [];
@@ -295,7 +301,7 @@ test("billing offers card and plan changes only while a subscription is running"
   assert.doesNotMatch(ended.billingCopy.textContent, /card|cancel/);
 });
 
-const visible = (ui) => ["loading", "signin", "confirm", "account", "unavailable"].find(
+const visible = (ui) => ["loading", "signin", "sent", "confirm", "account", "unavailable"].find(
   (name) => ui.root.querySelector(`[data-state="${name}"]`).hidden === false
 );
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -370,4 +376,40 @@ test("an older account read cannot hide a newer sign-in link", async () => {
   release();
   await tick();
   assert.equal(visible(ui), "confirm");
+});
+
+const newLink = (ui, token) => {
+  ui.window.location.hash = "#signin=" + token;
+  for (const fn of ui.window.listeners.hashchange || []) fn();
+};
+
+test("an older sign-in request cannot replace a newer sign-in link", async () => {
+  let release;
+  const ui = await boot({ signed_in: false }, {
+    routes: { "/sign-in": () => new Promise((resolve) => { release = () => resolve(json(202, { message: "Check your email." })); }) },
+  });
+  assert.equal(visible(ui), "signin");
+  ui.emailInput.value = "buyer@example.com";
+  const pending = ui.signinForm.listeners.submit[0]({ preventDefault() {} });
+  newLink(ui, "B");
+  assert.equal(visible(ui), "confirm");
+  release();
+  await pending;
+  await tick();
+  assert.equal(visible(ui), "confirm", "the sent screen did not hide the new link");
+});
+
+test("an older billing reply cannot reload the account over a newer sign-in link", async () => {
+  let release;
+  const ui = await boot(signedIn, {
+    routes: { "/portal": () => new Promise((resolve) => { release = () => resolve(json(401, { error: "signed_out" })); }) },
+  });
+  assert.equal(visible(ui), "account");
+  const pending = click(ui.portalButton);
+  newLink(ui, "B");
+  assert.equal(visible(ui), "confirm");
+  release();
+  await pending;
+  await tick(80);
+  assert.equal(visible(ui), "confirm", "the 401 fallback did not reload the account");
 });

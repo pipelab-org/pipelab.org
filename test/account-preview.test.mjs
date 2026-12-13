@@ -5,12 +5,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import net from "node:net";
+import { fileURLToPath } from "node:url";
 
-const script = new URL("../scripts/account-preview.mjs", import.meta.url);
+// A filesystem path, not URL.pathname, so a checkout path with spaces still works.
+const script = fileURLToPath(new URL("../scripts/account-preview.mjs", import.meta.url));
 
 function run(args, { timeout = 3000 } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [script.pathname, ...args], { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, [script, ...args], { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     const timer = setTimeout(() => { child.kill("SIGTERM"); }, timeout);
@@ -50,9 +52,12 @@ test("preview answers 400 for a bad percent-escape and keeps an explicit content
     mkdirSync(root, { recursive: true });
     writeFileSync(path.join(root, "page.js"), "var kept = true;\n");
     writeFileSync(path.join(root, "_headers"), "/page.js\n  Content-Type: text/plain\n  X-Preview-Test: kept\n");
-    const child = spawn(process.execPath, [script.pathname, "--host", "127.0.0.1", "--port", String(port), "--public", root], {
+    const child = spawn(process.execPath, [script, "--host", "127.0.0.1", "--port", String(port), "--public", root], {
       stdio: ["ignore", "pipe", "pipe"],
     });
+    // Listen for exit now: the child can exit during the readiness loop, and a
+    // listener added later would wait forever.
+    const closed = new Promise((resolve) => child.on("close", resolve));
     let stderr = "";
     child.stderr.on("data", (chunk) => { stderr += chunk; });
     try {
@@ -72,8 +77,8 @@ test("preview answers 400 for a bad percent-escape and keeps an explicit content
       const bad = await fetch(`http://127.0.0.1:${port}/%`);
       assert.equal(bad.status, 400);
     } finally {
-      child.kill("SIGTERM");
-      await new Promise((resolve) => child.on("close", resolve));
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
+      await closed;
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

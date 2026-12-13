@@ -386,6 +386,7 @@
       busy = true;
       submit.disabled = true;
       submit.textContent = 'Sending…';
+      const started = flow;
       const { status, data } = await api('sign-in', {
         body: { email, turnstile: turnstileField ? turnstileField.value : '' },
       });
@@ -393,6 +394,8 @@
       submit.disabled = false;
       submit.textContent = 'Email me a sign-in link';
       resetTurnstile();
+      // A sign-in link that arrived meanwhile keeps the confirm step on screen.
+      if (started !== flow) return;
       if (status === 202) {
         root.querySelector('[data-sent-message]').textContent = data.message;
         show('sent');
@@ -429,6 +432,9 @@
     const target = event.target.closest('[data-action]');
     if (!target || !root.contains(target)) return;
     const action = target.dataset.action;
+    // Every action below that waits on the server checks this after the reply,
+    // so a sign-in link that arrived meanwhile keeps the confirm step.
+    const started = flow;
     if (action === 'confirm') {
       confirmLink();
     } else if (action === 'restart') {
@@ -446,6 +452,7 @@
       const { status } = await api('sign-out', { body: {} });
       busy = false;
       target.disabled = false;
+      if (started !== flow) return;
       // The cookie is cleared only when the server says so. Any other result
       // leaves the session in place, so the page must not say signed out.
       if (status !== 204) {
@@ -468,6 +475,7 @@
       busy = false;
       target.disabled = false;
       target.textContent = 'Manage billing';
+      if (started !== flow) return;
       if (status === 200 && data.url) {
         window.location.assign(data.url);
         return;
@@ -488,6 +496,10 @@
       const { status, data } = await api('invoice', { body: { order_id: target.dataset.order } });
       busy = false;
       target.disabled = false;
+      if (started !== flow) {
+        if (tab) tab.close();
+        return;
+      }
       if (status === 200 && data.state === 'ready' && data.url) {
         if (tab) tab.location.href = data.url;
         else window.location.assign(data.url);
@@ -507,6 +519,7 @@
       const { status, data } = await api('license', { body: {} });
       busy = false;
       target.disabled = false;
+      if (started !== flow) return;
       if (status === 401) {
         loadAccount();
         return;
