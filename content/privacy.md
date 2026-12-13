@@ -2,12 +2,12 @@
 title: "Privacy Policy"
 subtitle: "What we collect, what we don't, and why."
 description: "Privacy policy for Pipelock, pipelab.org and the PipeLab Hub. Covers product data, website analytics, billing, submissions and reports."
-lastmod: 2026-11-21
+lastmod: 2026-12-13
 suppress_published: true
 disable_cta: true
 ---
 
-*Last updated: November 21, 2026*
+*Last updated: December 13, 2026*
 
 This policy covers pipelab.org (the website), including the PipeLab Hub, and Pipelock (the software). The Waldrep Family LLC ("we", "us") operates both.
 
@@ -38,9 +38,20 @@ You are responsible for the security and retention of locally generated data and
 
 When you purchase a paid subscription, we collect:
 
-- **Email address.** Used to deliver your license token and send subscription-related emails (renewal notices, receipts). That's it.
+- **Email address.** Used to deliver your license token, send subscription-related emails (renewal notices, receipts) and sign you in to your account page.
 - **Payment information.** Processed entirely by [Polar.sh](https://polar.sh), which acts as the merchant of record. We do not receive or store your credit card number. Polar handles card processing, tax calculation, and invoicing.
 - **Subscription metadata.** We retain your email, subscription status, plan type, and license issuance dates for customer support purposes.
+
+### Signing In to Your Account Page
+
+Customers can sign in at [pipelab.org/account](/account/) to see their plan, license status and invoices. Signing in works like this:
+
+- You enter your email address. A Cloudflare Turnstile bot check runs first and receives your IP address.
+- We look up that address in Polar, our payment provider, to find a matching purchase.
+- We send at most one email through Resend, our email delivery provider. It's either a sign-in link that works for 15 minutes or a note saying why no link was sent, for example that no purchase matched that address. If the lookup or the email fails, nothing is sent. The page shows the same message in every case.
+- Opening the link shows a Continue button. Choosing it sets a signed cookie that keeps you signed in for one hour. The cookie holds your Polar customer ID and email address. Each time the page loads your account, opens billing or fetches an invoice, it checks with Polar that the customer still exists and still has that email address, and it shows only that customer's plans and invoices.
+
+Sign-in doesn't write anything to a database, and we don't keep a list of who asked for a link. Our server error logs leave out email addresses and sign-in links. Polar, Resend and Cloudflare keep their own records of the requests they handle under their own policies. The account page loads no analytics. Card and plan changes happen in Polar's customer portal.
 
 ## What We Collect on This Website
 
@@ -72,9 +83,10 @@ Your email and subscription metadata are used to:
 
 1. Deliver and renew your license token.
 2. Send subscription-related emails (receipts, renewal reminders).
-3. Respond to support requests.
+3. Sign you in to your account page and show your plans and invoices.
+4. Respond to support requests.
 
-We do not send marketing emails unless you explicitly opt in. We do not sell or rent your personal data. Data is shared with or received by the payment, analytics, hosting, CDN, bot-check and playground model providers described in this policy. Hub listings, submissions, and public-repository issues are public, as described above. We also share information through the copyright notice process described above and when required by law.
+We do not send marketing emails unless you explicitly opt in. We do not sell or rent your personal data. Data is shared with or received by the payment, email delivery, analytics, hosting, CDN, bot-check and playground model providers described in this policy. Hub listings, submissions, and public-repository issues are public, as described above. We also share information through the copyright notice process described above and when required by law.
 
 ## Blockchain Address Data
 
