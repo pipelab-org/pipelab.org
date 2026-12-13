@@ -124,6 +124,7 @@
     if (plan.status === 'active' && until) parts.push('Renews ' + until);
     else if (plan.status === 'trial' && until) parts.push('Trial ends ' + until + '. No automatic charge.');
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until);
+    else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase isn’t fully paid or was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
     else if (plan.status === 'ended') parts.push(until ? 'Ended ' + until : 'Ended');

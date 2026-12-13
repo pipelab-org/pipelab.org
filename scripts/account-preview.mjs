@@ -126,7 +126,8 @@ const TYPES = {
 function serveStatic(req, res, url) {
   let pathname = decodeURIComponent(url.pathname);
   let file = path.join(PUBLIC, pathname);
-  if (!file.startsWith(PUBLIC)) {
+  // Compare with a trailing separator so a sibling such as public-old/ is refused.
+  if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) {
     res.writeHead(400);
     res.end();
     return;
