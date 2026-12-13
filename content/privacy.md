@@ -47,8 +47,8 @@ When you purchase a paid subscription, we collect:
 Customers can sign in at [pipelab.org/account](/account/) to see their plan, license status and invoices. Signing in works like this:
 
 - You enter your email address. A Cloudflare Turnstile bot check runs first and receives your IP address.
-- We look up that address in Polar, our payment provider, to find a matching purchase.
-- We send at most one email through Resend, our email delivery provider. It's either a sign-in link that works for 15 minutes or a note saying why no link was sent, for example that no purchase matched that address. If the lookup or the email fails, nothing is sent. The page shows the same message in every case.
+- We look up that address in Polar, our payment provider, to find your customer record.
+- We send at most one email through Resend, our email delivery provider. It's either a sign-in link that works for 15 minutes or a note saying why no link was sent, for example that no customer record matched that address. If the lookup or the email fails, nothing is sent. Once the bot check passes, the page shows the same message in every case.
 - Opening the link shows a Continue button. Choosing it sets a signed cookie that keeps you signed in for one hour. The cookie holds your Polar customer ID and email address. Each time the page loads your account, opens billing or fetches an invoice, it checks with Polar that the customer still exists and still has that email address, and it shows only that customer's plans and invoices.
 
 Sign-in doesn't write anything to a database, and we don't keep a list of who asked for a link. Our server error logs leave out email addresses and sign-in links. Polar, Resend and Cloudflare keep their own records of the requests they handle under their own policies. The account page loads no analytics. Card and plan changes happen in Polar's customer portal.
