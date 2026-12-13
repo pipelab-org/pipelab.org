@@ -188,6 +188,7 @@
       parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
     }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
+    else if (plan.status === 'attention' && plan.tier === 'trial') parts.push('Polar flagged a payment problem on this trial. This trial doesn’t charge a card.');
     else if (plan.status === 'attention' && plan.kind === 'one_time' && plan.payment === 'unpaid') parts.push('This purchase isn’t paid yet.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
@@ -275,6 +276,8 @@
         : covers + (until ? ' until ' + until + '.' : '.');
     } else if (current.license === 'at_risk' && current.kind === 'one_time') {
       summary.textContent = 'Your license is still on this purchase, but the payment was partly refunded. Check billing for details.';
+    } else if (current.license === 'at_risk' && current.tier === 'trial') {
+      summary.textContent = 'Polar flagged a payment problem on this trial. This trial doesn’t charge a card, and it doesn’t renew.';
     } else if (current.license === 'at_risk') {
       summary.textContent = 'Your license keeps working for now, but it stops renewing if the payment isn’t fixed.';
     } else if (current.license === 'paused') {

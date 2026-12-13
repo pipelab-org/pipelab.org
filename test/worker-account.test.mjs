@@ -539,9 +539,22 @@ test("free-trial payment trouble keeps its own state, and unpaid one-time orders
   ], NOW);
   const byId = Object.fromEntries(model.plans.map((p) => [p.id, p]));
   assert.equal(byId.pd.status, "attention", "a free-trial subscription in payment trouble is not a no-charge trial");
+  assert.equal(byId.pd.license, "at_risk");
+  assert.equal(byId.pd.access_until, "2026-12-31T00:00:00.000Z", "payment trouble still ends on the 30-day trial term");
   assert.equal(byId.pa.status, "paused");
+  assert.equal(byId.pa.access_until, "2026-12-31T00:00:00.000Z");
   assert.equal(byId.u.payment, "unpaid");
   assert.equal(byId.pr.payment, "partly_refunded");
+
+  const expired = accountModel(customer(), [
+    { id: "old-due", status: "past_due", current_period_end: "2027-06-01T00:00:00Z", started_at: "2026-10-01T00:00:00Z", product: product("trial") },
+    { id: "old-paused", status: "paused", started_at: "2026-10-01T00:00:00Z", product: product("trial") },
+  ], [], NOW);
+  for (const plan of expired.plans) {
+    assert.equal(plan.status, "ended", plan.id);
+    assert.equal(plan.license, "expired", plan.id);
+    assert.equal(plan.access_until, "2026-10-31T00:00:00.000Z", plan.id);
+  }
 });
 
 // ── Actions ────────────────────────────────────────────────────
@@ -683,6 +696,26 @@ test("license resend posts only the session email, and falls back to support whe
   assert.equal(res.status, 409);
   assert.equal((await res.json()).error, "no_license");
   assert.equal(pending.calls.some((c) => c.url.hostname === "license.example.test"), false, "the license service is not asked");
+
+  // A card-free trial Polar still calls past_due has no license left once its 30 days are over.
+  const trialProduct = { name: "Pro trial", metadata: { pipelock_tier: "trial" } };
+  const expiredTrial = fakeUpstream({
+    subscriptions: [{ ...licensed.subscriptions[0], status: "past_due", started_at: "2026-10-01T00:00:00Z", current_period_end: "2027-06-01T00:00:00Z", product: trialProduct }],
+  });
+  res = await withFetch(expiredTrial.fetchImpl, async () =>
+    handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
+  assert.equal(res.status, 409);
+  assert.equal((await res.json()).error, "no_license");
+  assert.equal(expiredTrial.calls.some((c) => c.url.hostname === "license.example.test"), false, "an expired trial is not resent");
+
+  // The same payment state still has a license while the 30 days are running.
+  const currentTrial = fakeUpstream({
+    subscriptions: [{ ...licensed.subscriptions[0], status: "past_due", started_at: "2026-12-01T00:00:00Z", product: trialProduct }],
+  });
+  res = await withFetch(currentTrial.fetchImpl, async () =>
+    handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
+  assert.equal(res.status, 202);
+  assert.equal(currentTrial.calls.some((c) => c.url.hostname === "license.example.test"), true);
 });
 
 test("sign-out clears the cookie", async () => {

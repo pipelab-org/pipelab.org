@@ -661,3 +661,25 @@ test("an unpaid one-time order without a license says it isn't paid, not refunde
   assert.match(ui.plans.textContent, /isn’t paid yet/);
   assert.doesNotMatch(ui.plans.textContent, /refunded/);
 });
+
+test("a card-free trial with a payment problem does not say to update a card or that it renews", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{
+      ...oneTimeAtRisk.plans[0],
+      id: "trial-due",
+      kind: "subscription",
+      tier: "trial",
+      tier_label: "Pro trial",
+      name: "Pro trial",
+      status: "attention",
+      license: "at_risk",
+      renews: false,
+    }],
+  });
+  assert.match(ui.plans.textContent, /doesn’t charge a card/);
+  assert.match(ui.summary.textContent, /doesn’t charge a card/);
+  assert.match(ui.summary.textContent, /doesn’t renew/);
+  assert.doesNotMatch(ui.plans.textContent, /Update your card|refunded/);
+  assert.doesNotMatch(ui.summary.textContent, /stops renewing|renews automatically/i);
+});

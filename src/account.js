@@ -488,12 +488,21 @@ export function subscriptionPlan(sub, now) {
       accessUntil = endedAt || isoOrNull(sub.ends_at) || periodEnd;
   }
   // The card-free trial is a 30-day license with no renewal, however Polar
-  // models a granted plan. Only a granted plan becomes that term: payment
-  // trouble, a pause or an unfinished checkout keeps its own state and copy.
-  if (tier === "trial" && (status === "active" || status === "trial" || status === "canceling")) {
+  // models a granted plan (TIERS.trial.oneTimeDays). Payment trouble and a
+  // pause keep their own label while those 30 days are still running, then
+  // end on the same day as an active trial. An unfinished checkout is not a
+  // grant, so it never picks up this term.
+  if (tier === "trial" && sub.status !== "incomplete" && status !== "ended") {
     const trialEnd = addDays(sub.started_at || sub.created_at, TIERS.trial.oneTimeDays);
-    status = trialEnd && Date.parse(trialEnd) <= now ? "ended" : "trial";
-    accessUntil = trialEnd;
+    if (trialEnd && Date.parse(trialEnd) <= now) {
+      status = "ended";
+      accessUntil = trialEnd;
+    } else if (status === "active" || status === "trial" || status === "canceling") {
+      status = "trial";
+      accessUntil = trialEnd;
+    } else {
+      accessUntil = trialEnd;
+    }
   }
   return {
     id: sub.id,
