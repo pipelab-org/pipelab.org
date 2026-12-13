@@ -528,6 +528,35 @@ test("a first payment that has not gone through promises no license", () => {
   assert.equal(trialProduct.plans[0].access_until, null, "no trial end is claimed before the payment");
 });
 
+test("free-trial payment trouble keeps its own state, and unpaid one-time orders say so", () => {
+  const product = (tier) => ({ name: tier || "Other", metadata: tier ? { pipelock_tier: tier } : {} });
+  const model = accountModel(customer(), [
+    { id: "pd", status: "past_due", current_period_end: "2026-12-20T00:00:00Z", started_at: "2026-12-01T00:00:00Z", product: product("trial") },
+    { id: "pa", status: "paused", started_at: "2026-12-01T00:00:00Z", product: product("trial") },
+  ], [
+    { id: "u", status: "pending", total_amount: 1000, created_at: "2026-12-10T00:00:00Z", billing_reason: "purchase", product: product("") },
+    { id: "pr", status: "partially_refunded", total_amount: 1000, created_at: "2026-12-10T00:00:00Z", billing_reason: "purchase", product: product("") },
+  ], NOW);
+  const byId = Object.fromEntries(model.plans.map((p) => [p.id, p]));
+  assert.equal(byId.pd.status, "attention", "a free-trial subscription in payment trouble is not a no-charge trial");
+  assert.equal(byId.pd.license, "at_risk");
+  assert.equal(byId.pd.access_until, "2026-12-31T00:00:00.000Z", "payment trouble still ends on the 30-day trial term");
+  assert.equal(byId.pa.status, "paused");
+  assert.equal(byId.pa.access_until, "2026-12-31T00:00:00.000Z");
+  assert.equal(byId.u.payment, "unpaid");
+  assert.equal(byId.pr.payment, "partly_refunded");
+
+  const expired = accountModel(customer(), [
+    { id: "old-due", status: "past_due", current_period_end: "2027-06-01T00:00:00Z", started_at: "2026-10-01T00:00:00Z", product: product("trial") },
+    { id: "old-paused", status: "paused", started_at: "2026-10-01T00:00:00Z", product: product("trial") },
+  ], [], NOW);
+  for (const plan of expired.plans) {
+    assert.equal(plan.status, "ended", plan.id);
+    assert.equal(plan.license, "expired", plan.id);
+    assert.equal(plan.access_until, "2026-10-31T00:00:00.000Z", plan.id);
+  }
+});
+
 // ── Actions ────────────────────────────────────────────────────
 
 test("manage billing creates a customer session on click and returns only a Polar URL", async () => {
@@ -639,7 +668,8 @@ test("invoices: ownership, free orders, generation, missing details and ready li
 });
 
 test("license resend posts only the session email, and falls back to support when unset", async () => {
-  const up = fakeUpstream();
+  const licensed = { subscriptions: [{ id: "s1", customer_id: CID, status: "active", current_period_end: "2027-01-01T00:00:00Z", started_at: "2026-12-01T00:00:00Z", product: { name: "Pro", metadata: { pipelock_tier: "pro" } } }] };
+  const up = fakeUpstream(licensed);
   let res = await withFetch(up.fetchImpl, async () =>
     handleAccount(post("license", {}, { cookie: await sessionCookie() }), ENV, undefined, deps()));
   assert.equal(res.status, 503);
@@ -652,12 +682,17 @@ test("license resend posts only the session email, and falls back to support whe
   const call = up.calls.find((c) => c.url.hostname === "license.example.test");
   assert.deepEqual(call.body, { email: "buyer@example.com" });
 
-  const limited = fakeUpstream({ licenseStatus: 429 });
+  const limited = fakeUpstream({ ...licensed, licenseStatus: 429 });
   res = await withFetch(limited.fetchImpl, async () =>
     handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
   assert.equal(res.status, 429);
 
   assert.equal(accountConfig({ ...ENV, LICENSE_RESEND_URL: "http://license.example.test/" }, new URL(ORIGIN)).licenseResendUrl, "");
+
+  // The license service decides what to resend, so the resend does not wait
+  // on Polar's plan lists: a slow or failing orders list cannot block it.
+  assert.equal(up.calls.some((c) => c.url.pathname === "/v1/orders/" || c.url.pathname === "/v1/subscriptions/"), false,
+    "resend makes no Polar plan lookups");
 });
 
 test("sign-out clears the cookie", async () => {

@@ -488,12 +488,21 @@ export function subscriptionPlan(sub, now) {
       accessUntil = endedAt || isoOrNull(sub.ends_at) || periodEnd;
   }
   // The card-free trial is a 30-day license with no renewal, however Polar
-  // models a granted plan. An incomplete checkout is not that grant: the first
-  // payment has not gone through, so it must not become a live trial.
-  if (tier === "trial" && status !== "ended" && sub.status !== "incomplete") {
+  // models a granted plan (TIERS.trial.oneTimeDays). Payment trouble and a
+  // pause keep their own label while those 30 days are still running, then
+  // end on the same day as an active trial. An unfinished checkout is not a
+  // grant, so it never picks up this term.
+  if (tier === "trial" && sub.status !== "incomplete" && status !== "ended") {
     const trialEnd = addDays(sub.started_at || sub.created_at, TIERS.trial.oneTimeDays);
-    status = trialEnd && Date.parse(trialEnd) <= now ? "ended" : "trial";
-    accessUntil = trialEnd;
+    if (trialEnd && Date.parse(trialEnd) <= now) {
+      status = "ended";
+      accessUntil = trialEnd;
+    } else if (status === "active" || status === "trial" || status === "canceling") {
+      status = "trial";
+      accessUntil = trialEnd;
+    } else {
+      accessUntil = trialEnd;
+    }
   }
   return {
     id: sub.id,
@@ -540,6 +549,8 @@ export function oneTimePlan(order, now) {
     started_at: isoOrNull(order.created_at),
     access_until: accessUntil,
     renews: false,
+    // Which kind of trouble an attention state is, for the page's sentence.
+    payment: status === "attention" ? (order.status === "partially_refunded" ? "partly_refunded" : "unpaid") : null,
     // Unpaid one-time orders are not licenses yet. A partial refund still is.
     license: status === "attention" && order.status !== "partially_refunded"
       ? (tier ? "pending" : "not_included")
@@ -709,15 +720,7 @@ async function handleMe(request, cfg, deps) {
   if (session.state !== "ok") return signedOut(cfg, session, {}, 200);
   const customer = await currentCustomer(cfg, session.claims);
   if (!customer) return signedOut(cfg, { state: "invalid" }, { reason: "account_changed" }, 200);
-  const [subscriptions, orders] = await Promise.all([
-    listAll(cfg, "/v1/subscriptions/", { customer_id: customer.id }),
-    listAll(cfg, "/v1/orders/", { customer_id: customer.id, sorting: "-created_at" }),
-  ]);
-  // Polar's 2026-10 Order and Subscription schemas require customer_id. The
-  // organization token can read every customer, so a row for someone else is
-  // dropped even if the list filter was ignored.
-  const owned = (rows) => rows.filter((row) => row && row.customer_id === customer.id);
-  const model = accountModel(customer, owned(subscriptions), owned(orders), now);
+  const model = await loadAccountModel(cfg, customer, now);
   return json({
     signed_in: true,
     preview: cfg.preview,
@@ -727,6 +730,18 @@ async function handleMe(request, cfg, deps) {
     support_email: cfg.supportEmail,
     ...model,
   });
+}
+
+async function loadAccountModel(cfg, customer, now) {
+  const [subscriptions, orders] = await Promise.all([
+    listAll(cfg, "/v1/subscriptions/", { customer_id: customer.id }),
+    listAll(cfg, "/v1/orders/", { customer_id: customer.id, sorting: "-created_at" }),
+  ]);
+  // Polar's 2026-10 Order and Subscription schemas require customer_id. The
+  // organization token can read every customer, so a row for someone else is
+  // dropped even if the list filter was ignored.
+  const owned = (rows) => rows.filter((row) => row && row.customer_id === customer.id);
+  return accountModel(customer, owned(subscriptions), owned(orders), now);
 }
 
 async function requireSession(request, cfg, deps) {
@@ -900,6 +915,8 @@ async function handleLicense(request, env, cfg, deps) {
       support_email: cfg.supportEmail,
     });
   }
+  // The license service decides what to resend: it sends only licenses it
+  // issued for this email, and the reply below is worded for "if any".
   let res;
   try {
     res = await fetch(cfg.licenseResendUrl, {

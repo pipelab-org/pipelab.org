@@ -150,7 +150,18 @@ function page() {
   return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton, portalButton, emailInput, signinForm, invoiceConfirm, invoiceBilling, issueButton, cancelButton };
 }
 
-async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {}) {
+function memoryStorage() {
+  const map = new Map();
+  return {
+    get length() { return map.size; },
+    key: (i) => Array.from(map.keys())[i] ?? null,
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+  };
+}
+
+async function boot(account, { signOutStatus = 500, hash = "", routes = {}, storage = memoryStorage() } = {}) {
   const ui = page();
   const document = {
     createElement: (tag) => new El(tag),
@@ -166,6 +177,7 @@ async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {
     location: { hash, pathname: "/account/", search: "", assign() {} },
     history: { replaceState() { window.location.hash = ""; } },
     listeners: {},
+    sessionStorage: storage,
     opened: 0,
     open() { window.opened += 1; return { opener: window, location: {}, close() {} }; },
     addEventListener(type, fn) { (window.listeners[type] ||= []).push(fn); },
@@ -603,4 +615,148 @@ test("changed billing details reopen the confirmation instead of issuing", async
   assert.equal(ui.invoiceConfirm.hidden, false, "the new details are shown for another check");
   assert.match(ui.invoiceBilling.textContent, /Someone Else/);
   assert.equal(button.dataset.invoice, "on_request", "nothing was issued");
+});
+
+test("a reload while Polar is still writing an invoice does not offer to issue it again", async () => {
+  const storage = memoryStorage();
+  const sent = [];
+  const routes = {
+    "/invoice": (init) => {
+      const body = JSON.parse(init.body);
+      sent.push(body.issue === true);
+      return body.issue === true
+        ? json(200, { state: "generating" })
+        : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+    },
+  };
+  const first = await boot(invoiceAccount("on_request"), { storage, routes });
+  await click(first.invoices.querySelector('[data-action="invoice"]'));
+  await tick();
+  await click(first.issueButton);
+  await tick();
+  assert.deepEqual(sent, [false, true]);
+
+  // Reload: Polar still reports the invoice as not generated.
+  const second = await boot(invoiceAccount("on_request"), { storage, routes });
+  const button = second.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.invoice, "ready");
+  assert.equal(button.dataset.issued, "1");
+  await click(button);
+  await tick();
+  assert.equal(second.invoiceConfirm.hidden, true, "no second confirmation after a reload");
+  assert.deepEqual(sent, [false, true, false], "the reload only asks; it never issues again");
+  assert.equal(second.window.opened, 0);
+});
+
+test("sign-out forgets which invoices this tab issued", async () => {
+  const storage = memoryStorage();
+  storage.setItem("pl-invoice-issued:11111111-1111-4111-8111-111111111111", String(Date.now()));
+  const ui = await boot(signedIn, { signOutStatus: 204, storage });
+  await click(ui.signOut);
+  assert.equal(storage.length, 0);
+});
+
+test("an unpaid one-time order without a license says it isn't paid, not refunded", async () => {
+  const ui = await boot({ ...oneTimeAtRisk, plans: [{ ...oneTimeAtRisk.plans[0], tier: "", tier_label: "", license: "not_included", payment: "unpaid" }] });
+  assert.match(ui.plans.textContent, /isn’t paid yet/);
+  assert.doesNotMatch(ui.plans.textContent, /refunded/);
+});
+
+test("a reload does not extend the 15-minute invoice mark, and an expired mark offers issue again", async () => {
+  const orderId = "11111111-1111-4111-8111-111111111111";
+  const key = "pl-invoice-issued:" + orderId;
+  const storage = memoryStorage();
+  const issuedAt = Date.now() - 14 * 60 * 1000;
+  storage.setItem(key, String(issuedAt));
+  const fresh = await boot(invoiceAccount("on_request"), { storage });
+  assert.equal(fresh.invoices.querySelector('[data-action="invoice"]').dataset.issued, "1");
+  assert.equal(storage.getItem(key), String(issuedAt), "loading the page does not move the 15-minute mark");
+
+  storage.setItem(key, String(Date.now() - 16 * 60 * 1000));
+  const expired = await boot(invoiceAccount("on_request"), { storage });
+  const button = expired.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.invoice, "on_request");
+  assert.equal(button.dataset.issued, undefined);
+  assert.equal(storage.getItem(key), null);
+});
+
+test("a card-free trial with a payment problem does not say to update a card or that it renews", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{
+      ...oneTimeAtRisk.plans[0],
+      id: "trial-due",
+      kind: "subscription",
+      tier: "trial",
+      tier_label: "Pro trial",
+      name: "Pro trial",
+      status: "attention",
+      license: "at_risk",
+      renews: false,
+    }],
+  });
+  assert.match(ui.plans.textContent, /doesn’t charge a card/);
+  assert.match(ui.summary.textContent, /doesn’t charge a card/);
+  assert.match(ui.summary.textContent, /doesn’t renew/);
+  assert.doesNotMatch(ui.plans.textContent, /Update your card|refunded/);
+  assert.doesNotMatch(ui.summary.textContent, /stops renewing|renews automatically/i);
+});
+
+test("a waiting invoice row offers confirmation again once its 15 minutes pass", async () => {
+  const storage = memoryStorage();
+  const key = "pl-invoice-issued:11111111-1111-4111-8111-111111111111";
+  storage.setItem(key, String(Date.now() - 5 * 60 * 1000));
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    storage,
+    routes: {
+      "/invoice": (init) => {
+        sent.push(JSON.parse(init.body).issue === true);
+        return json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.issued, "1", "a fresh mark waits");
+  // The page stays open past the window.
+  storage.setItem(key, String(Date.now() - 16 * 60 * 1000));
+  await click(button);
+  await tick();
+  assert.equal(ui.invoiceConfirm.hidden, false, "the confirmation is offered again");
+  assert.equal(button.dataset.issued, undefined);
+  assert.deepEqual(sent, [false], "it only asks; nothing is issued");
+});
+
+test("blocked storage still keeps a just-issued invoice waiting on this page", async () => {
+  const blocked = {
+    get length() { throw new Error("blocked"); },
+    key() { throw new Error("blocked"); },
+    getItem() { throw new Error("blocked"); },
+    setItem() { throw new Error("blocked"); },
+    removeItem() { throw new Error("blocked"); },
+  };
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    storage: blocked,
+    routes: {
+      "/invoice": (init) => {
+        const body = JSON.parse(init.body);
+        sent.push(body.issue === true);
+        return body.issue === true
+          ? json(200, { state: "generating" })
+          : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  await click(button);
+  await tick();
+  await click(ui.issueButton);
+  await tick();
+  assert.equal(button.dataset.issued, "1");
+  await click(button);
+  await tick();
+  assert.equal(button.dataset.issued, "1", "the row keeps waiting inside the 15 minutes");
+  assert.equal(ui.invoiceConfirm.hidden, true, "the billing confirmation is not shown again");
+  assert.deepEqual(sent, [false, true, false], "the second click checks readiness and does not issue");
 });

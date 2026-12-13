@@ -188,6 +188,8 @@
       parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
     }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
+    else if (plan.status === 'attention' && plan.tier === 'trial') parts.push('Polar flagged a payment problem on this trial. This trial doesn’t charge a card.');
+    else if (plan.status === 'attention' && plan.kind === 'one_time' && plan.payment === 'unpaid') parts.push('This purchase isn’t paid yet.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
@@ -274,6 +276,8 @@
         : covers + (until ? ' until ' + until + '.' : '.');
     } else if (current.license === 'at_risk' && current.kind === 'one_time') {
       summary.textContent = 'Your license is still on this purchase, but the payment was partly refunded. Check billing for details.';
+    } else if (current.license === 'at_risk' && current.tier === 'trial') {
+      summary.textContent = 'Polar flagged a payment problem on this trial. This trial doesn’t charge a card, and it doesn’t renew.';
     } else if (current.license === 'at_risk') {
       summary.textContent = 'Your license keeps working for now, but it stops renewing if the payment isn’t fixed.';
     } else if (current.license === 'paused') {
@@ -288,6 +292,53 @@
     } else {
       supportLine(account, 'Licenses go to ' + account.email + '. Lost yours? Email ');
     }
+  };
+
+  // Polar takes a moment to write a new invoice, and the server keeps no
+  // memory of the request. This tab remembers for 15 minutes which invoices it
+  // asked Polar to issue, so a reload waits for the file instead of offering
+  // to issue it again. Only order IDs are kept, and sign-out clears them.
+  const ISSUED_PREFIX = 'pl-invoice-issued:';
+  const ISSUED_MS = 15 * 60 * 1000;
+  const issuedStore = () => {
+    try { return window.sessionStorage || null; } catch (_) { return null; }
+  };
+  // Kept in memory too, so a browser that blocks storage still waits out the
+  // 15 minutes on this page instead of offering the confirmation again.
+  const issuedAt = new Map();
+  const rememberIssued = (orderId) => {
+    if (!orderId) return;
+    const now = Date.now();
+    issuedAt.set(orderId, now);
+    const store = issuedStore();
+    try { if (store) store.setItem(ISSUED_PREFIX + orderId, String(now)); } catch (_) {}
+  };
+  const forgetIssued = (orderId) => {
+    issuedAt.delete(orderId);
+    const store = issuedStore();
+    try { if (store && orderId) store.removeItem(ISSUED_PREFIX + orderId); } catch (_) {}
+  };
+  const recentlyIssued = (orderId) => {
+    const store = issuedStore();
+    let at = NaN;
+    try { at = Number(store && store.getItem(ISSUED_PREFIX + orderId)); } catch (_) {}
+    if (!(at > 0)) at = issuedAt.get(orderId) || NaN;
+    if (!(at > 0)) return false;
+    if (Date.now() - at > ISSUED_MS) { forgetIssued(orderId); return false; }
+    return true;
+  };
+  const forgetAllIssued = () => {
+    issuedAt.clear();
+    const store = issuedStore();
+    if (!store) return;
+    try {
+      const keys = [];
+      for (let i = 0; i < store.length; i += 1) {
+        const key = store.key(i);
+        if (key && key.indexOf(ISSUED_PREFIX) === 0) keys.push(key);
+      }
+      keys.forEach((key) => store.removeItem(key));
+    } catch (_) {}
   };
 
   const INVOICE_LABEL = {
@@ -317,8 +368,11 @@
         button.dataset.action = 'invoice';
         button.dataset.order = row.id;
         button.dataset.invoice = row.invoice;
+        if (row.invoice === 'ready') forgetIssued(row.id);
         button.setAttribute('aria-label', INVOICE_LABEL[row.invoice] + ', ' + row.description + ', ' + day(row.date));
         cell.appendChild(button);
+        // Already asked Polar to issue it in this tab: wait for the file.
+        if (row.invoice === 'on_request' && recentlyIssued(row.id)) markInvoiceDownload(button, true);
       } else {
         cell.appendChild(el('span', 'account-muted', row.invoice === 'not_needed' ? 'No charge' : 'Not paid'));
       }
@@ -475,8 +529,15 @@
 
   const markInvoiceDownload = (button, pending) => {
     button.dataset.invoice = 'ready';
-    if (pending) button.dataset.issued = '1';
-    else delete button.dataset.issued;
+    if (pending) {
+      button.dataset.issued = '1';
+      // A reload restores this mark. Rewriting the timestamp would keep the
+      // 15-minute window open for as long as this tab keeps loading.
+      if (!recentlyIssued(button.dataset.order)) rememberIssued(button.dataset.order);
+    } else {
+      delete button.dataset.issued;
+      forgetIssued(button.dataset.order);
+    }
     button.textContent = INVOICE_LABEL.ready;
     const label = button.getAttribute('aria-label') || '';
     if (label.indexOf(INVOICE_LABEL.on_request) !== -1) {
@@ -521,6 +582,7 @@
       setNotice('');
       if (emailInput) emailInput.value = '';
       show('signin');
+      forgetAllIssued();
       announce('Signed out.');
     } else if (action === 'portal') {
       if (busy) return;
@@ -543,9 +605,17 @@
       actionStatus(target, 'Polar didn’t open just now. Use Polar’s customer portal link in Help.');
     } else if (action === 'invoice') {
       if (busy) return;
-      const firstIssue = target.dataset.invoice === 'on_request';
       // Set when this page already asked Polar to issue and the file is not ready.
-      const awaiting = target.dataset.issued === '1';
+      let awaiting = target.dataset.issued === '1';
+      if (awaiting && !recentlyIssued(target.dataset.order)) {
+        // The 15 minutes ran out while the page stayed open: offer the
+        // confirmation again instead of waiting forever.
+        delete target.dataset.issued;
+        target.dataset.invoice = 'on_request';
+        target.textContent = INVOICE_LABEL.on_request;
+        awaiting = false;
+      }
+      const firstIssue = target.dataset.invoice === 'on_request';
       busy = true;
       target.disabled = true;
       // An issued invoice opens in one click: open the tab during the click so
@@ -580,6 +650,7 @@
       if (awaiting && status === 200) {
         // The customer already confirmed. Asking again would send a second issue.
         if (data.state === 'needs_details' || data.state === 'unavailable') {
+          forgetIssued(target.dataset.order);
           delete target.dataset.issued;
           target.dataset.invoice = 'on_request';
           target.textContent = INVOICE_LABEL.on_request;
