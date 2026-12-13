@@ -1,0 +1,180 @@
+{{ define "main" }}
+{{/* /account/: passwordless sign-in, plan, license and invoices.
+
+     The page is static. js/account.js asks /api/account/me who is signed in
+     and shows one state at a time. Without JavaScript, or while the account
+     API is off, the hosted Polar customer portal is the way in, and it stays
+     linked in the help column in every state.
+
+     The sign-in link puts its token in the URL fragment, which browsers never
+     send to a server. account-link.js is the first script in the head and
+     removes that fragment before Turnstile or the deferred page script can
+     read the address. This page loads no analytics (no_analytics in the
+     content file). */}}
+
+{{ $turnstileKey := site.Params.turnstile_site_key | default "" }}
+{{ $portal := site.Params.polar_customer_portal | default "https://polar.sh/pipelock/portal" }}
+
+<article id="top" class="account-page">
+
+  <section class="account-hero" data-hero="utility">
+    <div class="account-hero-inner">
+      <p class="account-eyebrow">Account</p>
+      <h1 class="account-headline">{{ with .Params.headline }}{{ . }}{{ else }}{{ .Title }}{{ end }}</h1>
+      <p class="account-lead">{{ .Params.lead }}</p>
+    </div>
+  </section>
+
+  <section class="account-body" aria-label="Account">
+    <div class="account-grid">
+
+      <div class="account-main" data-account data-portal-url="{{ $portal }}">
+
+        <noscript>
+          <div class="account-card">
+            <h2 class="account-h2">Manage billing in Polar</h2>
+            <p>This page needs JavaScript to sign you in. Polar’s customer portal works without it: sign in there with the email you bought with to update your card, download invoices or cancel.</p>
+            <p class="account-actions"><a class="btn btn-primary" href="{{ $portal }}" target="_blank" rel="noopener noreferrer">Open Polar’s customer portal</a></p>
+          </div>
+        </noscript>
+
+        <p class="account-sr-only" role="status" aria-live="polite" data-live></p>
+
+        {{/* Loading */}}
+        <div class="account-card account-loading" data-state="loading" hidden>
+          <p>Checking your sign-in…</p>
+        </div>
+
+        {{/* Sign in */}}
+        <div class="account-card" data-state="signin" hidden>
+          <div class="account-notice" data-notice role="alert" hidden></div>
+          <h2 class="account-h2" id="signin-h">Sign in</h2>
+          <p class="account-muted">We’ll email you a link. No password.</p>
+          <form class="account-form" data-signin-form novalidate aria-labelledby="signin-h">
+            <label class="account-label" for="account-email">Email you bought with</label>
+            <input class="account-input" type="email" id="account-email" name="email" autocomplete="email"
+                   inputmode="email" maxlength="254" required aria-describedby="account-email-error">
+            <p class="account-field-error" id="account-email-error" data-field-error></p>
+            {{ if $turnstileKey }}
+            <div class="account-turnstile">
+              <div class="cf-turnstile" data-sitekey="{{ $turnstileKey }}" data-theme="dark" data-size="flexible"></div>
+            </div>
+            {{ end }}
+            <button type="submit" class="btn btn-primary account-submit" data-signin-submit>Email me a sign-in link</button>
+          </form>
+          <p class="account-fineprint">The link works for 15 minutes. We use your email to find your purchase in Polar, to email you the link (or a note if no purchase matches), and to check your account with Polar while you’re signed in. <a href="/privacy/">Privacy</a>.</p>
+        </div>
+
+        {{/* Link sent */}}
+        <div class="account-card" data-state="sent" hidden tabindex="-1">
+          <h2 class="account-h2">Check your email</h2>
+          <p data-sent-message></p>
+          <p class="account-muted">Nothing arrived? Check spam, then make sure it’s the address on your Polar receipt.</p>
+          <p class="account-actions">
+            <button type="button" class="btn btn-ghost" data-action="restart">Use a different email</button>
+            <a class="btn btn-ghost" href="/api/account/preview-outbox" target="_blank" rel="noopener" data-preview-only hidden>Open preview inbox</a>
+          </p>
+        </div>
+
+        {{/* Confirm link (mail scanners open links; only a click signs in) */}}
+        <div class="account-card" data-state="confirm" hidden tabindex="-1">
+          <h2 class="account-h2">Finish signing in</h2>
+          <p>Your sign-in link is ready. Continue to open your account on this device.</p>
+          <p class="account-actions">
+            <button type="button" class="btn btn-primary" data-action="confirm">Continue to my account</button>
+          </p>
+        </div>
+
+        {{/* Signed in */}}
+        <div class="account-dashboard" data-state="account" hidden tabindex="-1">
+          <div class="account-whoami">
+            <p>Signed in as <strong data-field="email"></strong></p>
+            <button type="button" class="btn btn-ghost account-signout" data-action="sign-out">Sign out</button>
+            <p class="account-inline account-signout-status" data-signout-status></p>
+          </div>
+          <p class="account-preview-banner" data-preview-only hidden>Preview with test customers only. Mail goes to the preview inbox, not to anyone’s email.</p>
+
+          <section class="account-card" aria-labelledby="plans-h">
+            <h2 class="account-h2" id="plans-h">Plan</h2>
+            <ul class="account-plans" data-plans></ul>
+            <div class="account-empty" data-plans-empty hidden>
+              <p>There’s no plan on this account yet.</p>
+              <p class="account-actions"><a class="btn btn-primary" href="/pricing/">See plans and the free trial</a></p>
+            </div>
+          </section>
+
+          <section class="account-card" aria-labelledby="license-h">
+            <h2 class="account-h2" id="license-h">License</h2>
+            <p data-license-summary></p>
+            <p class="account-actions" data-license-actions hidden>
+              <button type="button" class="btn btn-ghost" data-action="license">Email my license again</button>
+            </p>
+            <p class="account-muted" data-license-help></p>
+            <p class="account-inline" data-inline role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="account-card" aria-labelledby="billing-h" data-billing>
+            <h2 class="account-h2" id="billing-h">Billing</h2>
+            <p data-billing-copy>Update your card, change or cancel your plan, and edit billing details in Polar’s portal. You’ll come back here when you’re done.</p>
+            <p class="account-actions">
+              <button type="button" class="btn btn-primary" data-action="portal">Manage billing</button>
+            </p>
+            <p class="account-inline" data-inline role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="account-card" aria-labelledby="invoices-h">
+            <h2 class="account-h2" id="invoices-h">Invoices</h2>
+            <div class="account-table-wrap" data-invoices-wrap hidden>
+              <table class="account-table">
+                <caption class="account-sr-only">Orders and invoices, newest first</caption>
+                <thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col"><span class="account-sr-only">Invoice</span></th></tr></thead>
+                <tbody data-invoices></tbody>
+              </table>
+            </div>
+            <p class="account-empty" data-invoices-empty hidden>No invoices yet. Polar adds one after each payment.</p>
+            <div class="account-invoice-confirm" data-invoice-confirm hidden tabindex="-1" role="group" aria-labelledby="invoice-confirm-h">
+              <h3 class="account-invoice-confirm-h" id="invoice-confirm-h">Issue this invoice?</h3>
+              <p>Polar will issue it to:</p>
+              <p class="account-invoice-address" data-invoice-billing></p>
+              <p class="account-muted">An invoice can’t be changed after it’s issued. If these details are wrong, update them in billing first or email <a href="mailto:luckypipe@pipelab.org">luckypipe@pipelab.org</a>.</p>
+              <p class="account-actions">
+                <button type="button" class="btn btn-primary" data-action="invoice-issue">Issue invoice</button>
+                <button type="button" class="btn btn-ghost" data-action="invoice-cancel">Not now</button>
+              </p>
+            </div>
+            <p class="account-inline" data-inline role="status" aria-live="polite"></p>
+          </section>
+        </div>
+
+        {{/* Account API off or failing: hosted fallback */}}
+        <div class="account-card" data-state="unavailable" hidden tabindex="-1">
+          <h2 class="account-h2">Use Polar’s customer portal</h2>
+          <p data-unavailable-message>Sign-in here isn’t available right now.</p>
+          <p>Polar’s portal signs you in with a code sent to the email you bought with. You can update your card, download invoices or cancel there.</p>
+          <p class="account-actions">
+            <a class="btn btn-primary" data-portal-link href="{{ $portal }}" target="_blank" rel="noopener noreferrer">Open Polar’s customer portal</a>
+            <button type="button" class="btn btn-ghost" data-action="retry">Try again</button>
+          </p>
+        </div>
+      </div>
+
+      <aside class="account-help" aria-labelledby="help-h">
+        <h2 class="account-help-h" id="help-h">Help</h2>
+        <ul class="account-help-list">
+          <li><a data-portal-link href="{{ $portal }}" target="_blank" rel="noopener noreferrer">Polar’s customer portal</a><span>Sign in there directly with an emailed code.</span></li>
+          <li><a href="mailto:luckypipe@pipelab.org">luckypipe@pipelab.org</a><span>Billing, licenses or a lost address.</span></li>
+          <li><a href="/refund/">Refund policy</a><span>Monthly and annual plans: 30 days, no questions asked.</span></li>
+        </ul>
+        <p class="account-help-note">This account covers Pipelock purchases. Hub contributor sign-in is separate and unaffected.</p>
+        <p class="account-help-note">PipeLab doesn’t store your card. Polar is the merchant of record and keeps payment details and invoices.</p>
+      </aside>
+    </div>
+  </section>
+</article>
+
+{{ if $turnstileKey }}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{{ end }}
+{{ $accountScript := resources.Get "js/account.js" | minify | fingerprint }}
+<script src="{{ $accountScript.RelPermalink }}" integrity="{{ $accountScript.Data.Integrity }}" defer></script>
+{{ end }}

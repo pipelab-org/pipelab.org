@@ -1,5 +1,6 @@
 import pg from "pg";
 import { normalizeHostname, STAGING_ORIGIN } from "../scripts/hub/staging-target.mjs";
+import { ACCOUNT_PREFIX, handleAccount } from "./account.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -855,9 +856,16 @@ async function handleGitHubAdvisoryWebhook(request, env) {
 }
 
 const apiWorker = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    // Account routes use a same-site session cookie. They are routed before
+    // the open CORS preflight below so no cross-origin page is ever invited
+    // to call them.
+    if (path.startsWith(ACCOUNT_PREFIX)) {
+      return handleAccount(request, env, ctx, { verifyTurnstile });
+    }
 
     // CORS preflight
     if (request.method === "OPTIONS" && path.startsWith("/api/")) {
@@ -902,8 +910,8 @@ const apiWorker = {
 };
 
 export default {
-  async fetch(request, env) {
-    if (normalizeHostname(new URL(request.url).hostname) !== normalizeHostname(new URL(STAGING_ORIGIN).hostname)) return apiWorker.fetch(request, env);
+  async fetch(request, env, ctx) {
+    if (normalizeHostname(new URL(request.url).hostname) !== normalizeHostname(new URL(STAGING_ORIGIN).hostname)) return apiWorker.fetch(request, env, ctx);
     return new Response("Not Found", { status: 404, headers: {
       "X-Robots-Tag": "noindex, nofollow",
       "Cache-Control": "private, no-store",

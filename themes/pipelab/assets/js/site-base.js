@@ -94,8 +94,12 @@
     }
   };
 
+  // A page that opts out of analytics must not hand events to the next page
+  // either: a queued navigation event would be sent from there.
+  var analyticsOptOut = config.analytics === false;
+
   var queuePendingNavigationEvent = function (eventName, properties, link) {
-    if (!eventName) return false;
+    if (!eventName || analyticsOptOut) return false;
     var destPath = '';
     try {
       destPath = normalizePath(new URL(link.getAttribute('href'), window.location.href).pathname);
@@ -126,6 +130,12 @@
   };
 
   var drainPendingNavigationEvents = function () {
+    // Opt-out pages must not load analytics to deliver a queued event.
+    // Drop the queue the same way a drain would, without calling the loader.
+    if (analyticsOptOut) {
+      try { window.sessionStorage.removeItem(PENDING_EVENTS_KEY); } catch (e) {}
+      return;
+    }
     var list = [];
     var currentPath = normalizePath(window.location.pathname);
     try {
@@ -149,7 +159,7 @@
   };
 
   var captureEvent = function (eventName, properties) {
-    if (!eventName) return;
+    if (!eventName || analyticsOptOut) return;
     if (typeof window.posthogReady === 'function') {
       window.posthogReady(function (posthog) {
         if (posthog && typeof posthog.capture === 'function') {
@@ -236,10 +246,14 @@
     document.head.appendChild(ah);
   }
   var opts = { once: true, passive: true, capture: true };
-  triggers.forEach(function (e) {
-    window.addEventListener(e, loadAnalytics, opts);
-  });
-  setTimeout(loadAnalytics, 6000);
+  // Pages that opt out (config.analytics === false) load no third-party
+  // analytics script, including Ahrefs, which needs no key.
+  if (config.analytics !== false) {
+    triggers.forEach(function (e) {
+      window.addEventListener(e, loadAnalytics, opts);
+    });
+    setTimeout(loadAnalytics, 6000);
+  }
 
   if (posthogKey) {
     document.addEventListener('click', function (event) {

@@ -3,6 +3,11 @@
 <head>
   {{ $hubOpen := partial "hub-open.html" . }}
   <meta charset="utf-8">
+  {{ if and (eq .Type "account") .Params.no_analytics }}
+  {{/* Blocking, and the first script. Turnstile posts location.href, so the sign-in fragment has to be gone before any other script is parsed. */}}
+  {{ $accountLink := resources.Get "js/account-link.js" | minify | fingerprint }}
+  <script src="{{ $accountLink.RelPermalink }}" integrity="{{ $accountLink.Data.Integrity }}"></script>
+  {{ end }}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {{ $pageTitle := .LinkTitle }}
   {{ with .Params.seoTitle }}{{ $pageTitle = . }}{{ end }}
@@ -524,7 +529,13 @@
   }
   </script>
   {{ end }}
+  {{/* no_analytics pages (the account page, whose sign-in link carries a
+       token in the URL fragment) load no third-party analytics at all. */}}
+  {{ if .Params.no_analytics }}
+  <script type="application/json" id="pl-site-config">{{ dict "googleAnalytics" "" "posthog" "" "analytics" false | jsonify | safeJS }}</script>
+  {{ else }}
   <script type="application/json" id="pl-site-config">{{ dict "googleAnalytics" .Site.Params.google_analytics "posthog" .Site.Params.posthog | jsonify | safeJS }}</script>
+  {{ end }}
   {{ partial "site-base.html" . }}
   {{ if and $hubOpen (eq .Section "hub") (eq .Kind "section") }}
     {{ partial "site-fx.html" . }}

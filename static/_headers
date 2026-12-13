@@ -141,3 +141,22 @@
 # Markdown alternates are for user-directed and AI retrieval, not search results.
 /*.md
   X-Robots-Tag: noindex
+
+# The account page reads a sign-in token from the URL fragment and loads no
+# analytics. Its CSP allows only this site and Turnstile, so no analytics or
+# injected beacon script can run there and read the address. The same document
+# is also served at /account/index.html, so that path gets the same policy.
+# Never send its address onward and keep it out of search.
+/account/
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://challenges.cloudflare.com; form-action 'self'; frame-src https://challenges.cloudflare.com
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+/account/index.html
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://challenges.cloudflare.com; form-action 'self'; frame-src https://challenges.cloudflare.com
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
