@@ -318,6 +318,16 @@
     color: var(--text-muted);
   }
 
+  .account-plan-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
   .account-badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;
@@ -359,9 +369,9 @@
     }
 
     td {
-      padding: 0.75rem 0.75rem 0.75rem 0;
+      padding: 0.5rem 0.75rem 0.5rem 0;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      vertical-align: middle;
     }
 
     .account-num {

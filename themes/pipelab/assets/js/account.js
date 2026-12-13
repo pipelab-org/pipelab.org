@@ -117,19 +117,27 @@
 
   const planLine = (plan) => {
     const parts = [];
-    if (plan.kind === 'subscription' && plan.amount) {
+    // A price only means something while the plan can still charge.
+    if (plan.kind === 'subscription' && plan.amount && plan.status !== 'ended') {
       parts.push(money(plan.amount, plan.currency) + (plan.interval === 'year' ? ' per year' : plan.interval === 'month' ? ' per month' : ''));
     }
     const until = day(plan.access_until);
     if (plan.status === 'active' && until) parts.push('Renews ' + until);
     else if (plan.status === 'trial' && until) parts.push('Trial ends ' + until + '. No automatic charge.');
-    else if (plan.status === 'canceling' && until) parts.push('Access until ' + until);
+    else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase isn’t fully paid or was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
     else if (plan.status === 'ended') parts.push(until ? 'Ended ' + until : 'Ended');
     else if (plan.status === 'active' && plan.kind === 'one_time') parts.push('One-time purchase');
     return parts.join(' · ');
+  };
+
+  // The one next step a plan in this state needs, if it isn't billing.
+  const planAction = (plan) => {
+    if (plan.status === 'trial') return { href: '/pricing/', label: 'Upgrade to keep Pro after the trial' };
+    if (plan.status === 'ended') return { href: '/pricing/', label: 'See plans' };
+    return null;
   };
 
   const renderPlans = (plans) => {
@@ -143,15 +151,32 @@
       const status = STATUS[plan.status] || STATUS.ended;
       head.appendChild(el('span', 'account-badge ' + status[1], status[0]));
       item.appendChild(head);
-      if (plan.tier_label && plan.name && plan.name !== plan.tier_label) {
+      if (plan.tier_label && plan.name && plan.name.toLowerCase() !== plan.tier_label.toLowerCase()) {
         item.appendChild(el('p', 'account-muted', plan.name));
       }
       const line = planLine(plan);
       if (line) item.appendChild(el('p', 'account-plan-line', line));
+      const action = planAction(plan);
+      // Only the newest plan gets a call to action; older ended plans stay quiet.
+      if (action && !list.querySelector('.account-plan-action')) {
+        const link = el('a', 'account-plan-action', action.label);
+        link.href = action.href;
+        item.appendChild(link);
+      }
       list.appendChild(item);
     });
     empty.hidden = plans.length > 0;
     list.hidden = plans.length === 0;
+  };
+
+  const supportLine = (account, before) => {
+    const help = root.querySelector('[data-license-help]');
+    const address = account.support_email || 'luckypipe@pipelab.org';
+    help.textContent = before;
+    const link = el('a', '', address);
+    link.href = 'mailto:' + address + '?subject=' + encodeURIComponent('Resend my Pipelock license');
+    help.appendChild(link);
+    help.appendChild(document.createTextNode(' and we’ll send it again.'));
   };
 
   const renderLicense = (account) => {
@@ -164,27 +189,30 @@
     actions.hidden = true;
     help.textContent = '';
     if (!current) {
-      summary.textContent = 'None of your plans include a Pipelock license.';
+      summary.textContent = account.plans.length
+        ? 'Your plans don’t include a Pipelock license.'
+        : 'No license yet. The free trial or a plan comes with one, sent to this email.';
       return;
     }
     const until = day(current.access_until);
+    const covers = 'Your license covers ' + (current.features || 'Pipelock Pro features');
     if (current.license === 'issued') {
-      summary.textContent = (current.features || 'Pipelock license') + ' (' + (current.tier_label || current.name) + '). ' +
-        (current.renews ? 'Your license renews automatically while the plan is active.' :
-          until ? 'Valid until ' + until + '.' : '');
+      summary.textContent = current.renews
+        ? covers + '. It renews automatically while the plan is active.'
+        : covers + (until ? ' until ' + until + '.' : '.');
     } else if (current.license === 'at_risk') {
       summary.textContent = 'Your license keeps working for now, but it stops renewing if the payment isn’t fixed.';
     } else if (current.license === 'paused') {
       summary.textContent = 'Your plan is paused, so no new license is issued until it resumes.';
     } else {
-      summary.textContent = 'Your license has expired' + (until ? ' (' + until + ')' : '') + '. Pick a plan to get a new one.';
+      summary.textContent = 'Your license expired' + (until ? ' on ' + until : '') + '. A new plan comes with a new one.';
       return;
     }
     if (account.license_resend) {
       actions.hidden = false;
       help.textContent = 'Licenses go to ' + account.email + ' and never appear on this page.';
     } else {
-      help.textContent = 'Licenses go to ' + account.email + '. Lost yours? Email ' + (account.support_email || 'luckypipe@pipelab.org') + ' and we’ll send it again.';
+      supportLine(account, 'Licenses go to ' + account.email + '. Lost yours? Email ');
     }
   };
 
@@ -231,6 +259,9 @@
     renderPlans(account.plans || []);
     renderLicense(account);
     renderInvoices(account.invoices || []);
+    // Nothing to bill yet: no plans and no orders means Polar's portal is empty.
+    const billing = root.querySelector('[data-billing]');
+    if (billing) billing.hidden = !(account.plans || []).length && !(account.invoices || []).length;
   };
 
   // ── Flows ────────────────────────────────────────────────
