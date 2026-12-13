@@ -773,6 +773,17 @@ export function billingDetails(order) {
   return { name, address: lines };
 }
 
+function sameBilling(approved, current) {
+  if (!approved || typeof approved !== "object" || typeof approved.name !== "string" || !Array.isArray(approved.address)) {
+    return false;
+  }
+  return (
+    approved.name === current.name &&
+    approved.address.length === current.address.length &&
+    approved.address.every((line, i) => line === current.address[i])
+  );
+}
+
 async function handleInvoice(request, cfg, deps) {
   const auth = await requireSession(request, cfg, deps);
   if (auth.response) return auth.response;
@@ -807,11 +818,20 @@ async function handleInvoice(request, cfg, deps) {
         message: "Polar needs your billing name and address before it can issue this invoice. Add them in billing, then try again.",
       });
     }
-    if (body.issue !== true) {
+    // The issue request carries back the details the customer approved. If
+    // the order's details changed since, show the new ones instead of issuing.
+    // Polar's issue call takes no precondition, so this narrows the window
+    // between the check and the issue but cannot close it.
+    const approved = body.issue === true && sameBilling(body.billing, billing);
+    if (!approved) {
+      const changed = body.issue === true;
       return json({
         state: "confirm",
         billing,
-        message: "Check these details. Polar can't change an invoice after it is issued.",
+        changed,
+        message: changed
+          ? "The billing details changed. Check them again before Polar issues this invoice."
+          : "Check these details. Polar can't change an invoice after it is issued.",
       });
     }
     try {

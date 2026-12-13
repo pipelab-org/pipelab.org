@@ -568,6 +568,7 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   };
   const billed = { billing_name: "Pat Paid", billing_address: { line1: "1 Test Street", line2: null, postal_code: "94105", city: "San Francisco", state: "CA", country: "US" } };
   const generated = (up) => up.calls.some((c) => c.method === "POST" && c.url.pathname.endsWith("/invoice"));
+  const approved = { name: "Pat Paid", address: ["1 Test Street", "San Francisco, CA 94105", "US"] };
   let r = await run({ orders: [order({ customer_id: OTHER_CID })] });
   assert.equal(r.res.status, 404, "another customer's order looks missing");
   r = await run({ orders: [] });
@@ -586,8 +587,17 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   assert.equal(r.body.state, "confirm", "only the boolean true issues");
   assert.equal(generated(r.up), false);
   r = await run({ orders: [order({ is_invoice_generated: false, ...billed })] }, { issue: true });
+  assert.equal(r.body.state, "confirm", "issuing needs the details the customer approved");
+  assert.equal(generated(r.up), false);
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })] }, { issue: true, billing: approved });
   assert.equal(r.body.state, "generating");
   assert.equal(generated(r.up), true);
+  // Details changed after they were shown: show the new ones, issue nothing.
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed, billing_name: "Someone Else" })] }, { issue: true, billing: approved });
+  assert.equal(r.body.state, "confirm");
+  assert.equal(r.body.changed, true);
+  assert.equal(r.body.billing.name, "Someone Else");
+  assert.equal(generated(r.up), false, "changed details are never issued");
   // Missing details are reported before any issue attempt.
   r = await run({ orders: [order({ is_invoice_generated: false })] }, { issue: true });
   assert.equal(r.body.state, "needs_details");
@@ -598,11 +608,11 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   r = await run({ orders: [order(billed)] }, { issue: true });
   assert.equal(r.body.state, "ready");
   assert.equal(generated(r.up), false, "an issued invoice is never issued again");
-  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 422 }, { issue: true });
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 422 }, { issue: true, billing: approved });
   assert.equal(r.body.state, "needs_details");
   assert.match(r.body.message, /billing name and address/);
   // Polar 2026-10: 409 is an ineligible order, not missing billing details.
-  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 409 }, { issue: true });
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 409 }, { issue: true, billing: approved });
   assert.equal(r.body.state, "unavailable");
   assert.doesNotMatch(r.body.message, /billing name/i);
   // GET 422 is a validation error, not an invoice that is still being prepared.

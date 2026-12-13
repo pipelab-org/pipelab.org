@@ -77,6 +77,7 @@
       if (row) row.focus();
     }
     delete panel.dataset.order;
+    delete panel.dataset.billing;
     const billing = panel.querySelector('[data-invoice-billing]');
     if (billing) billing.textContent = '';
   };
@@ -85,6 +86,8 @@
     const panel = root.querySelector('[data-invoice-confirm]');
     if (!panel) return false;
     panel.dataset.order = orderId;
+    // Sent back with Issue, so Polar issues only the details shown here.
+    panel.dataset.billing = JSON.stringify({ name: details.name, address: details.address || [] });
     panel.querySelector('[data-invoice-billing]').textContent = [details.name].concat(details.address || []).join('\n');
     panel.hidden = false;
     panel.focus();
@@ -595,14 +598,21 @@
       const panel = root.querySelector('[data-invoice-confirm]');
       const orderId = panel && panel.dataset.order;
       if (busy || !orderId) return;
+      let billing = null;
+      try { billing = JSON.parse(panel.dataset.billing || 'null'); } catch (_) { billing = null; }
       busy = true;
       target.disabled = true;
-      const { status, data } = await api('invoice', { body: { order_id: orderId, issue: true } });
+      const { status, data } = await api('invoice', { body: { order_id: orderId, issue: true, billing } });
       busy = false;
       target.disabled = false;
       if (started !== flow) return;
       if (status === 401) {
         loadAccount();
+        return;
+      }
+      if (status === 200 && data.state === 'confirm' && data.billing && showInvoiceConfirm(orderId, data.billing)) {
+        // The details changed since they were shown. Nothing was issued.
+        actionStatus(target, data.message || 'The billing details changed. Check them again.');
         return;
       }
       const issued = status === 200 && data.state === 'generating';

@@ -479,11 +479,13 @@ const invoiceAccount = (invoice) => ({
 
 test("a first invoice is issued only after the billing details are confirmed", async () => {
   const sent = [];
+  let issuedWith = null;
   const ui = await boot(invoiceAccount("on_request"), {
     routes: {
       "/invoice": (init) => {
         const body = JSON.parse(init.body);
         sent.push(body.issue === true);
+        if (body.issue === true) issuedWith = body.billing;
         return body.issue === true
           ? json(200, { state: "generating" })
           : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["1 Test Street", "US"] } });
@@ -500,6 +502,7 @@ test("a first invoice is issued only after the billing details are confirmed", a
   await click(ui.issueButton);
   await tick();
   assert.deepEqual(sent, [false, true], "only the confirm button issues");
+  assert.deepEqual(issuedWith, { name: "Pat Paid", address: ["1 Test Street", "US"] }, "issue carries the details that were shown");
   assert.equal(ui.invoiceConfirm.hidden, true);
   assert.equal(button.dataset.invoice, "ready");
   assert.match(button.textContent, /Download invoice/);
@@ -577,4 +580,27 @@ test("an issued invoice still opens in one click", async () => {
   await tick();
   assert.equal(ui.window.opened, 1);
   assert.equal(ui.invoiceConfirm.hidden, true);
+});
+
+test("changed billing details reopen the confirmation instead of issuing", async () => {
+  let calls = 0;
+  const ui = await boot(invoiceAccount("on_request"), {
+    routes: {
+      "/invoice": (init) => {
+        calls += 1;
+        const body = JSON.parse(init.body);
+        if (body.issue !== true) return json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+        return json(200, { state: "confirm", changed: true, billing: { name: "Someone Else", address: ["US"] }, message: "The billing details changed." });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  await click(button);
+  await tick();
+  await click(ui.issueButton);
+  await tick();
+  assert.equal(calls, 2);
+  assert.equal(ui.invoiceConfirm.hidden, false, "the new details are shown for another check");
+  assert.match(ui.invoiceBilling.textContent, /Someone Else/);
+  assert.equal(button.dataset.invoice, "on_request", "nothing was issued");
 });
