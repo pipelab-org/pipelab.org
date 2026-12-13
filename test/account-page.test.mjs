@@ -423,6 +423,45 @@ test("an older billing reply cannot reload the account over a newer sign-in link
   assert.equal(visible(ui), "confirm", "the 401 fallback did not reload the account");
 });
 
+test("a pending license is not shown as a live trial", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{
+      ...oneTimeAtRisk.plans[0],
+      id: "inc",
+      kind: "subscription",
+      tier: "trial",
+      tier_label: "Pro trial",
+      status: "trial",
+      license: "pending",
+      access_until: "2026-12-31T00:00:00Z",
+    }],
+  });
+  assert.match(ui.plans.textContent, /Payment needs attention/);
+  assert.match(ui.plans.textContent, /first payment hasn’t gone through/);
+  assert.doesNotMatch(ui.plans.textContent, /No automatic charge|Upgrade to keep Pro|Trial ends/);
+  assert.match(ui.summary.textContent, /No license yet/);
+  assert.doesNotMatch(ui.summary.textContent, /keeps working|covers/);
+  assert.doesNotMatch(ui.billingCopy.textContent, /card|cancel/);
+});
+
+test("a pending paid subscription is not offered as a running plan", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{
+      ...oneTimeAtRisk.plans[0],
+      id: "inc",
+      kind: "subscription",
+      tier: "founding_pro",
+      status: "attention",
+      license: "pending",
+    }],
+  });
+  assert.match(ui.plans.textContent, /first payment hasn’t gone through/);
+  assert.doesNotMatch(ui.billingCopy.textContent, /card|cancel/);
+  assert.match(ui.billingCopy.textContent, /past orders/);
+});
+
 test("a first payment still going through says no license yet", async () => {
   const ui = await boot({
     ...oneTimeAtRisk,
@@ -477,6 +516,57 @@ test("not now closes the confirmation without issuing", async () => {
   assert.equal(ui.invoiceConfirm.hidden, true);
   assert.equal(ui.invoiceBilling.textContent, "");
   assert.deepEqual(sent, [false]);
+});
+
+test("a download while the first invoice is still generating does not confirm or issue again", async () => {
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    routes: {
+      "/invoice": (init) => {
+        const body = JSON.parse(init.body);
+        sent.push(body.issue === true);
+        return body.issue === true
+          ? json(200, { state: "generating" })
+          : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  await click(button);
+  await tick();
+  await click(ui.issueButton);
+  await tick();
+  assert.equal(button.dataset.issued, "1");
+  await click(button);
+  await tick();
+  assert.equal(ui.window.opened, 0, "no blank tab while Polar is still writing the invoice");
+  assert.equal(ui.invoiceConfirm.hidden, true, "the billing confirmation is not shown again");
+  assert.deepEqual(sent, [false, true, false], "the download click checks readiness and does not issue");
+});
+
+test("confirming an invoice Polar already issued offers the download", async () => {
+  const ui = await boot(invoiceAccount("on_request"), {
+    routes: {
+      "/invoice": (init) => {
+        const body = JSON.parse(init.body);
+        return body.issue === true
+          ? json(200, { state: "ready", url: "https://invoices.polar.sh/test.pdf" })
+          : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  await click(ui.invoices.querySelector('[data-action="invoice"]'));
+  await tick();
+  await click(ui.issueButton);
+  await tick();
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.invoice, "ready");
+  assert.equal(button.dataset.issued, undefined);
+  assert.equal(ui.window.opened, 0, "the confirm click does not navigate away");
+  assert.equal(ui.invoiceConfirm.hidden, true);
+  const live = ui.root.querySelector("[data-live]");
+  assert.match(live.textContent, /ready/);
+  assert.doesNotMatch(live.textContent, /isn’t available/);
 });
 
 test("an issued invoice still opens in one click", async () => {

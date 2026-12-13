@@ -174,15 +174,17 @@
       parts.push(money(plan.amount, plan.currency) + (plan.interval === 'year' ? ' per year' : plan.interval === 'month' ? ' per month' : ''));
     }
     const until = day(plan.access_until);
-    if (plan.status === 'active' && until) parts.push((plan.renews ? 'Renews ' : 'Access until ') + until);
+    // Pending is checked before any live sentence. A status of "trial" or
+    // "active" with a pending license is an unfinished checkout, not a grant.
+    if (plan.license === 'pending' && plan.kind === 'one_time') parts.push('This purchase isn’t paid yet. Your license is sent once the payment goes through.');
+    else if (plan.license === 'pending') parts.push('The first payment hasn’t gone through yet. Finish it in billing to get your license.');
+    else if (plan.status === 'active' && until) parts.push((plan.renews ? 'Renews ' : 'Access until ') + until);
     // Only the card-free trial has no charge; a card-backed trial on a paid
     // plan bills when it ends.
     else if (plan.status === 'trial' && until) {
       parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
     }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
-    else if (plan.status === 'attention' && plan.license === 'pending' && plan.kind === 'one_time') parts.push('This purchase isn’t paid yet. Your license is sent once the payment goes through.');
-    else if (plan.status === 'attention' && plan.license === 'pending') parts.push('The first payment hasn’t gone through yet. Finish it in billing to get your license.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
@@ -193,6 +195,8 @@
 
   // The one next step a plan in this state needs, if it isn't billing.
   const planAction = (plan) => {
+    // Nothing has been granted yet, so there is no trial to upgrade and no ended plan to replace.
+    if (plan.license === 'pending') return null;
     // A card-backed trial already has a paid plan; billing is where it is canceled.
     if (plan.status === 'trial' && plan.tier === 'trial') return { href: '/pricing/', label: 'Upgrade to keep Pro after the trial' };
     if (plan.status === 'ended') return { href: '/pricing/', label: 'See plans' };
@@ -207,7 +211,8 @@
       const item = el('li', 'account-plan');
       const head = el('div', 'account-plan-head');
       head.appendChild(el('h3', 'account-plan-name', plan.tier_label || plan.name));
-      const status = STATUS[plan.status] || STATUS.ended;
+      // A pending license has not been granted, so it never wears the trial badge.
+      const status = STATUS[plan.license === 'pending' ? 'attention' : plan.status] || STATUS.ended;
       head.appendChild(el('span', 'account-badge ' + status[1], status[0]));
       item.appendChild(head);
       if (plan.tier_label && plan.name && plan.name.toLowerCase() !== plan.tier_label.toLowerCase()) {
@@ -336,7 +341,7 @@
     const copy = root.querySelector('[data-billing-copy]');
     if (copy) {
       const running = (account.plans || []).some((plan) =>
-        plan.kind === 'subscription' && plan.status !== 'ended' && plan.tier !== 'trial');
+        plan.kind === 'subscription' && plan.status !== 'ended' && plan.tier !== 'trial' && plan.license !== 'pending');
       copy.textContent = running
         ? 'Update your card, change or cancel your plan, and edit billing details in Polar’s portal. You’ll come back here when you’re done.'
         : 'See your past orders and edit billing details in Polar’s portal. You’ll come back here when you’re done.';
@@ -465,6 +470,17 @@
     window.setTimeout(() => { inline.textContent = message || ''; }, 30);
   };
 
+  const markInvoiceDownload = (button, pending) => {
+    button.dataset.invoice = 'ready';
+    if (pending) button.dataset.issued = '1';
+    else delete button.dataset.issued;
+    button.textContent = INVOICE_LABEL.ready;
+    const label = button.getAttribute('aria-label') || '';
+    if (label.indexOf(INVOICE_LABEL.on_request) !== -1) {
+      button.setAttribute('aria-label', label.replace(INVOICE_LABEL.on_request, INVOICE_LABEL.ready));
+    }
+  };
+
   root.addEventListener('click', async (event) => {
     const target = event.target.closest('[data-action]');
     if (!target || !root.contains(target)) return;
@@ -525,12 +541,14 @@
     } else if (action === 'invoice') {
       if (busy) return;
       const firstIssue = target.dataset.invoice === 'on_request';
+      // Set when this page already asked Polar to issue and the file is not ready.
+      const awaiting = target.dataset.issued === '1';
       busy = true;
       target.disabled = true;
       // An issued invoice opens in one click: open the tab during the click so
       // popup blockers allow it, then point it at the invoice once Polar
-      // answers. A first issue asks for confirmation instead, so no tab yet.
-      const tab = firstIssue ? null : window.open('', '_blank');
+      // answers. A first issue, and a file Polar is still writing, open no tab.
+      const tab = firstIssue || awaiting ? null : window.open('', '_blank');
       if (tab) tab.opener = null;
       const { status, data } = await api('invoice', { body: { order_id: target.dataset.order } });
       busy = false;
@@ -539,11 +557,9 @@
         if (tab) tab.close();
         return;
       }
-      if (status === 200 && data.state === 'ready' && data.url && firstIssue) {
-        // Issued since the page loaded. Offer the one-click download rather
-        // than navigating away from the account.
-        target.dataset.invoice = 'ready';
-        target.textContent = INVOICE_LABEL.ready;
+      if (status === 200 && data.state === 'ready' && data.url && (firstIssue || awaiting)) {
+        // Ready now, but this click did not pre-open a tab. The next click does.
+        markInvoiceDownload(target, false);
         actionStatus(target, 'This invoice is ready. Select Download invoice to open it.');
         return;
       }
@@ -556,6 +572,18 @@
       if (tab) tab.close();
       if (status === 401) {
         loadAccount();
+        return;
+      }
+      if (awaiting && status === 200) {
+        // The customer already confirmed. Asking again would send a second issue.
+        if (data.state === 'needs_details' || data.state === 'unavailable') {
+          delete target.dataset.issued;
+          target.dataset.invoice = 'on_request';
+          target.textContent = INVOICE_LABEL.on_request;
+        }
+        actionStatus(target, data.state === 'confirm' || data.state === 'generating'
+          ? 'Polar is issuing this invoice. It will be ready to download in a minute.'
+          : (data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.'));
         return;
       }
       if (status === 200 && data.state === 'confirm' && data.billing && showInvoiceConfirm(target.dataset.order, data.billing)) {
@@ -578,18 +606,18 @@
         return;
       }
       const issued = status === 200 && data.state === 'generating';
-      if (issued) {
-        // Issued now, so the row becomes the one-click download.
+      const readyNow = status === 200 && data.state === 'ready' && data.url;
+      if (issued || readyNow) {
         root.querySelectorAll('[data-action="invoice"]').forEach((button) => {
           if (button.dataset.order !== orderId) return;
-          button.dataset.invoice = 'ready';
-          button.textContent = INVOICE_LABEL.ready;
-          button.setAttribute('aria-label', (button.getAttribute('aria-label') || '').replace(INVOICE_LABEL.on_request, INVOICE_LABEL.ready));
+          markInvoiceDownload(button, issued);
         });
       }
       actionStatus(target, issued
         ? 'Polar is issuing this invoice. It will be ready to download in a minute.'
-        : data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.');
+        : readyNow
+          ? 'This invoice is ready. Select Download invoice to open it.'
+          : (data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.'));
       hideInvoiceConfirm({ returnFocus: true });
     } else if (action === 'invoice-cancel') {
       hideInvoiceConfirm({ returnFocus: true });

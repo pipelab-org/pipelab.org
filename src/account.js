@@ -487,9 +487,10 @@ export function subscriptionPlan(sub, now) {
       status = "ended";
       accessUntil = endedAt || isoOrNull(sub.ends_at) || periodEnd;
   }
-  if (tier === "trial" && status !== "ended") {
-    // The card-free trial is a 30-day license with no renewal, however Polar
-    // models the plan.
+  // The card-free trial is a 30-day license with no renewal, however Polar
+  // models a granted plan. An incomplete checkout is not that grant: the first
+  // payment has not gone through, so it must not become a live trial.
+  if (tier === "trial" && status !== "ended" && sub.status !== "incomplete") {
     const trialEnd = addDays(sub.started_at || sub.created_at, TIERS.trial.oneTimeDays);
     status = trialEnd && Date.parse(trialEnd) <= now ? "ended" : "trial";
     accessUntil = trialEnd;

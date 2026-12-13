@@ -519,6 +519,13 @@ test("a first payment that has not gone through promises no license", () => {
   assert.equal(byId.inc.license, "pending", "Polar has granted nothing for an incomplete subscription");
   assert.equal(byId.inc.access_until, null, "no access end is claimed");
   assert.equal(byId.o1.status, "trial", "an incomplete paid plan does not replace the current trial");
+
+  const trialProduct = accountModel(customer(), [
+    { id: "trial-inc", status: "incomplete", current_period_end: "2027-01-01T00:00:00Z", started_at: "2026-12-01T00:00:00Z", product: product("trial") },
+  ], [], NOW);
+  assert.equal(trialProduct.plans[0].status, "attention", "an incomplete trial product is not a live trial");
+  assert.equal(trialProduct.plans[0].license, "pending");
+  assert.equal(trialProduct.plans[0].access_until, null, "no trial end is claimed before the payment");
 });
 
 // ── Actions ────────────────────────────────────────────────────
