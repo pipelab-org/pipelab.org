@@ -358,7 +358,22 @@
     } else if (action === 'retry') {
       loadAccount();
     } else if (action === 'sign-out') {
-      await api('sign-out', { body: {} });
+      if (busy) return;
+      busy = true;
+      target.disabled = true;
+      const statusLine = root.querySelector('[data-signout-status]');
+      const { status } = await api('sign-out', { body: {} });
+      busy = false;
+      target.disabled = false;
+      // The cookie is cleared only when the server says so. Any other result
+      // leaves the session in place, so the page must not say signed out.
+      if (status !== 204) {
+        const message = 'We couldn’t sign you out. Check your connection and try again.';
+        if (statusLine) statusLine.textContent = message;
+        announce(message);
+        return;
+      }
+      if (statusLine) statusLine.textContent = '';
       setNotice('');
       if (emailInput) emailInput.value = '';
       show('signin');

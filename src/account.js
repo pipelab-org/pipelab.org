@@ -353,6 +353,7 @@ async function listAll(cfg, path, query) {
 async function currentCustomer(cfg, claims) {
   const customer = await getCustomer(cfg, claims.cid);
   if (!customer || customer.deleted_at) return null;
+  if (customer.id !== claims.cid) return null;
   if (normalizeEmail(customer.email) !== claims.email) return null;
   return customer;
 }
@@ -525,7 +526,10 @@ export function oneTimePlan(order, now) {
     started_at: isoOrNull(order.created_at),
     access_until: accessUntil,
     renews: false,
-    license: licenseState(tier, status),
+    // Unpaid one-time orders are not licenses yet. A partial refund still is.
+    license: status === "attention" && order.status !== "partially_refunded"
+      ? "not_included"
+      : licenseState(tier, status),
   };
 }
 
@@ -564,7 +568,8 @@ export function accountModel(customer, subscriptions, orders, now) {
   const plans = subscriptions.map((s) => subscriptionPlan(s, now));
   for (const order of orders) {
     // Subscription orders appear as invoices under their plan, not as plans.
-    if (order.subscription_id) continue;
+    // Drafts are unfinished checkouts, same as the invoice list.
+    if (order.status === "draft" || order.subscription_id) continue;
     if (order.billing_reason && order.billing_reason !== "purchase") continue;
     plans.push(oneTimePlan(order, now));
   }
@@ -678,7 +683,11 @@ async function handleMe(request, cfg, deps) {
     listAll(cfg, "/v1/subscriptions/", { customer_id: customer.id }),
     listAll(cfg, "/v1/orders/", { customer_id: customer.id, sorting: "-created_at" }),
   ]);
-  const model = accountModel(customer, subscriptions, orders, now);
+  // Polar's 2026-10 Order and Subscription schemas require customer_id. The
+  // organization token can read every customer, so a row for someone else is
+  // dropped even if the list filter was ignored.
+  const owned = (rows) => rows.filter((row) => row && row.customer_id === customer.id);
+  const model = accountModel(customer, owned(subscriptions), owned(orders), now);
   return json({
     signed_in: true,
     preview: cfg.preview,
@@ -746,10 +755,18 @@ async function handleInvoice(request, cfg, deps) {
     try {
       await polar(cfg, "POST", `/v1/orders/${orderId}/invoice`);
     } catch (err) {
-      if (err instanceof PolarError && (err.status === 409 || err.status === 422)) {
+      // Polar 2026-10: 422 means the billing name or address is missing.
+      // 409 means the order is not eligible, which billing details will not fix.
+      if (err instanceof PolarError && err.status === 422) {
         return json({
           state: "needs_details",
           message: "Polar needs your billing name and address before it can issue this invoice. Add them in billing, then try again.",
+        });
+      }
+      if (err instanceof PolarError && err.status === 409) {
+        return json({
+          state: "unavailable",
+          message: "Polar can't issue an invoice for this order. Use billing if you need a receipt.",
         });
       }
       throw err;
@@ -760,8 +777,16 @@ async function handleInvoice(request, cfg, deps) {
   try {
     invoice = await polar(cfg, "GET", `/v1/orders/${orderId}/invoice`);
   } catch (err) {
-    if (err instanceof PolarError && (err.status === 404 || err.status === 422)) {
+    // 404 is the not-ready response. 422 is HTTPValidationError, a request
+    // that will not succeed by waiting.
+    if (err instanceof PolarError && err.status === 404) {
       return json({ state: "generating", message: "Polar is preparing this invoice. Try again in a minute." });
+    }
+    if (err instanceof PolarError && err.status === 422) {
+      return json({
+        state: "unavailable",
+        message: "That invoice isn't available right now. Use billing if you need a receipt.",
+      });
     }
     throw err;
   }

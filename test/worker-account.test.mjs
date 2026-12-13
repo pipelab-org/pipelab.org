@@ -57,13 +57,16 @@ function fakeUpstream(state = {}) {
     let m = path.match(/^\/v1\/customers\/([^/]+)$/);
     if (method === "GET" && m) {
       const found = db.customers.find((c) => c.id === m[1]);
-      return found ? Response.json(found) : new Response("{}", { status: 404 });
+      if (!found) return new Response("{}", { status: 404 });
+      return Response.json(db.rewriteCustomerId ? { ...found, id: db.rewriteCustomerId } : found);
     }
     if (method === "GET" && path === "/v1/subscriptions/") {
-      return Response.json({ items: db.subscriptions.filter((s) => s.customer_id === url.searchParams.get("customer_id")), pagination: { max_page: 1 } });
+      const items = db.leakRows ? db.subscriptions : db.subscriptions.filter((s) => s.customer_id === url.searchParams.get("customer_id"));
+      return Response.json({ items, pagination: { max_page: 1 } });
     }
     if (method === "GET" && path === "/v1/orders/") {
-      return Response.json({ items: db.orders.filter((o) => o.customer_id === url.searchParams.get("customer_id")), pagination: { max_page: 1 } });
+      const items = db.leakRows ? db.orders : db.orders.filter((o) => o.customer_id === url.searchParams.get("customer_id"));
+      return Response.json({ items, pagination: { max_page: 1 } });
     }
     m = path.match(/^\/v1\/orders\/([^/]+)$/);
     if (method === "GET" && m) {
@@ -72,12 +75,15 @@ function fakeUpstream(state = {}) {
     }
     m = path.match(/^\/v1\/orders\/([^/]+)\/invoice$/);
     if (m && method === "POST") return new Response(null, { status: db.generateStatus || 202 });
-    if (m && method === "GET") return Response.json({ url: db.invoiceUrl || "https://invoices.polar.sh/test.pdf" });
+    if (m && method === "GET") {
+      if (db.invoiceGetStatus) return new Response("{}", { status: db.invoiceGetStatus });
+      return Response.json({ url: db.invoiceUrl || "https://invoices.polar.sh/test.pdf" });
+    }
     if (method === "POST" && path === "/v1/customer-sessions/") {
       return Response.json({
         token: "polar_mst_secret",
         customer_portal_url: db.portalUrl || "https://polar.sh/pipelock/portal?customer_session_token=polar_mst_secret",
-      });
+      }, { status: db.sessionStatus || 200 });
     }
     return new Response("{}", { status: 500 });
   };
@@ -279,6 +285,14 @@ test("expired, tampered and cross-purpose links are refused", async () => {
   });
 });
 
+test("a link stops working when Polar returns a different customer id", async () => {
+  const up = fakeUpstream({ rewriteCustomerId: OTHER_CID });
+  const res = await withFetch(up.fetchImpl, async () =>
+    handleAccount(post("session", { token: await linkToken() }), ENV, undefined, deps()));
+  assert.equal(res.status, 409);
+  assert.equal(res.headers.get("Set-Cookie"), null);
+});
+
 test("a link stops working when the billing email changes or the customer is deleted", async () => {
   const changed = fakeUpstream({ customers: [customer({ email: "new@example.com" })] });
   let res = await withFetch(changed.fetchImpl, async () =>
@@ -327,6 +341,28 @@ test("me reports signed-out, expired and changed sessions distinctly", async () 
   assert.match(res.headers.get("Set-Cookie"), /Max-Age=0/);
 });
 
+test("me drops rows Polar returned for someone else or for nobody", async () => {
+  const foreignOrder = "44444444-4444-4444-8444-444444444444";
+  const up = fakeUpstream({
+    leakRows: true,
+    subscriptions: [
+      { id: "s1", customer_id: CID, status: "active", product: { name: "Pro", metadata: { pipelock_tier: "pro" } } },
+      { id: "s2", customer_id: OTHER_CID, status: "active", product: { name: "Other", metadata: {} } },
+      { id: "s3", status: "active", product: { name: "No owner", metadata: {} } },
+    ],
+    orders: [
+      { id: ORDER_ID, customer_id: CID, status: "paid", total_amount: 4900, currency: "usd", created_at: "2026-11-12T00:00:00Z", billing_reason: "purchase", product: { name: "Pro", metadata: { pipelock_tier: "pro" } } },
+      { id: foreignOrder, customer_id: OTHER_CID, status: "paid", total_amount: 100, currency: "usd", created_at: "2026-12-01T00:00:00Z", billing_reason: "purchase", product: { name: "Foreign", metadata: {} } },
+    ],
+  });
+  const res = await withFetch(up.fetchImpl, async () =>
+    handleAccount(get("me", { cookie: await sessionCookie() }), ENV, undefined, deps()));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.deepEqual(body.plans.map((p) => p.id).sort(), ["s1", ORDER_ID].sort());
+  assert.deepEqual(body.invoices.map((i) => i.id), [ORDER_ID]);
+});
+
 test("me returns only the signed-in customer's plans and invoices", async () => {
   const up = fakeUpstream({
     subscriptions: [
@@ -373,6 +409,8 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
     { id: "o4", status: "pending", total_amount: 4900, created_at: "2026-12-10T00:00:00Z", subscription_id: "a", billing_reason: "subscription_cycle", product: product("founding_pro") },
     { id: "o5", status: "paid", total_amount: 4900, created_at: "2026-11-10T00:00:00Z", subscription_id: "a", billing_reason: "subscription_create", is_invoice_generated: false, product: product("founding_pro") },
     { id: "o6", status: "draft", total_amount: 4900, created_at: "2026-12-11T00:00:00Z", subscription_id: "a", product: product("founding_pro") },
+    { id: "o7", status: "draft", total_amount: 4900, created_at: "2026-12-11T00:00:00Z", billing_reason: "purchase", product: product("pro") },
+    { id: "o8", status: "pending", total_amount: 4900, created_at: "2026-12-10T00:00:00Z", billing_reason: "purchase", product: product("pro") },
   ], NOW);
   const byId = Object.fromEntries(model.plans.map((p) => [p.id, p]));
   assert.equal(byId.a.status, "active");
@@ -399,6 +437,9 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
   assert.equal(invoices.o5.invoice, "on_request");
   assert.equal(invoices.o3.invoice, "on_request");
   assert.equal(invoices.o6, undefined, "drafts are hidden");
+  assert.equal(byId.o7, undefined, "a draft checkout is not a plan");
+  assert.equal(byId.o8.status, "attention");
+  assert.equal(byId.o8.license, "not_included", "an unpaid one-time order has no license yet");
 });
 
 // ── Actions ────────────────────────────────────────────────────
@@ -412,6 +453,13 @@ test("manage billing creates a customer session on click and returns only a Pola
   assert.match(body.url, /^https:\/\/polar\.sh\//);
   const create = up.calls.find((c) => c.url.pathname === "/v1/customer-sessions/");
   assert.deepEqual(create.body, { customer_id: CID, return_url: "https://pipelab.org/account/" });
+
+  // Polar's published success status for this call is 201, not 200.
+  const created = fakeUpstream({ sessionStatus: 201 });
+  const res201 = await withFetch(created.fetchImpl, async () =>
+    handleAccount(post("portal", {}, { cookie: await sessionCookie() }), ENV, undefined, deps()));
+  assert.equal(res201.status, 200);
+  assert.match((await res201.json()).url, /^https:\/\/polar\.sh\//);
 
   const evil = fakeUpstream({ portalUrl: "https://evil.example/portal" });
   const res2 = await withFetch(evil.fetchImpl, async () =>
@@ -445,6 +493,15 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   assert.ok(r.up.calls.some((c) => c.method === "POST" && c.url.pathname.endsWith("/invoice")));
   r = await run({ orders: [order({ is_invoice_generated: false })], generateStatus: 422 });
   assert.equal(r.body.state, "needs_details");
+  assert.match(r.body.message, /billing name and address/);
+  // Polar 2026-10: 409 is an ineligible order, not missing billing details.
+  r = await run({ orders: [order({ is_invoice_generated: false })], generateStatus: 409 });
+  assert.equal(r.body.state, "unavailable");
+  assert.doesNotMatch(r.body.message, /billing name/i);
+  // GET 422 is a validation error, not an invoice that is still being prepared.
+  r = await run({ orders: [order()], invoiceGetStatus: 422 });
+  assert.equal(r.body.state, "unavailable");
+  assert.doesNotMatch(r.body.message, /preparing/i);
   r = await run({ orders: [order()] });
   assert.equal(r.body.state, "ready");
   assert.equal(r.body.url, "https://invoices.polar.sh/test.pdf");
