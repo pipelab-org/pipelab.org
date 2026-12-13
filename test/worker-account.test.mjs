@@ -440,7 +440,7 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
   assert.equal(invoices.o6, undefined, "drafts are hidden");
   assert.equal(byId.o7, undefined, "a draft checkout is not a plan");
   assert.equal(byId.o8.status, "attention");
-  assert.equal(byId.o8.license, "not_included", "an unpaid one-time order has no license yet");
+  assert.equal(byId.o8.license, "pending", "an unpaid one-time order has no license yet");
   assert.equal(byId.o9.status, "attention");
   assert.equal(byId.o9.license, "at_risk", "a partial refund of a current one-time purchase is still a license");
   assert.equal(byId.o10.status, "ended", "a partial refund does not keep a finished term alive");
@@ -507,6 +507,20 @@ test("a paid plan still in its trial replaces the free trial", () => {
   assert.deepEqual(model.invoices.map((i) => i.id), ["o1"], "the $0 trial order stays in the invoice list");
 });
 
+test("a first payment that has not gone through promises no license", () => {
+  const product = (tier) => ({ name: tier, metadata: { pipelock_tier: tier } });
+  const model = accountModel(customer(), [
+    { id: "inc", status: "incomplete", current_period_end: "2027-01-01T00:00:00Z", started_at: "2026-12-10T00:00:00Z", product: product("founding_pro") },
+  ], [
+    { id: "o1", status: "paid", total_amount: 0, created_at: "2026-12-05T00:00:00Z", billing_reason: "purchase", product: product("trial") },
+  ], NOW);
+  const byId = Object.fromEntries(model.plans.map((p) => [p.id, p]));
+  assert.equal(byId.inc.status, "attention");
+  assert.equal(byId.inc.license, "pending", "Polar has granted nothing for an incomplete subscription");
+  assert.equal(byId.inc.access_until, null, "no access end is claimed");
+  assert.equal(byId.o1.status, "trial", "an incomplete paid plan does not replace the current trial");
+});
+
 // ── Actions ────────────────────────────────────────────────────
 
 test("manage billing creates a customer session on click and returns only a Polar URL", async () => {
@@ -539,12 +553,14 @@ test("manage billing creates a customer session on click and returns only a Pola
 
 test("invoices: ownership, free orders, generation, missing details and ready links", async () => {
   const order = (overrides = {}) => ({ id: ORDER_ID, customer_id: CID, status: "paid", total_amount: 4900, currency: "usd", is_invoice_generated: true, ...overrides });
-  const run = async (state) => {
+  const run = async (state, extra = {}) => {
     const up = fakeUpstream(state);
     const res = await withFetch(up.fetchImpl, async () =>
-      handleAccount(post("invoice", { order_id: ORDER_ID }, { cookie: await sessionCookie() }), ENV, undefined, deps()));
+      handleAccount(post("invoice", { order_id: ORDER_ID, ...extra }, { cookie: await sessionCookie() }), ENV, undefined, deps()));
     return { res, body: await res.json(), up };
   };
+  const billed = { billing_name: "Pat Paid", billing_address: { line1: "1 Test Street", line2: null, postal_code: "94105", city: "San Francisco", state: "CA", country: "US" } };
+  const generated = (up) => up.calls.some((c) => c.method === "POST" && c.url.pathname.endsWith("/invoice"));
   let r = await run({ orders: [order({ customer_id: OTHER_CID })] });
   assert.equal(r.res.status, 404, "another customer's order looks missing");
   r = await run({ orders: [] });
@@ -553,14 +569,33 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   assert.equal(r.body.state, "not_needed");
   r = await run({ orders: [order({ status: "pending" })] });
   assert.equal(r.body.state, "unavailable");
-  r = await run({ orders: [order({ is_invoice_generated: false })] });
+  // A first issue is confirmed against the printed details; nothing is created
+  // until the customer says issue: true.
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })] });
+  assert.equal(r.body.state, "confirm");
+  assert.deepEqual(r.body.billing, { name: "Pat Paid", address: ["1 Test Street", "San Francisco, CA 94105", "US"] });
+  assert.equal(generated(r.up), false, "asking does not issue an invoice");
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })] }, { issue: "true" });
+  assert.equal(r.body.state, "confirm", "only the boolean true issues");
+  assert.equal(generated(r.up), false);
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })] }, { issue: true });
   assert.equal(r.body.state, "generating");
-  assert.ok(r.up.calls.some((c) => c.method === "POST" && c.url.pathname.endsWith("/invoice")));
-  r = await run({ orders: [order({ is_invoice_generated: false })], generateStatus: 422 });
+  assert.equal(generated(r.up), true);
+  // Missing details are reported before any issue attempt.
+  r = await run({ orders: [order({ is_invoice_generated: false })] }, { issue: true });
+  assert.equal(r.body.state, "needs_details");
+  assert.equal(generated(r.up), false);
+  r = await run({ orders: [order({ is_invoice_generated: false, billing_name: "Pat", billing_address: { line1: "1 Test Street" } })] }, { issue: true });
+  assert.equal(r.body.state, "needs_details", "an address without a country is incomplete");
+  // An issued invoice stays one request, with or without issue.
+  r = await run({ orders: [order(billed)] }, { issue: true });
+  assert.equal(r.body.state, "ready");
+  assert.equal(generated(r.up), false, "an issued invoice is never issued again");
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 422 }, { issue: true });
   assert.equal(r.body.state, "needs_details");
   assert.match(r.body.message, /billing name and address/);
   // Polar 2026-10: 409 is an ineligible order, not missing billing details.
-  r = await run({ orders: [order({ is_invoice_generated: false })], generateStatus: 409 });
+  r = await run({ orders: [order({ is_invoice_generated: false, ...billed })], generateStatus: 409 }, { issue: true });
   assert.equal(r.body.state, "unavailable");
   assert.doesNotMatch(r.body.message, /billing name/i);
   // GET 422 is a validation error, not an invoice that is still being prepared.

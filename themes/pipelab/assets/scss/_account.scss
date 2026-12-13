@@ -318,6 +318,29 @@
     color: var(--text-muted);
   }
 
+  .account-invoice-confirm {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    scroll-margin-top: 6rem;
+
+    p {
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  .account-invoice-confirm-h {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .account-invoice-address {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
   .account-plan-action {
     display: inline-flex;
     align-items: center;

@@ -132,6 +132,16 @@
               </table>
             </div>
             <p class="account-empty" data-invoices-empty hidden>No invoices yet. Polar adds one after each payment.</p>
+            <div class="account-invoice-confirm" data-invoice-confirm hidden tabindex="-1" role="group" aria-labelledby="invoice-confirm-h">
+              <h3 class="account-invoice-confirm-h" id="invoice-confirm-h">Issue this invoice?</h3>
+              <p>Polar will issue it to:</p>
+              <p class="account-invoice-address" data-invoice-billing></p>
+              <p class="account-muted">An invoice can’t be changed after it’s issued. If these details are wrong, update them in billing first or email <a href="mailto:luckypipe@pipelab.org">luckypipe@pipelab.org</a>.</p>
+              <p class="account-actions">
+                <button type="button" class="btn btn-primary" data-action="invoice-issue">Issue invoice</button>
+                <button type="button" class="btn btn-ghost" data-action="invoice-cancel">Not now</button>
+              </p>
+            </div>
             <p class="account-inline" data-inline role="status" aria-live="polite"></p>
           </section>
         </div>

@@ -64,6 +64,33 @@
 
   // Leaving the signed-in view hides that card, which is not the same as
   // removing the email, plans and invoices from the page.
+  // The first issue of an invoice is confirmed against the billing details
+  // Polar will print, because Polar can't change an invoice afterwards.
+  const hideInvoiceConfirm = ({ returnFocus = false } = {}) => {
+    const panel = root.querySelector('[data-invoice-confirm]');
+    if (!panel) return;
+    const orderId = panel.dataset.order;
+    panel.hidden = true;
+    if (returnFocus && orderId) {
+      // Keyboard users land back on the row they started from.
+      const row = Array.from(root.querySelectorAll('[data-action="invoice"]')).find((b) => b.dataset.order === orderId);
+      if (row) row.focus();
+    }
+    delete panel.dataset.order;
+    const billing = panel.querySelector('[data-invoice-billing]');
+    if (billing) billing.textContent = '';
+  };
+
+  const showInvoiceConfirm = (orderId, details) => {
+    const panel = root.querySelector('[data-invoice-confirm]');
+    if (!panel) return false;
+    panel.dataset.order = orderId;
+    panel.querySelector('[data-invoice-billing]').textContent = [details.name].concat(details.address || []).join('\n');
+    panel.hidden = false;
+    panel.focus();
+    return true;
+  };
+
   const clearRenderedAccount = () => {
     const emailField = root.querySelector('[data-field="email"]');
     if (emailField) emailField.textContent = '';
@@ -72,6 +99,7 @@
       if (node) node.textContent = '';
     }
     root.querySelectorAll('[data-inline]').forEach((node) => { node.textContent = ''; });
+    hideInvoiceConfirm();
   };
 
   const show = (name, { focus = true } = {}) => {
@@ -153,7 +181,9 @@
       parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
     }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
-    else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase isn’t fully paid or was partly refunded. Check billing for details.');
+    else if (plan.status === 'attention' && plan.license === 'pending' && plan.kind === 'one_time') parts.push('This purchase isn’t paid yet. Your license is sent once the payment goes through.');
+    else if (plan.status === 'attention' && plan.license === 'pending') parts.push('The first payment hasn’t gone through yet. Finish it in billing to get your license.');
+    else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
     else if (plan.status === 'ended') parts.push(until ? 'Ended ' + until : 'Ended');
@@ -212,12 +242,17 @@
     const summary = root.querySelector('[data-license-summary]');
     const actions = root.querySelector('[data-license-actions]');
     const help = root.querySelector('[data-license-help]');
-    const licensed = account.plans.filter((p) => p.license !== 'not_included');
+    // A pending license has not been issued, so it never counts as current.
+    const licensed = account.plans.filter((p) => p.license !== 'not_included' && p.license !== 'pending');
     const current = licensed.find((p) => p.license === 'issued') ||
       licensed.find((p) => p.license === 'at_risk' || p.license === 'paused') || licensed[0];
     actions.hidden = true;
     help.textContent = '';
     if (!current) {
+      if (account.plans.some((p) => p.license === 'pending')) {
+        summary.textContent = 'No license yet. It’s emailed to ' + account.email + ' once the payment goes through.';
+        return;
+      }
       summary.textContent = account.plans.length
         ? 'Your plans don’t include a Pipelock license.'
         : 'No license yet. The free trial or a plan comes with one, sent to this email.';
@@ -257,6 +292,7 @@
     const wrap = root.querySelector('[data-invoices-wrap]');
     const empty = root.querySelector('[data-invoices-empty]');
     body.textContent = '';
+    hideInvoiceConfirm();
     invoices.forEach((row) => {
       const tr = el('tr');
       tr.appendChild(el('td', '', day(row.date)));
@@ -272,6 +308,7 @@
         button.type = 'button';
         button.dataset.action = 'invoice';
         button.dataset.order = row.id;
+        button.dataset.invoice = row.invoice;
         button.setAttribute('aria-label', INVOICE_LABEL[row.invoice] + ', ' + row.description + ', ' + day(row.date));
         cell.appendChild(button);
       } else {
@@ -487,17 +524,27 @@
       actionStatus(target, 'Polar didn’t open just now. Use Polar’s customer portal link in Help.');
     } else if (action === 'invoice') {
       if (busy) return;
+      const firstIssue = target.dataset.invoice === 'on_request';
       busy = true;
       target.disabled = true;
-      // Open the tab during the click so popup blockers allow it, then point it
-      // at the invoice once Polar answers.
-      const tab = window.open('', '_blank');
+      // An issued invoice opens in one click: open the tab during the click so
+      // popup blockers allow it, then point it at the invoice once Polar
+      // answers. A first issue asks for confirmation instead, so no tab yet.
+      const tab = firstIssue ? null : window.open('', '_blank');
       if (tab) tab.opener = null;
       const { status, data } = await api('invoice', { body: { order_id: target.dataset.order } });
       busy = false;
       target.disabled = false;
       if (started !== flow) {
         if (tab) tab.close();
+        return;
+      }
+      if (status === 200 && data.state === 'ready' && data.url && firstIssue) {
+        // Issued since the page loaded. Offer the one-click download rather
+        // than navigating away from the account.
+        target.dataset.invoice = 'ready';
+        target.textContent = INVOICE_LABEL.ready;
+        actionStatus(target, 'This invoice is ready. Select Download invoice to open it.');
         return;
       }
       if (status === 200 && data.state === 'ready' && data.url) {
@@ -511,7 +558,41 @@
         loadAccount();
         return;
       }
+      if (status === 200 && data.state === 'confirm' && data.billing && showInvoiceConfirm(target.dataset.order, data.billing)) {
+        announce('Check the billing details before Polar issues this invoice.');
+        return;
+      }
       actionStatus(target, data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.');
+    } else if (action === 'invoice-issue') {
+      const panel = root.querySelector('[data-invoice-confirm]');
+      const orderId = panel && panel.dataset.order;
+      if (busy || !orderId) return;
+      busy = true;
+      target.disabled = true;
+      const { status, data } = await api('invoice', { body: { order_id: orderId, issue: true } });
+      busy = false;
+      target.disabled = false;
+      if (started !== flow) return;
+      if (status === 401) {
+        loadAccount();
+        return;
+      }
+      const issued = status === 200 && data.state === 'generating';
+      if (issued) {
+        // Issued now, so the row becomes the one-click download.
+        root.querySelectorAll('[data-action="invoice"]').forEach((button) => {
+          if (button.dataset.order !== orderId) return;
+          button.dataset.invoice = 'ready';
+          button.textContent = INVOICE_LABEL.ready;
+          button.setAttribute('aria-label', (button.getAttribute('aria-label') || '').replace(INVOICE_LABEL.on_request, INVOICE_LABEL.ready));
+        });
+      }
+      actionStatus(target, issued
+        ? 'Polar is issuing this invoice. It will be ready to download in a minute.'
+        : data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.');
+      hideInvoiceConfirm({ returnFocus: true });
+    } else if (action === 'invoice-cancel') {
+      hideInvoiceConfirm({ returnFocus: true });
     } else if (action === 'license') {
       if (busy) return;
       busy = true;

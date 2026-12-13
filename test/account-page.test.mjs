@@ -87,7 +87,8 @@ class El {
     return false;
   }
 
-  setAttribute(name) { this.attributes.add(name); }
+  setAttribute(name, value) { this.attributes.add(name); (this.attributeValues ||= {})[name] = String(value); }
+  getAttribute(name) { return this.attributeValues && Object.hasOwn(this.attributeValues, name) ? this.attributeValues[name] : null; }
   hasAttribute(name) { return this.attributes.has(name); }
   focus() {}
 }
@@ -110,6 +111,11 @@ function page() {
   const billingCopy = node("p", { billingCopy: "" });
   const confirmButton = node("button", { action: "confirm" });
   const portalButton = node("button", { action: "portal" });
+  const invoiceBilling = node("p", { invoiceBilling: "" });
+  const issueButton = node("button", { action: "invoice-issue" });
+  const cancelButton = node("button", { action: "invoice-cancel" });
+  const invoiceConfirm = node("div", { invoiceConfirm: "" }, [invoiceBilling, issueButton, cancelButton]);
+  invoiceConfirm.hidden = true;
   const emailInput = new El("input");
   emailInput.checkValidity = () => true;
   const signinSubmit = node("button", { signinSubmit: "" });
@@ -135,12 +141,13 @@ function page() {
       node("section", { billing: "" }, [billingCopy, portalButton, node("p", { inline: "" })]),
       node("div", { invoicesWrap: "" }, [invoices]),
       node("p", { invoicesEmpty: "" }),
+      invoiceConfirm,
       node("p", { inline: "" }),
     ]),
     node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" }), retryButton]),
   ]);
   root.dataset.portalUrl = "https://polar.sh/pipelock/portal";
-  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton, portalButton, emailInput, signinForm };
+  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy, confirmButton, retryButton, portalButton, emailInput, signinForm, invoiceConfirm, invoiceBilling, issueButton, cancelButton };
 }
 
 async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {}) {
@@ -159,6 +166,8 @@ async function boot(account, { signOutStatus = 500, hash = "", routes = {} } = {
     location: { hash, pathname: "/account/", search: "", assign() {} },
     history: { replaceState() { window.location.hash = ""; } },
     listeners: {},
+    opened: 0,
+    open() { window.opened += 1; return { opener: window, location: {}, close() {} }; },
     addEventListener(type, fn) { (window.listeners[type] ||= []).push(fn); },
     setTimeout,
     clearTimeout,
@@ -412,4 +421,70 @@ test("an older billing reply cannot reload the account over a newer sign-in link
   await pending;
   await tick(80);
   assert.equal(visible(ui), "confirm", "the 401 fallback did not reload the account");
+});
+
+test("a first payment still going through says no license yet", async () => {
+  const ui = await boot({
+    ...oneTimeAtRisk,
+    plans: [{ ...oneTimeAtRisk.plans[0], id: "inc", kind: "subscription", tier: "founding_pro", status: "attention", license: "pending", access_until: null }],
+  });
+  assert.match(ui.plans.textContent, /first payment hasn’t gone through/);
+  assert.match(ui.summary.textContent, /No license yet/);
+  assert.doesNotMatch(ui.summary.textContent, /keeps working|covers/);
+});
+
+const invoiceAccount = (invoice) => ({
+  ...signedIn,
+  invoices: [{ id: "11111111-1111-4111-8111-111111111111", date: "2026-12-12T00:00:00Z", description: "Founding Pro", amount: 4900, currency: "usd", status: "paid", invoice }],
+});
+
+test("a first invoice is issued only after the billing details are confirmed", async () => {
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    routes: {
+      "/invoice": (init) => {
+        const body = JSON.parse(init.body);
+        sent.push(body.issue === true);
+        return body.issue === true
+          ? json(200, { state: "generating" })
+          : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["1 Test Street", "US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  await click(button);
+  await tick();
+  assert.equal(ui.window.opened, 0, "no tab opens before the invoice exists");
+  assert.equal(ui.invoiceConfirm.hidden, false);
+  assert.match(ui.invoiceBilling.textContent, /Pat Paid/);
+  assert.deepEqual(sent, [false], "the first click only asks");
+  await click(ui.issueButton);
+  await tick();
+  assert.deepEqual(sent, [false, true], "only the confirm button issues");
+  assert.equal(ui.invoiceConfirm.hidden, true);
+  assert.equal(button.dataset.invoice, "ready");
+  assert.match(button.textContent, /Download invoice/);
+});
+
+test("not now closes the confirmation without issuing", async () => {
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    routes: { "/invoice": (init) => { sent.push(JSON.parse(init.body).issue === true); return json(200, { state: "confirm", billing: { name: "Pat", address: ["US"] } }); } },
+  });
+  await click(ui.invoices.querySelector('[data-action="invoice"]'));
+  await tick();
+  await click(ui.cancelButton);
+  assert.equal(ui.invoiceConfirm.hidden, true);
+  assert.equal(ui.invoiceBilling.textContent, "");
+  assert.deepEqual(sent, [false]);
+});
+
+test("an issued invoice still opens in one click", async () => {
+  const ui = await boot(invoiceAccount("ready"), {
+    routes: { "/invoice": () => json(200, { state: "ready", url: "https://invoices.polar.sh/test.pdf" }) },
+  });
+  await click(ui.invoices.querySelector('[data-action="invoice"]'));
+  await tick();
+  assert.equal(ui.window.opened, 1);
+  assert.equal(ui.invoiceConfirm.hidden, true);
 });

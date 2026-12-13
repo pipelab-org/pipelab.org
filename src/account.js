@@ -465,9 +465,13 @@ export function subscriptionPlan(sub, now) {
       accessUntil = isoOrNull(sub.ends_at) || periodEnd;
       break;
     case "past_due":
-    case "incomplete":
       status = "attention";
       accessUntil = periodEnd;
+      break;
+    case "incomplete":
+      // The first payment has not gone through, so Polar has granted nothing
+      // yet. The license state below says pending, never that it keeps working.
+      status = "attention";
       break;
     case "unpaid":
       // Polar sets unpaid when payment retries are exhausted and revokes the
@@ -504,7 +508,7 @@ export function subscriptionPlan(sub, now) {
     started_at: isoOrNull(sub.started_at || sub.created_at),
     access_until: accessUntil,
     renews: status === "active",
-    license: licenseState(tier, status),
+    license: sub.status === "incomplete" ? (tier ? "pending" : "not_included") : licenseState(tier, status),
   };
 }
 
@@ -537,7 +541,7 @@ export function oneTimePlan(order, now) {
     renews: false,
     // Unpaid one-time orders are not licenses yet. A partial refund still is.
     license: status === "attention" && order.status !== "partially_refunded"
-      ? "not_included"
+      ? (tier ? "pending" : "not_included")
       : licenseState(tier, status),
   };
 }
@@ -575,6 +579,8 @@ const STATUS_ORDER = { attention: 0, active: 1, trial: 2, canceling: 3, paused: 
 // "trial" is a paid plan still in its trial. The card-free trial is excluded
 // separately by tier, so it cannot count as the plan that replaces itself.
 const LIVE_STATUSES = new Set(["attention", "active", "trial", "canceling", "paused"]);
+// A plan replaces the free trial only once Polar has granted its license.
+const GRANTED_LICENSES = new Set(["issued", "at_risk", "paused"]);
 
 export function accountModel(customer, subscriptions, orders, now) {
   const plans = subscriptions.map((s) => subscriptionPlan(s, now));
@@ -588,9 +594,10 @@ export function accountModel(customer, subscriptions, orders, now) {
   // Once a paid Pipelock plan is live, the free trial is history: its license
   // is replaced and "upgrade" would ask a paying customer to buy again. The $0
   // order stays in the invoice list.
-  // A pending or unpaid purchase carries no license yet, so it replaces nothing.
+  // A pending purchase or a first payment still going through carries no
+  // license yet, so it replaces nothing.
   const paidLive = plans.some(
-    (p) => p.tier && p.tier !== "trial" && LIVE_STATUSES.has(p.status) && p.license !== "not_included"
+    (p) => p.tier && p.tier !== "trial" && LIVE_STATUSES.has(p.status) && GRANTED_LICENSES.has(p.license)
   );
   if (paidLive) {
     for (let i = plans.length - 1; i >= 0; i--) if (plans[i].tier === "trial") plans.splice(i, 1);
@@ -750,6 +757,21 @@ async function handlePortal(request, cfg, url, deps) {
   return json({ url: parsed.href });
 }
 
+// The name and address an invoice for this order would carry, as display
+// lines, or null when Polar lacks what it needs to issue one.
+export function billingDetails(order) {
+  const clean = (value) => (typeof value === "string" ? value.trim().slice(0, 200) : "");
+  const name = clean(order && order.billing_name);
+  const address = (order && order.billing_address) || {};
+  const country = clean(address.country);
+  if (!name || !country) return null;
+  const cityLine = [clean(address.city), [clean(address.state), clean(address.postal_code)].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(", ");
+  const lines = [clean(address.line1), clean(address.line2), cityLine, country].filter(Boolean);
+  return { name, address: lines };
+}
+
 async function handleInvoice(request, cfg, deps) {
   const auth = await requireSession(request, cfg, deps);
   if (auth.response) return auth.response;
@@ -774,6 +796,23 @@ async function handleInvoice(request, cfg, deps) {
     return json({ state: "unavailable", message: "This order isn't paid, so there's no invoice yet." });
   }
   if (!order.is_invoice_generated) {
+    // Polar can't change an invoice once it is issued, so the first issue is a
+    // separate, confirmed step: without issue: true the customer sees the name
+    // and address the invoice would carry, and nothing is created.
+    const billing = billingDetails(order);
+    if (!billing) {
+      return json({
+        state: "needs_details",
+        message: "Polar needs your billing name and address before it can issue this invoice. Add them in billing, then try again.",
+      });
+    }
+    if (body.issue !== true) {
+      return json({
+        state: "confirm",
+        billing,
+        message: "Check these details. Polar can't change an invoice after it is issued.",
+      });
+    }
     try {
       await polar(cfg, "POST", `/v1/orders/${orderId}/invoice`);
     } catch (err) {
