@@ -522,7 +522,9 @@
     button.dataset.invoice = 'ready';
     if (pending) {
       button.dataset.issued = '1';
-      rememberIssued(button.dataset.order);
+      // A reload restores this mark. Rewriting the timestamp would keep the
+      // 15-minute window open for as long as this tab keeps loading.
+      if (!recentlyIssued(button.dataset.order)) rememberIssued(button.dataset.order);
     } else {
       delete button.dataset.issued;
       forgetIssued(button.dataset.order);

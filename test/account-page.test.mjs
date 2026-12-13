@@ -662,6 +662,24 @@ test("an unpaid one-time order without a license says it isn't paid, not refunde
   assert.doesNotMatch(ui.plans.textContent, /refunded/);
 });
 
+test("a reload does not extend the 15-minute invoice mark, and an expired mark offers issue again", async () => {
+  const orderId = "11111111-1111-4111-8111-111111111111";
+  const key = "pl-invoice-issued:" + orderId;
+  const storage = memoryStorage();
+  const issuedAt = Date.now() - 14 * 60 * 1000;
+  storage.setItem(key, String(issuedAt));
+  const fresh = await boot(invoiceAccount("on_request"), { storage });
+  assert.equal(fresh.invoices.querySelector('[data-action="invoice"]').dataset.issued, "1");
+  assert.equal(storage.getItem(key), String(issuedAt), "loading the page does not move the 15-minute mark");
+
+  storage.setItem(key, String(Date.now() - 16 * 60 * 1000));
+  const expired = await boot(invoiceAccount("on_request"), { storage });
+  const button = expired.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.invoice, "on_request");
+  assert.equal(button.dataset.issued, undefined);
+  assert.equal(storage.getItem(key), null);
+});
+
 test("a card-free trial with a payment problem does not say to update a card or that it renews", async () => {
   const ui = await boot({
     ...oneTimeAtRisk,
