@@ -236,10 +236,14 @@
     document.head.appendChild(ah);
   }
   var opts = { once: true, passive: true, capture: true };
-  triggers.forEach(function (e) {
-    window.addEventListener(e, loadAnalytics, opts);
-  });
-  setTimeout(loadAnalytics, 6000);
+  // Pages that opt out (config.analytics === false) load no third-party
+  // analytics script, including Ahrefs, which needs no key.
+  if (config.analytics !== false) {
+    triggers.forEach(function (e) {
+      window.addEventListener(e, loadAnalytics, opts);
+    });
+    setTimeout(loadAnalytics, 6000);
+  }
 
   if (posthogKey) {
     document.addEventListener('click', function (event) {

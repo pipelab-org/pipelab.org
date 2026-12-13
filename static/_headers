@@ -141,3 +141,10 @@
 # Markdown alternates are for user-directed and AI retrieval, not search results.
 /*.md
   X-Robots-Tag: noindex
+
+# The account page reads a sign-in token from the URL fragment and loads no
+# analytics. Never send its address onward and keep it out of search.
+/account/
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

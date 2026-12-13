@@ -524,7 +524,13 @@
   }
   </script>
   {{ end }}
+  {{/* no_analytics pages (the account page, whose sign-in link carries a
+       token in the URL fragment) load no third-party analytics at all. */}}
+  {{ if .Params.no_analytics }}
+  <script type="application/json" id="pl-site-config">{{ dict "googleAnalytics" "" "posthog" "" "analytics" false | jsonify | safeJS }}</script>
+  {{ else }}
   <script type="application/json" id="pl-site-config">{{ dict "googleAnalytics" .Site.Params.google_analytics "posthog" .Site.Params.posthog | jsonify | safeJS }}</script>
+  {{ end }}
   {{ partial "site-base.html" . }}
   {{ if and $hubOpen (eq .Section "hub") (eq .Kind "section") }}
     {{ partial "site-fx.html" . }}

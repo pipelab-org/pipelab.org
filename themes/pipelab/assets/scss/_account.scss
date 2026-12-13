@@ -1,0 +1,466 @@
+// ============================================================
+//   /account/ : passwordless sign-in, plan, license, invoices
+//   ------------------------------------------------------------
+//   Used by themes/pipelab/layouts/account/single.html only.
+//   Narrow-first; one column until the help column fits beside it.
+// ============================================================
+
+.account-page {
+  position: relative;
+
+  .account-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  // ── Hero ────────────────────────────────────────────────
+  .account-hero {
+    padding: 2.75rem 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+
+    @media (min-width: $bp-mobile) {
+      padding: 3.5rem 2rem 2.5rem;
+    }
+  }
+
+  .account-hero-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+
+  .account-eyebrow {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.35rem 0.85rem;
+    font-family: var(--font-mono), monospace;
+    font-size: var(--fs-code);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0, 229, 160, 0.2);
+    border-radius: 999px;
+  }
+
+  .account-headline {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.875rem, 6vw, var(--fs-h1));
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.15;
+  }
+
+  .account-lead {
+    max-width: 62ch;
+    margin: 0;
+    font-size: var(--fs-lead);
+    color: var(--text-muted);
+  }
+
+  // ── Layout ──────────────────────────────────────────────
+  .account-body {
+    padding: 1.5rem 1.25rem 4rem;
+
+    @media (min-width: $bp-mobile) {
+      padding: 2.5rem 2rem 5rem;
+    }
+  }
+
+  .account-grid {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--max-width);
+    margin: 0 auto;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      align-items: start;
+      gap: 2rem;
+    }
+  }
+
+  .account-main {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .account-dashboard {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .account-card {
+    min-width: 0;
+    padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    @media (min-width: $bp-mobile) {
+      padding: 1.5rem 1.75rem;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  // Focused states scroll into view below the fixed site nav.
+  [data-state] {
+    scroll-margin-top: 6rem;
+  }
+
+  .account-h2 {
+    margin: 0 0 0.75rem;
+    font-size: var(--fs-h3);
+    letter-spacing: var(--tracking-snug);
+  }
+
+  .account-muted {
+    color: var(--text-muted);
+  }
+
+  .account-inline:empty {
+    display: none;
+  }
+
+  .account-inline {
+    margin: 0.75rem 0 0;
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+
+  .account-notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.08);
+    color: var(--text);
+  }
+
+  .account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+
+    .btn {
+      min-height: 44px;
+
+      @media (max-width: $bp-two-col-stack) {
+        flex: 1 1 100%;
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  }
+
+  // ── Sign-in form ────────────────────────────────────────
+  .account-form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 28rem;
+  }
+
+  .account-label {
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  .account-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    color: var(--text);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: #f87171;
+    }
+  }
+
+  .account-field-error {
+    min-height: 0;
+    margin: 0;
+    color: #fca5a5;
+    font-size: 0.9375rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .account-turnstile {
+    margin: 0.5rem 0 0.25rem;
+    min-height: 65px;
+  }
+
+  .account-submit {
+    justify-self: start;
+    min-height: 48px;
+    margin-top: 0.5rem;
+
+    @media (max-width: $bp-two-col-stack) {
+      justify-self: stretch;
+      justify-content: center;
+    }
+  }
+
+  .account-fineprint {
+    margin: 1rem 0 0;
+    font-size: var(--fs-caption);
+    color: var(--text-dim);
+
+    a {
+      color: var(--text-muted);
+    }
+  }
+
+  // ── Signed in ───────────────────────────────────────────
+  .account-whoami {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    p {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .account-signout {
+    min-height: 44px;
+  }
+
+  .account-preview-banner {
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono), monospace;
+    font-size: var(--fs-caption);
+    color: #fcd34d;
+    border: 1px dashed rgba(252, 211, 77, 0.4);
+    border-radius: 8px;
+  }
+
+  .account-plans {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .account-plan {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.2);
+
+    p {
+      margin: 0.35rem 0 0;
+    }
+  }
+
+  .account-plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .account-plan-name {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  .account-plan-line {
+    color: var(--text-muted);
+  }
+
+  .account-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+
+    &.is-active { color: var(--accent); }
+    &.is-trial { color: #93c5fd; }
+    &.is-warn { color: #fcd34d; }
+    &.is-alert { color: #fca5a5; }
+    &.is-ended { color: var(--text-dim); }
+  }
+
+  td .account-badge {
+    margin-left: 0.5rem;
+  }
+
+  .account-empty p {
+    margin: 0;
+  }
+
+  // ── Invoices ────────────────────────────────────────────
+  // The table reflows into stacked rows on narrow screens instead of scrolling.
+  .account-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 0.75rem 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.75rem 0.75rem 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .account-num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .account-invoice-cell {
+      text-align: right;
+      padding-right: 0;
+    }
+
+    @media (max-width: $bp-two-col-stack) {
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.25rem 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      td:nth-child(1) { color: var(--text-muted); }
+      td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+      td:nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
+      .account-invoice-cell { grid-column: 1 / -1; text-align: left; }
+    }
+  }
+
+  .account-link-button {
+    min-height: 44px;
+    padding: 0 0.25rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  // ── Help column ─────────────────────────────────────────
+  .account-help {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9375rem;
+  }
+
+  .account-help-h {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+  }
+
+  .account-help-list {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    a {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      color: var(--text-muted);
+    }
+  }
+
+  .account-help-note {
+    margin: 0.75rem 0 0;
+    color: var(--text-dim);
+    font-size: var(--fs-caption);
+  }
+}

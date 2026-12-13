@@ -1,0 +1,441 @@
+(() => {
+  'use strict';
+
+  // Read and remove the sign-in token before anything else can see the URL.
+  const takeLinkToken = () => {
+    if (window.location.hash.indexOf('#signin=') !== 0) return '';
+    const token = window.location.hash.slice('#signin='.length);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return token;
+  };
+  let linkToken = takeLinkToken();
+
+  const root = document.querySelector('[data-account]');
+  if (!root) return;
+
+  const states = Array.from(root.querySelectorAll('[data-state]'));
+  const live = root.querySelector('[data-live]');
+  const notice = root.querySelector('[data-notice]');
+  const form = root.querySelector('[data-signin-form]');
+  const emailInput = document.getElementById('account-email');
+  const fieldError = root.querySelector('[data-field-error]');
+  const submit = root.querySelector('[data-signin-submit]');
+  let portalUrl = root.dataset.portalUrl || '';
+  let busy = false;
+
+  const money = (amount, currency) => {
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: (currency || 'usd').toUpperCase() })
+        .format((amount || 0) / 100);
+    } catch (_) {
+      return '$' + ((amount || 0) / 100).toFixed(2);
+    }
+  };
+  const day = (iso) => {
+    if (!iso) return '';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  };
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const announce = (message) => {
+    if (!live) return;
+    live.textContent = '';
+    // A fresh text node makes screen readers repeat an identical message.
+    window.setTimeout(() => { live.textContent = message || ''; }, 30);
+  };
+
+  const show = (name, { focus = true } = {}) => {
+    states.forEach((node) => { node.hidden = node.dataset.state !== name; });
+    const active = root.querySelector('[data-state="' + name + '"]');
+    if (!focus || !active) return;
+    if (name === 'signin' && emailInput) {
+      emailInput.focus();
+    } else if (active.hasAttribute('tabindex')) {
+      active.focus();
+    }
+  };
+
+  const setPortal = (url) => {
+    if (!url) return;
+    portalUrl = url;
+    document.querySelectorAll('[data-portal-link]').forEach((a) => { a.href = url; });
+  };
+
+  const setPreview = (on) => {
+    document.querySelectorAll('[data-preview-only]').forEach((node) => { node.hidden = !on; });
+  };
+
+  const setNotice = (message) => {
+    if (!notice) return;
+    notice.textContent = message || '';
+    notice.hidden = !message;
+  };
+
+  const api = async (path, options) => {
+    const init = Object.assign({ credentials: 'same-origin', headers: {} }, options || {});
+    if (init.body !== undefined) {
+      init.method = init.method || 'POST';
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(init.body);
+    }
+    let res;
+    try {
+      res = await fetch('/api/account/' + path, init);
+    } catch (_) {
+      return { status: 0, data: {} };
+    }
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (data && data.portal_url) setPortal(data.portal_url);
+    return { status: res.status, data: data || {} };
+  };
+
+  const unavailable = (message) => {
+    const target = root.querySelector('[data-unavailable-message]');
+    if (target) target.textContent = message || 'Sign-in here isn’t available right now.';
+    show('unavailable');
+    announce('Account sign-in is unavailable. Use Polar’s customer portal instead.');
+  };
+
+  // ── Rendering ────────────────────────────────────────────
+
+  const STATUS = {
+    active: ['Active', 'is-active'],
+    trial: ['Trial', 'is-trial'],
+    canceling: ['Cancels at period end', 'is-warn'],
+    attention: ['Payment needs attention', 'is-alert'],
+    paused: ['Paused', 'is-warn'],
+    ended: ['Ended', 'is-ended'],
+  };
+
+  const planLine = (plan) => {
+    const parts = [];
+    if (plan.kind === 'subscription' && plan.amount) {
+      parts.push(money(plan.amount, plan.currency) + (plan.interval === 'year' ? ' per year' : plan.interval === 'month' ? ' per month' : ''));
+    }
+    const until = day(plan.access_until);
+    if (plan.status === 'active' && until) parts.push('Renews ' + until);
+    else if (plan.status === 'trial' && until) parts.push('Trial ends ' + until + '. No automatic charge.');
+    else if (plan.status === 'canceling' && until) parts.push('Access until ' + until);
+    else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
+    else if (plan.status === 'paused') parts.push('Paused in Polar');
+    else if (plan.status === 'ended') parts.push(until ? 'Ended ' + until : 'Ended');
+    else if (plan.status === 'active' && plan.kind === 'one_time') parts.push('One-time purchase');
+    return parts.join(' · ');
+  };
+
+  const renderPlans = (plans) => {
+    const list = root.querySelector('[data-plans]');
+    const empty = root.querySelector('[data-plans-empty]');
+    list.textContent = '';
+    plans.forEach((plan) => {
+      const item = el('li', 'account-plan');
+      const head = el('div', 'account-plan-head');
+      head.appendChild(el('h3', 'account-plan-name', plan.tier_label || plan.name));
+      const status = STATUS[plan.status] || STATUS.ended;
+      head.appendChild(el('span', 'account-badge ' + status[1], status[0]));
+      item.appendChild(head);
+      if (plan.tier_label && plan.name && plan.name !== plan.tier_label) {
+        item.appendChild(el('p', 'account-muted', plan.name));
+      }
+      const line = planLine(plan);
+      if (line) item.appendChild(el('p', 'account-plan-line', line));
+      list.appendChild(item);
+    });
+    empty.hidden = plans.length > 0;
+    list.hidden = plans.length === 0;
+  };
+
+  const renderLicense = (account) => {
+    const summary = root.querySelector('[data-license-summary]');
+    const actions = root.querySelector('[data-license-actions]');
+    const help = root.querySelector('[data-license-help]');
+    const licensed = account.plans.filter((p) => p.license !== 'not_included');
+    const current = licensed.find((p) => p.license === 'issued') ||
+      licensed.find((p) => p.license === 'at_risk' || p.license === 'paused') || licensed[0];
+    actions.hidden = true;
+    help.textContent = '';
+    if (!current) {
+      summary.textContent = 'None of your plans include a Pipelock license.';
+      return;
+    }
+    const until = day(current.access_until);
+    if (current.license === 'issued') {
+      summary.textContent = (current.features || 'Pipelock license') + ' (' + (current.tier_label || current.name) + '). ' +
+        (current.renews ? 'Your license renews automatically while the plan is active.' :
+          until ? 'Valid until ' + until + '.' : '');
+    } else if (current.license === 'at_risk') {
+      summary.textContent = 'Your license keeps working for now, but it stops renewing if the payment isn’t fixed.';
+    } else if (current.license === 'paused') {
+      summary.textContent = 'Your plan is paused, so no new license is issued until it resumes.';
+    } else {
+      summary.textContent = 'Your license has expired' + (until ? ' (' + until + ')' : '') + '. Pick a plan to get a new one.';
+      return;
+    }
+    if (account.license_resend) {
+      actions.hidden = false;
+      help.textContent = 'Licenses go to ' + account.email + ' and never appear on this page.';
+    } else {
+      help.textContent = 'Licenses go to ' + account.email + '. Lost yours? Email ' + (account.support_email || 'luckypipe@pipelab.org') + ' and we’ll send it again.';
+    }
+  };
+
+  const INVOICE_LABEL = {
+    ready: 'Download invoice',
+    on_request: 'Get invoice',
+  };
+
+  const renderInvoices = (invoices) => {
+    const body = root.querySelector('[data-invoices]');
+    const wrap = root.querySelector('[data-invoices-wrap]');
+    const empty = root.querySelector('[data-invoices-empty]');
+    body.textContent = '';
+    invoices.forEach((row) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', '', day(row.date)));
+      const item = el('td', '', row.description);
+      if (row.status === 'refunded' || row.status === 'partially_refunded') {
+        item.appendChild(el('span', 'account-badge is-ended', row.status === 'refunded' ? 'Refunded' : 'Partly refunded'));
+      }
+      tr.appendChild(item);
+      tr.appendChild(el('td', 'account-num', money(row.amount, row.currency)));
+      const cell = el('td', 'account-invoice-cell');
+      if (INVOICE_LABEL[row.invoice]) {
+        const button = el('button', 'account-link-button', INVOICE_LABEL[row.invoice]);
+        button.type = 'button';
+        button.dataset.action = 'invoice';
+        button.dataset.order = row.id;
+        button.setAttribute('aria-label', INVOICE_LABEL[row.invoice] + ', ' + row.description + ', ' + day(row.date));
+        cell.appendChild(button);
+      } else {
+        cell.appendChild(el('span', 'account-muted', row.invoice === 'not_needed' ? 'No charge' : 'Not paid'));
+      }
+      tr.appendChild(cell);
+      body.appendChild(tr);
+    });
+    wrap.hidden = invoices.length === 0;
+    empty.hidden = invoices.length > 0;
+  };
+
+  const renderAccount = (account) => {
+    root.querySelector('[data-field="email"]').textContent = account.email;
+    setPreview(Boolean(account.preview));
+    renderPlans(account.plans || []);
+    renderLicense(account);
+    renderInvoices(account.invoices || []);
+  };
+
+  // ── Flows ────────────────────────────────────────────────
+
+  const SIGNED_OUT_NOTICE = {
+    expired: 'Your session ended after an hour. Sign in again to continue.',
+    account_changed: 'Your billing email changed, so we signed you out. Sign in with the new address.',
+  };
+
+  const loadAccount = async ({ focus = true } = {}) => {
+    show('loading', { focus: false });
+    const { status, data } = await api('me');
+    if (status === 200 && data.signed_in) {
+      renderAccount(data);
+      show('account', { focus });
+      announce('Signed in as ' + data.email + '.');
+      return;
+    }
+    setPreview(Boolean(data.preview));
+    if ((status === 200 && data.signed_in === false) || status === 401) {
+      setNotice(SIGNED_OUT_NOTICE[data.reason] || '');
+      show('signin', { focus: focus && Boolean(SIGNED_OUT_NOTICE[data.reason]) });
+      if (SIGNED_OUT_NOTICE[data.reason]) announce(SIGNED_OUT_NOTICE[data.reason]);
+      return;
+    }
+    unavailable(status === 503 ? '' : 'We couldn’t load your account just now.');
+  };
+
+  const confirmLink = async () => {
+    if (busy) return;
+    busy = true;
+    const button = root.querySelector('[data-action="confirm"]');
+    if (button) button.disabled = true;
+    const { status, data } = await api('session', { body: { token: linkToken } });
+    busy = false;
+    if (button) button.disabled = false;
+    if (status === 200) {
+      linkToken = '';
+      await loadAccount();
+      return;
+    }
+    if (status === 503 || status === 0 || status >= 500) {
+      unavailable(status === 503 ? '' : 'We couldn’t finish signing you in just now.');
+      return;
+    }
+    linkToken = '';
+    setNotice(data.message || 'That sign-in link didn’t work. Request a new one.');
+    show('signin');
+    announce(data.message || 'That sign-in link didn’t work.');
+  };
+
+  const setFieldError = (message) => {
+    fieldError.textContent = message || '';
+    emailInput.setAttribute('aria-invalid', message ? 'true' : 'false');
+  };
+
+  const resetTurnstile = () => {
+    if (!window.turnstile) return;
+    try { window.turnstile.reset(); } catch (_) {}
+  };
+
+  if (form) {
+    emailInput.addEventListener('input', () => setFieldError(''));
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      setNotice('');
+      const email = emailInput.value.trim();
+      if (!email || !emailInput.checkValidity()) {
+        setFieldError('Enter the email address you bought with.');
+        emailInput.focus();
+        return;
+      }
+      const turnstileField = form.querySelector('[name="cf-turnstile-response"]');
+      busy = true;
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      const { status, data } = await api('sign-in', {
+        body: { email, turnstile: turnstileField ? turnstileField.value : '' },
+      });
+      busy = false;
+      submit.disabled = false;
+      submit.textContent = 'Email me a sign-in link';
+      resetTurnstile();
+      if (status === 202) {
+        root.querySelector('[data-sent-message]').textContent = data.message;
+        show('sent');
+        announce(data.message);
+        return;
+      }
+      if (status === 400) {
+        setFieldError(data.message || 'Enter the email address you bought with.');
+        emailInput.focus();
+        return;
+      }
+      if (status === 403) {
+        setNotice(data.message || 'The human check didn’t pass. Try again.');
+        announce(data.message || 'The human check didn’t pass.');
+        return;
+      }
+      unavailable(status === 503 ? '' : 'We couldn’t send a link just now.');
+    });
+  }
+
+  // Results appear next to the control that asked for them.
+  const actionStatus = (target, message) => {
+    const section = target.closest('section');
+    const inline = section && section.querySelector('[data-inline]');
+    if (!inline) {
+      announce(message);
+      return;
+    }
+    inline.textContent = '';
+    window.setTimeout(() => { inline.textContent = message || ''; }, 30);
+  };
+
+  root.addEventListener('click', async (event) => {
+    const target = event.target.closest('[data-action]');
+    if (!target || !root.contains(target)) return;
+    const action = target.dataset.action;
+    if (action === 'confirm') {
+      confirmLink();
+    } else if (action === 'restart') {
+      setNotice('');
+      show('signin');
+    } else if (action === 'retry') {
+      loadAccount();
+    } else if (action === 'sign-out') {
+      await api('sign-out', { body: {} });
+      setNotice('');
+      if (emailInput) emailInput.value = '';
+      show('signin');
+      announce('Signed out.');
+    } else if (action === 'portal') {
+      if (busy) return;
+      busy = true;
+      target.disabled = true;
+      target.textContent = 'Opening Polar…';
+      const { status, data } = await api('portal', { body: {} });
+      busy = false;
+      target.disabled = false;
+      target.textContent = 'Manage billing';
+      if (status === 200 && data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      if (status === 401) {
+        loadAccount();
+        return;
+      }
+      actionStatus(target, 'Polar didn’t open just now. Use Polar’s customer portal link in Help.');
+    } else if (action === 'invoice') {
+      if (busy) return;
+      busy = true;
+      target.disabled = true;
+      // Open the tab during the click so popup blockers allow it, then point it
+      // at the invoice once Polar answers.
+      const tab = window.open('', '_blank');
+      if (tab) tab.opener = null;
+      const { status, data } = await api('invoice', { body: { order_id: target.dataset.order } });
+      busy = false;
+      target.disabled = false;
+      if (status === 200 && data.state === 'ready' && data.url) {
+        if (tab) tab.location.href = data.url;
+        else window.location.assign(data.url);
+        actionStatus(target, 'Invoice opened in a new tab.');
+        return;
+      }
+      if (tab) tab.close();
+      if (status === 401) {
+        loadAccount();
+        return;
+      }
+      actionStatus(target, data.message || 'That invoice isn’t available right now. Try Polar’s customer portal.');
+    } else if (action === 'license') {
+      if (busy) return;
+      busy = true;
+      target.disabled = true;
+      const { status, data } = await api('license', { body: {} });
+      busy = false;
+      target.disabled = false;
+      if (status === 401) {
+        loadAccount();
+        return;
+      }
+      actionStatus(target, data.message || 'We couldn’t resend it right now. Email luckypipe@pipelab.org.');
+    }
+  });
+
+  const offerConfirm = () => {
+    setNotice('');
+    show('confirm');
+    announce('Your sign-in link is ready. Continue to open your account.');
+  };
+
+  // A link opened in a tab already on this page only changes the fragment.
+  window.addEventListener('hashchange', () => {
+    const token = takeLinkToken();
+    if (!token) return;
+    linkToken = token;
+    offerConfirm();
+  });
+
+  if (linkToken) {
+    offerConfirm();
+  } else {
+    loadAccount({ focus: false });
+  }
+})();
