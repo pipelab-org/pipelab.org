@@ -1,12 +1,20 @@
 (() => {
   'use strict';
 
-  // Read and remove the sign-in token before anything else can see the URL.
+  // account-link.js removes the fragment before other scripts run and leaves
+  // the token on plAccountLink. A hash that is still here means that script
+  // did not run; strip it now. A fresh hash wins over a stashed token.
   const takeLinkToken = () => {
-    if (window.location.hash.indexOf('#signin=') !== 0) return '';
-    const token = window.location.hash.slice('#signin='.length);
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    return token;
+    const stashed = window.plAccountLink;
+    if (typeof stashed === 'string') {
+      try { delete window.plAccountLink; } catch (_) {}
+    }
+    let fromHash = '';
+    if (window.location.hash.indexOf('#signin=') === 0) {
+      fromHash = window.location.hash.slice('#signin='.length);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    return fromHash || (typeof stashed === 'string' ? stashed : '');
   };
   let linkToken = takeLinkToken();
 

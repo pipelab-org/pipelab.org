@@ -568,13 +568,18 @@ test("Polar outages return the hosted fallback and never log the token", async (
 test("the account page CSP allows no analytics or beacon scripts", async () => {
   const { readFileSync } = await import("node:fs");
   const headers = readFileSync(new URL("../static/_headers", import.meta.url), "utf8");
-  const block = headers.match(/^\/account\/\n((?:  .+\n)+)/m);
-  assert.ok(block, "an /account/ header block exists");
-  assert.match(block[1], /^  ! Content-Security-Policy$/m);
-  const policy = block[1].match(/^  Content-Security-Policy: (.+)$/m)[1];
-  for (const host of ["googletagmanager", "cloudflareinsights", "ahrefs", "posthog", "google-analytics"]) {
-    assert.equal(policy.includes(host), false, `${host} must not be allowed on /account/`);
+  const policies = [];
+  for (const path of ["/account/", "/account/index.html"]) {
+    const block = headers.match(new RegExp(`^${path.replaceAll("/", "\\/").replaceAll(".", "\\.")}\\n((?:  .+\\n)+)`, "m"));
+    assert.ok(block, `a ${path} header block exists`);
+    assert.match(block[1], /^  ! Content-Security-Policy$/m);
+    const policy = block[1].match(/^  Content-Security-Policy: (.+)$/m)[1];
+    policies.push(policy);
+    for (const host of ["googletagmanager", "cloudflareinsights", "ahrefs", "posthog", "google-analytics", "youtube"]) {
+      assert.equal(policy.includes(host), false, `${host} must not be allowed on ${path}`);
+    }
+    assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
+    assert.match(block[1], /^  Referrer-Policy: no-referrer$/m);
   }
-  assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
-  assert.match(block[1], /^  Referrer-Policy: no-referrer$/m);
+  assert.equal(policies[0], policies[1], "the directory and index.html policies stay the same");
 });

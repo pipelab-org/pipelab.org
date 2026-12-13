@@ -7,8 +7,9 @@
      linked in the help column in every state.
 
      The sign-in link puts its token in the URL fragment, which browsers never
-     send to a server. The script removes it from the address bar before doing
-     anything else, and this page loads no analytics (no_analytics in the
+     send to a server. account-link.js is the first script in the head and
+     removes that fragment before Turnstile or the deferred page script can
+     read the address. This page loads no analytics (no_analytics in the
      content file). */}}
 
 {{ $turnstileKey := site.Params.turnstile_site_key | default "" }}

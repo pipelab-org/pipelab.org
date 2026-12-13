@@ -3,6 +3,11 @@
 <head>
   {{ $hubOpen := partial "hub-open.html" . }}
   <meta charset="utf-8">
+  {{ if and (eq .Type "account") .Params.no_analytics }}
+  {{/* Blocking, and the first script. Turnstile posts location.href, so the sign-in fragment has to be gone before any other script is parsed. */}}
+  {{ $accountLink := resources.Get "js/account-link.js" | minify | fingerprint }}
+  <script src="{{ $accountLink.RelPermalink }}" integrity="{{ $accountLink.Data.Integrity }}"></script>
+  {{ end }}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {{ $pageTitle := .LinkTitle }}
   {{ with .Params.seoTitle }}{{ $pageTitle = . }}{{ end }}
