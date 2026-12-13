@@ -488,9 +488,9 @@ export function subscriptionPlan(sub, now) {
       accessUntil = endedAt || isoOrNull(sub.ends_at) || periodEnd;
   }
   // The card-free trial is a 30-day license with no renewal, however Polar
-  // models a granted plan. An incomplete checkout is not that grant: the first
-  // payment has not gone through, so it must not become a live trial.
-  if (tier === "trial" && status !== "ended" && sub.status !== "incomplete") {
+  // models a granted plan. Only a granted plan becomes that term: payment
+  // trouble, a pause or an unfinished checkout keeps its own state and copy.
+  if (tier === "trial" && (status === "active" || status === "trial" || status === "canceling")) {
     const trialEnd = addDays(sub.started_at || sub.created_at, TIERS.trial.oneTimeDays);
     status = trialEnd && Date.parse(trialEnd) <= now ? "ended" : "trial";
     accessUntil = trialEnd;
@@ -540,6 +540,8 @@ export function oneTimePlan(order, now) {
     started_at: isoOrNull(order.created_at),
     access_until: accessUntil,
     renews: false,
+    // Which kind of trouble an attention state is, for the page's sentence.
+    payment: status === "attention" ? (order.status === "partially_refunded" ? "partly_refunded" : "unpaid") : null,
     // Unpaid one-time orders are not licenses yet. A partial refund still is.
     license: status === "attention" && order.status !== "partially_refunded"
       ? (tier ? "pending" : "not_included")
@@ -709,15 +711,7 @@ async function handleMe(request, cfg, deps) {
   if (session.state !== "ok") return signedOut(cfg, session, {}, 200);
   const customer = await currentCustomer(cfg, session.claims);
   if (!customer) return signedOut(cfg, { state: "invalid" }, { reason: "account_changed" }, 200);
-  const [subscriptions, orders] = await Promise.all([
-    listAll(cfg, "/v1/subscriptions/", { customer_id: customer.id }),
-    listAll(cfg, "/v1/orders/", { customer_id: customer.id, sorting: "-created_at" }),
-  ]);
-  // Polar's 2026-10 Order and Subscription schemas require customer_id. The
-  // organization token can read every customer, so a row for someone else is
-  // dropped even if the list filter was ignored.
-  const owned = (rows) => rows.filter((row) => row && row.customer_id === customer.id);
-  const model = accountModel(customer, owned(subscriptions), owned(orders), now);
+  const model = await loadAccountModel(cfg, customer, now);
   return json({
     signed_in: true,
     preview: cfg.preview,
@@ -727,6 +721,18 @@ async function handleMe(request, cfg, deps) {
     support_email: cfg.supportEmail,
     ...model,
   });
+}
+
+async function loadAccountModel(cfg, customer, now) {
+  const [subscriptions, orders] = await Promise.all([
+    listAll(cfg, "/v1/subscriptions/", { customer_id: customer.id }),
+    listAll(cfg, "/v1/orders/", { customer_id: customer.id, sorting: "-created_at" }),
+  ]);
+  // Polar's 2026-10 Order and Subscription schemas require customer_id. The
+  // organization token can read every customer, so a row for someone else is
+  // dropped even if the list filter was ignored.
+  const owned = (rows) => rows.filter((row) => row && row.customer_id === customer.id);
+  return accountModel(customer, owned(subscriptions), owned(orders), now);
 }
 
 async function requireSession(request, cfg, deps) {
@@ -899,6 +905,12 @@ async function handleLicense(request, env, cfg, deps) {
     return fail(503, "license_resend_unavailable", "Email us and we'll resend your license.", {
       support_email: cfg.supportEmail,
     });
+  }
+  // Only a license that was issued can be sent again. A pending first payment
+  // or an expired plan has nothing to resend.
+  const model = await loadAccountModel(cfg, auth.customer, deps.now());
+  if (!model.plans.some((plan) => GRANTED_LICENSES.has(plan.license))) {
+    return fail(409, "no_license", "There's no current license on this account to send.");
   }
   let res;
   try {

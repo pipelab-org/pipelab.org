@@ -188,6 +188,7 @@
       parts.push('Trial ends ' + until + (plan.tier === 'trial' ? '. No automatic charge.' : '. Polar charges your card when the trial ends unless you cancel.'));
     }
     else if (plan.status === 'canceling' && until) parts.push('Access until ' + until + '. Changed your mind? Resume it in billing.');
+    else if (plan.status === 'attention' && plan.kind === 'one_time' && plan.payment === 'unpaid') parts.push('This purchase isn’t paid yet.');
     else if (plan.status === 'attention' && plan.kind === 'one_time') parts.push('This purchase was partly refunded. Check billing for details.');
     else if (plan.status === 'attention') parts.push('Polar couldn’t take the last payment. Update your card in billing to keep access.');
     else if (plan.status === 'paused') parts.push('Paused in Polar');
@@ -290,6 +291,44 @@
     }
   };
 
+  // Polar takes a moment to write a new invoice, and the server keeps no
+  // memory of the request. This tab remembers for 15 minutes which invoices it
+  // asked Polar to issue, so a reload waits for the file instead of offering
+  // to issue it again. Only order IDs are kept, and sign-out clears them.
+  const ISSUED_PREFIX = 'pl-invoice-issued:';
+  const ISSUED_MS = 15 * 60 * 1000;
+  const issuedStore = () => {
+    try { return window.sessionStorage || null; } catch (_) { return null; }
+  };
+  const rememberIssued = (orderId) => {
+    const store = issuedStore();
+    try { if (store && orderId) store.setItem(ISSUED_PREFIX + orderId, String(Date.now())); } catch (_) {}
+  };
+  const forgetIssued = (orderId) => {
+    const store = issuedStore();
+    try { if (store && orderId) store.removeItem(ISSUED_PREFIX + orderId); } catch (_) {}
+  };
+  const recentlyIssued = (orderId) => {
+    const store = issuedStore();
+    let at = NaN;
+    try { at = Number(store && store.getItem(ISSUED_PREFIX + orderId)); } catch (_) {}
+    if (!(at > 0)) return false;
+    if (Date.now() - at > ISSUED_MS) { forgetIssued(orderId); return false; }
+    return true;
+  };
+  const forgetAllIssued = () => {
+    const store = issuedStore();
+    if (!store) return;
+    try {
+      const keys = [];
+      for (let i = 0; i < store.length; i += 1) {
+        const key = store.key(i);
+        if (key && key.indexOf(ISSUED_PREFIX) === 0) keys.push(key);
+      }
+      keys.forEach((key) => store.removeItem(key));
+    } catch (_) {}
+  };
+
   const INVOICE_LABEL = {
     ready: 'Download invoice',
     on_request: 'Get invoice',
@@ -317,8 +356,11 @@
         button.dataset.action = 'invoice';
         button.dataset.order = row.id;
         button.dataset.invoice = row.invoice;
+        if (row.invoice === 'ready') forgetIssued(row.id);
         button.setAttribute('aria-label', INVOICE_LABEL[row.invoice] + ', ' + row.description + ', ' + day(row.date));
         cell.appendChild(button);
+        // Already asked Polar to issue it in this tab: wait for the file.
+        if (row.invoice === 'on_request' && recentlyIssued(row.id)) markInvoiceDownload(button, true);
       } else {
         cell.appendChild(el('span', 'account-muted', row.invoice === 'not_needed' ? 'No charge' : 'Not paid'));
       }
@@ -475,8 +517,13 @@
 
   const markInvoiceDownload = (button, pending) => {
     button.dataset.invoice = 'ready';
-    if (pending) button.dataset.issued = '1';
-    else delete button.dataset.issued;
+    if (pending) {
+      button.dataset.issued = '1';
+      rememberIssued(button.dataset.order);
+    } else {
+      delete button.dataset.issued;
+      forgetIssued(button.dataset.order);
+    }
     button.textContent = INVOICE_LABEL.ready;
     const label = button.getAttribute('aria-label') || '';
     if (label.indexOf(INVOICE_LABEL.on_request) !== -1) {
@@ -521,6 +568,7 @@
       setNotice('');
       if (emailInput) emailInput.value = '';
       show('signin');
+      forgetAllIssued();
       announce('Signed out.');
     } else if (action === 'portal') {
       if (busy) return;
@@ -580,6 +628,7 @@
       if (awaiting && status === 200) {
         // The customer already confirmed. Asking again would send a second issue.
         if (data.state === 'needs_details' || data.state === 'unavailable') {
+          forgetIssued(target.dataset.order);
           delete target.dataset.issued;
           target.dataset.invoice = 'on_request';
           target.textContent = INVOICE_LABEL.on_request;
