@@ -596,9 +596,17 @@
       actionStatus(target, 'Polar didn’t open just now. Use Polar’s customer portal link in Help.');
     } else if (action === 'invoice') {
       if (busy) return;
-      const firstIssue = target.dataset.invoice === 'on_request';
       // Set when this page already asked Polar to issue and the file is not ready.
-      const awaiting = target.dataset.issued === '1';
+      let awaiting = target.dataset.issued === '1';
+      if (awaiting && !recentlyIssued(target.dataset.order)) {
+        // The 15 minutes ran out while the page stayed open: offer the
+        // confirmation again instead of waiting forever.
+        delete target.dataset.issued;
+        target.dataset.invoice = 'on_request';
+        target.textContent = INVOICE_LABEL.on_request;
+        awaiting = false;
+      }
+      const firstIssue = target.dataset.invoice === 'on_request';
       busy = true;
       target.disabled = true;
       // An issued invoice opens in one click: open the tab during the click so

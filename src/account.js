@@ -915,12 +915,8 @@ async function handleLicense(request, env, cfg, deps) {
       support_email: cfg.supportEmail,
     });
   }
-  // Only a license that was issued can be sent again. A pending first payment
-  // or an expired plan has nothing to resend.
-  const model = await loadAccountModel(cfg, auth.customer, deps.now());
-  if (!model.plans.some((plan) => GRANTED_LICENSES.has(plan.license))) {
-    return fail(409, "no_license", "There's no current license on this account to send.");
-  }
+  // The license service decides what to resend: it sends only licenses it
+  // issued for this email, and the reply below is worded for "if any".
   let res;
   try {
     res = await fetch(cfg.licenseResendUrl, {

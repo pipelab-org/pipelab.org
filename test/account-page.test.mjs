@@ -701,3 +701,28 @@ test("a card-free trial with a payment problem does not say to update a card or 
   assert.doesNotMatch(ui.plans.textContent, /Update your card|refunded/);
   assert.doesNotMatch(ui.summary.textContent, /stops renewing|renews automatically/i);
 });
+
+test("a waiting invoice row offers confirmation again once its 15 minutes pass", async () => {
+  const storage = memoryStorage();
+  const key = "pl-invoice-issued:11111111-1111-4111-8111-111111111111";
+  storage.setItem(key, String(Date.now() - 5 * 60 * 1000));
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    storage,
+    routes: {
+      "/invoice": (init) => {
+        sent.push(JSON.parse(init.body).issue === true);
+        return json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  assert.equal(button.dataset.issued, "1", "a fresh mark waits");
+  // The page stays open past the window.
+  storage.setItem(key, String(Date.now() - 16 * 60 * 1000));
+  await click(button);
+  await tick();
+  assert.equal(ui.invoiceConfirm.hidden, false, "the confirmation is offered again");
+  assert.equal(button.dataset.issued, undefined);
+  assert.deepEqual(sent, [false], "it only asks; nothing is issued");
+});

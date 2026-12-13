@@ -689,33 +689,10 @@ test("license resend posts only the session email, and falls back to support whe
 
   assert.equal(accountConfig({ ...ENV, LICENSE_RESEND_URL: "http://license.example.test/" }, new URL(ORIGIN)).licenseResendUrl, "");
 
-  // Nothing issued, nothing to resend: a first payment still going through.
-  const pending = fakeUpstream({ subscriptions: [{ ...licensed.subscriptions[0], status: "incomplete" }] });
-  res = await withFetch(pending.fetchImpl, async () =>
-    handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
-  assert.equal(res.status, 409);
-  assert.equal((await res.json()).error, "no_license");
-  assert.equal(pending.calls.some((c) => c.url.hostname === "license.example.test"), false, "the license service is not asked");
-
-  // A card-free trial Polar still calls past_due has no license left once its 30 days are over.
-  const trialProduct = { name: "Pro trial", metadata: { pipelock_tier: "trial" } };
-  const expiredTrial = fakeUpstream({
-    subscriptions: [{ ...licensed.subscriptions[0], status: "past_due", started_at: "2026-10-01T00:00:00Z", current_period_end: "2027-06-01T00:00:00Z", product: trialProduct }],
-  });
-  res = await withFetch(expiredTrial.fetchImpl, async () =>
-    handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
-  assert.equal(res.status, 409);
-  assert.equal((await res.json()).error, "no_license");
-  assert.equal(expiredTrial.calls.some((c) => c.url.hostname === "license.example.test"), false, "an expired trial is not resent");
-
-  // The same payment state still has a license while the 30 days are running.
-  const currentTrial = fakeUpstream({
-    subscriptions: [{ ...licensed.subscriptions[0], status: "past_due", started_at: "2026-12-01T00:00:00Z", product: trialProduct }],
-  });
-  res = await withFetch(currentTrial.fetchImpl, async () =>
-    handleAccount(post("license", {}, { cookie: await sessionCookie() }), env, undefined, deps()));
-  assert.equal(res.status, 202);
-  assert.equal(currentTrial.calls.some((c) => c.url.hostname === "license.example.test"), true);
+  // The license service decides what to resend, so the resend does not wait
+  // on Polar's plan lists: a slow or failing orders list cannot block it.
+  assert.equal(up.calls.some((c) => c.url.pathname === "/v1/orders/" || c.url.pathname === "/v1/subscriptions/"), false,
+    "resend makes no Polar plan lookups");
 });
 
 test("sign-out clears the cookie", async () => {
