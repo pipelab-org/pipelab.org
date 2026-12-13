@@ -130,6 +130,12 @@
   };
 
   var drainPendingNavigationEvents = function () {
+    // Opt-out pages must not load analytics to deliver a queued event.
+    // Drop the queue the same way a drain would, without calling the loader.
+    if (analyticsOptOut) {
+      try { window.sessionStorage.removeItem(PENDING_EVENTS_KEY); } catch (e) {}
+      return;
+    }
     var list = [];
     var currentPath = normalizePath(window.location.pathname);
     try {
