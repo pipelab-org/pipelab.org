@@ -567,6 +567,7 @@ export function invoiceRow(order) {
 }
 
 const STATUS_ORDER = { attention: 0, active: 1, trial: 2, canceling: 3, paused: 4, ended: 5 };
+const LIVE_STATUSES = new Set(["attention", "active", "canceling", "paused"]);
 
 export function accountModel(customer, subscriptions, orders, now) {
   const plans = subscriptions.map((s) => subscriptionPlan(s, now));
@@ -576,6 +577,13 @@ export function accountModel(customer, subscriptions, orders, now) {
     if (order.status === "draft" || order.subscription_id) continue;
     if (order.billing_reason && order.billing_reason !== "purchase") continue;
     plans.push(oneTimePlan(order, now));
+  }
+  // Once a paid Pipelock plan is live, the free trial is history: its license
+  // is replaced and "upgrade" would ask a paying customer to buy again. The $0
+  // order stays in the invoice list.
+  const paidLive = plans.some((p) => p.tier && p.tier !== "trial" && LIVE_STATUSES.has(p.status));
+  if (paidLive) {
+    for (let i = plans.length - 1; i >= 0; i--) if (plans[i].tier === "trial") plans.splice(i, 1);
   }
   plans.sort(
     (a, b) =>

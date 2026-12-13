@@ -107,6 +107,7 @@ function page() {
   const email = node("strong", { field: "email" });
   const signOut = node("button", { action: "sign-out" });
   const signOutStatus = node("p", { signoutStatus: "" });
+  const billingCopy = node("p", { billingCopy: "" });
   const root = node("div", { account: "", portalUrl: "https://polar.sh/pipelock/portal" }, [
     node("p", { live: "" }),
     node("div", { notice: "" }),
@@ -123,7 +124,7 @@ function page() {
       node("p", { licenseActions: "" }),
       help,
       node("p", { inline: "" }),
-      node("section", { billing: "" }, [node("p", { inline: "" })]),
+      node("section", { billing: "" }, [billingCopy, node("p", { inline: "" })]),
       node("div", { invoicesWrap: "" }, [invoices]),
       node("p", { invoicesEmpty: "" }),
       node("p", { inline: "" }),
@@ -131,7 +132,7 @@ function page() {
     node("div", { state: "unavailable" }, [node("p", { unavailableMessage: "" })]),
   ]);
   root.dataset.portalUrl = "https://polar.sh/pipelock/portal";
-  return { root, plans, invoices, summary, help, email, signOut, signOutStatus };
+  return { root, plans, invoices, summary, help, email, signOut, signOutStatus, billingCopy };
 }
 
 async function boot(account, { signOutStatus = 500 } = {}) {
@@ -271,4 +272,18 @@ test("a subscription with a failed payment still says the license stops renewing
     }],
   });
   assert.match(ui.summary.textContent, /stops renewing/);
+});
+
+test("billing offers card and plan changes only while a subscription is running", async () => {
+  const sub = { ...oneTimeAtRisk.plans[0], id: "sub", kind: "subscription", status: "active", license: "active" };
+  const running = await boot({ ...oneTimeAtRisk, plans: [sub] });
+  assert.match(running.billingCopy.textContent, /Update your card/);
+
+  const trial = { ...oneTimeAtRisk.plans[0], id: "t", status: "trial", license: "active" };
+  const trialOnly = await boot({ ...oneTimeAtRisk, plans: [trial] });
+  assert.doesNotMatch(trialOnly.billingCopy.textContent, /card|cancel/);
+  assert.match(trialOnly.billingCopy.textContent, /past orders/);
+
+  const ended = await boot({ ...oneTimeAtRisk, plans: [{ ...sub, status: "ended", license: "expired" }] });
+  assert.doesNotMatch(ended.billingCopy.textContent, /card|cancel/);
 });

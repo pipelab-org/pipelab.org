@@ -423,12 +423,11 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
   assert.equal(byId.c.license, "at_risk");
   assert.equal(byId.d.status, "ended");
   assert.equal(byId.d.license, "expired");
-  assert.equal(byId.e.status, "trial");
-  assert.equal(byId.e.access_until, "2026-12-31T00:00:00.000Z");
-  assert.equal(byId.f.status, "ended", "the card-free trial ends 30 days after it starts");
+  assert.equal(byId.e, undefined, "a live paid plan replaces the free trial");
+  assert.equal(byId.f, undefined, "an old trial is not listed next to a live paid plan");
+  assert.equal(byId.o1, undefined, "a one-time trial is replaced by a live paid plan too");
   assert.equal(byId.g.status, "trial");
   assert.equal(byId.g.license, "not_included", "products without a Pipelock tier carry no license");
-  assert.equal(byId.o1.status, "trial");
   assert.equal(byId.o2.status, "ended", "a 60-day evaluation from August has ended");
   assert.equal(byId.o3.status, "ended");
   assert.equal(byId.o4, undefined, "subscription renewals are invoices, not plans");
@@ -446,6 +445,36 @@ test("plan model covers trial, paid, canceling, payment trouble and ended plans"
   assert.equal(byId.o9.license, "at_risk", "a partial refund of a current one-time purchase is still a license");
   assert.equal(byId.o10.status, "ended", "a partial refund does not keep a finished term alive");
   assert.equal(byId.o10.license, "expired");
+});
+
+test("trials show their own state until a paid plan is live, and stay listed as invoices", () => {
+  const product = (tier) => ({ name: tier, metadata: { pipelock_tier: tier } });
+  const trialOnly = accountModel(customer(), [
+    { id: "e", status: "active", started_at: "2026-12-01T00:00:00Z", product: product("trial") },
+    { id: "f", status: "active", started_at: "2026-10-01T00:00:00Z", product: product("trial") },
+  ], [
+    { id: "o1", status: "paid", total_amount: 0, created_at: "2026-12-05T00:00:00Z", billing_reason: "purchase", product: product("trial") },
+  ], NOW);
+  const byId = Object.fromEntries(trialOnly.plans.map((p) => [p.id, p]));
+  assert.equal(byId.e.status, "trial");
+  assert.equal(byId.e.access_until, "2026-12-31T00:00:00.000Z");
+  assert.equal(byId.f.status, "ended", "the card-free trial ends 30 days after it starts");
+  assert.equal(byId.o1.status, "trial");
+
+  const endedPaid = accountModel(customer(), [
+    { id: "d", status: "canceled", ended_at: "2026-06-01T00:00:00Z", started_at: "2026-01-01T00:00:00Z", product: product("pro") },
+  ], [
+    { id: "o1", status: "paid", total_amount: 0, created_at: "2026-12-05T00:00:00Z", billing_reason: "purchase", product: product("trial") },
+  ], NOW);
+  assert.deepEqual(endedPaid.plans.map((p) => p.id).sort(), ["d", "o1"], "an ended paid plan does not hide a current trial");
+
+  const upgraded = accountModel(customer(), [
+    { id: "s", status: "active", current_period_end: "2027-01-01T00:00:00Z", started_at: "2026-12-06T00:00:00Z", product: product("founding_pro") },
+  ], [
+    { id: "o1", status: "paid", total_amount: 0, created_at: "2026-12-05T00:00:00Z", billing_reason: "purchase", product: product("trial") },
+  ], NOW);
+  assert.deepEqual(upgraded.plans.map((p) => p.id), ["s"]);
+  assert.deepEqual(upgraded.invoices.map((i) => i.id), ["o1"], "the $0 trial order is still in the invoice list");
 });
 
 // ── Actions ────────────────────────────────────────────────────

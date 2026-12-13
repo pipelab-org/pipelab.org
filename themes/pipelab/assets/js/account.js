@@ -285,6 +285,15 @@
     // Nothing to bill yet: no plans and no orders means Polar's portal is empty.
     const billing = root.querySelector('[data-billing]');
     if (billing) billing.hidden = !(account.plans || []).length && !(account.invoices || []).length;
+    // Card and plan changes only make sense for a subscription that is still
+    // running; a trial or an ended plan has only past orders and details.
+    const copy = root.querySelector('[data-billing-copy]');
+    if (copy) {
+      const running = (account.plans || []).some((plan) => plan.kind === 'subscription' && plan.status !== 'ended');
+      copy.textContent = running
+        ? 'Update your card, change or cancel your plan, and edit billing details in Polar’s portal. You’ll come back here when you’re done.'
+        : 'See your past orders and edit billing details in Polar’s portal. You’ll come back here when you’re done.';
+    }
   };
 
   // ── Flows ────────────────────────────────────────────────
