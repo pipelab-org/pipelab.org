@@ -512,7 +512,14 @@ test("invoices: ownership, free orders, generation, missing details and ready li
   assert.equal(r.body.state, "ready");
   assert.equal(r.body.url, "https://invoices.polar.sh/test.pdf");
   r = await run({ orders: [order()], invoiceUrl: "javascript:alert(1)" });
-  assert.notEqual(r.body.state, "ready");
+  assert.equal(r.body.state, "unavailable");
+  assert.doesNotMatch(r.body.message, /preparing/i);
+  r = await run({ orders: [order()], invoiceUrl: "http://invoices.polar.sh/test.pdf" });
+  assert.equal(r.body.state, "unavailable");
+  assert.doesNotMatch(r.body.message, /preparing/i);
+  r = await run({ orders: [order()], invoiceUrl: "not a url" });
+  assert.equal(r.body.state, "unavailable");
+  assert.doesNotMatch(r.body.message, /preparing/i);
 
   const bad = fakeUpstream();
   const res = await withFetch(bad.fetchImpl, async () =>

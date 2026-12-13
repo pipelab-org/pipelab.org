@@ -794,14 +794,22 @@ async function handleInvoice(request, cfg, deps) {
     }
     throw err;
   }
+  // 404 above is the not-ready response. A 200 whose URL is missing or not
+  // https will not become an invoice by waiting.
   let parsed;
   try {
     parsed = new URL(invoice && invoice.url);
   } catch {
-    return json({ state: "generating", message: "Polar is preparing this invoice. Try again in a minute." });
+    return json({
+      state: "unavailable",
+      message: "That invoice isn't available right now. Use billing if you need a receipt.",
+    });
   }
   if (parsed.protocol !== "https:") {
-    return json({ state: "generating", message: "Polar is preparing this invoice. Try again in a minute." });
+    return json({
+      state: "unavailable",
+      message: "That invoice isn't available right now. Use billing if you need a receipt.",
+    });
   }
   return json({ state: "ready", url: parsed.href });
 }
