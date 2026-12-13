@@ -726,3 +726,37 @@ test("a waiting invoice row offers confirmation again once its 15 minutes pass",
   assert.equal(button.dataset.issued, undefined);
   assert.deepEqual(sent, [false], "it only asks; nothing is issued");
 });
+
+test("blocked storage still keeps a just-issued invoice waiting on this page", async () => {
+  const blocked = {
+    get length() { throw new Error("blocked"); },
+    key() { throw new Error("blocked"); },
+    getItem() { throw new Error("blocked"); },
+    setItem() { throw new Error("blocked"); },
+    removeItem() { throw new Error("blocked"); },
+  };
+  const sent = [];
+  const ui = await boot(invoiceAccount("on_request"), {
+    storage: blocked,
+    routes: {
+      "/invoice": (init) => {
+        const body = JSON.parse(init.body);
+        sent.push(body.issue === true);
+        return body.issue === true
+          ? json(200, { state: "generating" })
+          : json(200, { state: "confirm", billing: { name: "Pat Paid", address: ["US"] } });
+      },
+    },
+  });
+  const button = ui.invoices.querySelector('[data-action="invoice"]');
+  await click(button);
+  await tick();
+  await click(ui.issueButton);
+  await tick();
+  assert.equal(button.dataset.issued, "1");
+  await click(button);
+  await tick();
+  assert.equal(button.dataset.issued, "1", "the row keeps waiting inside the 15 minutes");
+  assert.equal(ui.invoiceConfirm.hidden, true, "the billing confirmation is not shown again");
+  assert.deepEqual(sent, [false, true, false], "the second click checks readiness and does not issue");
+});

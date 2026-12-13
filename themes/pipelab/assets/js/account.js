@@ -303,11 +303,18 @@
   const issuedStore = () => {
     try { return window.sessionStorage || null; } catch (_) { return null; }
   };
+  // Kept in memory too, so a browser that blocks storage still waits out the
+  // 15 minutes on this page instead of offering the confirmation again.
+  const issuedAt = new Map();
   const rememberIssued = (orderId) => {
+    if (!orderId) return;
+    const now = Date.now();
+    issuedAt.set(orderId, now);
     const store = issuedStore();
-    try { if (store && orderId) store.setItem(ISSUED_PREFIX + orderId, String(Date.now())); } catch (_) {}
+    try { if (store) store.setItem(ISSUED_PREFIX + orderId, String(now)); } catch (_) {}
   };
   const forgetIssued = (orderId) => {
+    issuedAt.delete(orderId);
     const store = issuedStore();
     try { if (store && orderId) store.removeItem(ISSUED_PREFIX + orderId); } catch (_) {}
   };
@@ -315,11 +322,13 @@
     const store = issuedStore();
     let at = NaN;
     try { at = Number(store && store.getItem(ISSUED_PREFIX + orderId)); } catch (_) {}
+    if (!(at > 0)) at = issuedAt.get(orderId) || NaN;
     if (!(at > 0)) return false;
     if (Date.now() - at > ISSUED_MS) { forgetIssued(orderId); return false; }
     return true;
   };
   const forgetAllIssued = () => {
+    issuedAt.clear();
     const store = issuedStore();
     if (!store) return;
     try {
