@@ -40,7 +40,8 @@ $border-strong:    rgba(255, 255, 255, 0.12);
 // Text
 $text:             #e2e8f0;   // primary
 $text-muted:       #94a3b8;   // body and secondary, also tagline color
-$text-dim:         #64748b;   // captions and meta
+$text-dim:         #7a879b;   // captions and meta (4.5:1+ on every dark surface)
+$graphic-dim:      #64748b;   // brand-contract dim: graphics and large text only
 $text-inverse:     #09090b;   // text on accent surfaces
 
 // Semantic and status
