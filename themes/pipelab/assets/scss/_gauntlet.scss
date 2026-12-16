@@ -707,7 +707,7 @@
   font-family: var(--font-mono), monospace;
   font-size: var(--fs-caption);
 }
-.gr-tag.muted { background: var(--purple-dim); color: var(--text-muted); }
+.gr-tag.muted { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
 
 .gr-prov-grid {
   display: grid;
