@@ -179,7 +179,7 @@ body[data-mode="live"] .status-dot { background: var(--accent); box-shadow: none
 .dc-card.block { background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.32); }
 .dc-card.host_containment { background: rgba(245,158,11,0.04); border: 1px solid rgba(245,158,11,0.28); }
 .dc-card.collector_witness { background: rgba(56,189,248,0.04); border: 1px solid rgba(56,189,248,0.28); }
-.block-banner { display: inline-block; font-family: var(--mono); font-size: 7.8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); background: rgba(239,68,68,0.13); padding: 1px 6px; border-radius: 4px; margin-bottom: 3px; }
+.block-banner { display: inline-block; font-family: var(--mono); font-size: 7.8px; letter-spacing: 0.1em; text-transform: uppercase; color: #fca5a5; background: rgba(239,68,68,0.13); padding: 1px 6px; border-radius: 4px; margin-bottom: 3px; }
 .expand-btn { font-family: var(--mono); font-size: 8.7px; cursor: pointer; color: var(--t3); background: transparent; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 2px 6px; white-space: nowrap; transition: all .2s ease; }
 .expand-btn[aria-expanded="true"] { color: var(--t1); }
 .envelope { max-height: 0; opacity: 0; overflow: hidden; margin-top: 0; transition: max-height .45s ease, opacity .35s ease, margin .35s ease; }
@@ -319,7 +319,7 @@ body[data-mode="live"] .grid { flex: 1 1 auto; }
 #agentLog { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
 
 /* ---------- Live tab "coming soon" state ---------- */
-.tab-soon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-left: 5px; vertical-align: middle; }
+.tab-soon { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t4); margin-left: 5px; vertical-align: middle; }
 #tabLive.soon-flash { box-shadow: 0 0 0 1px rgba(56,189,248,0.6) inset; }
 
 /* ---------- Live verifier status panel (PROOF column, LIVE only) ----------
