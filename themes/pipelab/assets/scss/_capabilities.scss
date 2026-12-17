@@ -198,7 +198,7 @@
   font: 500 var(--fs-code)/1.4 var(--font-mono), monospace;
 }
 
-.capref-search-field input::placeholder { color: #526176; }
+.capref-search-field input::placeholder { color: var(--text-dim); }
 
 .capref-filters {
   display: flex;
@@ -677,6 +677,7 @@
 .capdoc-source-card a:hover,
 .capdoc-source-card a:focus-visible {
   text-decoration: underline;
+  opacity: 1;
   text-underline-offset: 0.25em;
 }
 
@@ -966,6 +967,7 @@
 .capdoc-related-grid a:focus-visible {
   border-color: rgba(0, 229, 160, 0.42);
   transform: translateY(-2px);
+  opacity: 1; // dim summaries stay at 4.5:1; hover shows through border and lift
 }
 
 .capdoc-toc > div {

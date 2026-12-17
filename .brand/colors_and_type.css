@@ -45,7 +45,8 @@
   /* - Text - */
   --text: #e2e8f0;              /* primary */
   --text-muted: #94a3b8;        /* body / secondary - also tagline color */
-  --text-dim: #64748b;          /* meta, captions */
+  --text-dim: #7a879b;          /* meta, captions: 4.5:1+ on every dark surface */
+  --graphic-dim: #64748b;       /* brand-contract dim: graphics and large text only (4.18:1) */
   --text-inverse: #09090b;      /* on accent surfaces */
 
   /* - Semantic / status - */
