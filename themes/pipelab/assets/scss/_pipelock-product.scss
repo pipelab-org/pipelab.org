@@ -1739,9 +1739,8 @@
     min-height: 3.25rem;
     width: 100%;
     padding-inline: 0.9rem;
-    font: 650 clamp(0.8rem, 1.05vw, 0.95rem)/1.2 var(--font-mono);
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
   }
 }
 
