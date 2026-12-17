@@ -118,7 +118,7 @@ A combined deployment is the most common shape for serious agent stacks: AI Gate
 Per Cloudflare's [AI Gateway pricing page](https://developers.cloudflare.com/ai-gateway/reference/pricing/) (checked 2026-11-13; Cloudflare notes prices are subject to change):
 
 - **Core features are free on all plans.** Dashboard analytics, caching, and rate limiting need only a Cloudflare account.
-- **DLP scanning is free on all plans.** Accounts without a Zero Trust subscription get two predefined DLP profiles (Financial Information, and Social / Insurance / National Identifier Numbers). A Zero Trust subscription that includes DLP unlocks the full profile set, custom profiles, datasets, and OCR.
+- **DLP scanning is free on all plans.** Accounts without a Zero Trust subscription get two predefined DLP profiles (Financial Information, and Social / Insurance / National Identifier Numbers). A Zero Trust subscription that includes DLP provides the full profile set, custom profiles, datasets, and OCR.
 - **Guardrails are billed as Workers AI inference.** Prompts and responses are evaluated with Llama Guard on Workers AI, so cost scales with the tokens evaluated.
 - **Log storage depends on account age.** Accounts that created their first gateway on or after September 24, 2026 use Workers Logs pricing and retention. Older accounts on Legacy Logs get 100,000 logs total on Workers Free and 10,000,000 logs per gateway on Workers Paid.
 - **Unified Billing adds a 5% fee on purchased credits.** Provider inference rates pass through without markup.
