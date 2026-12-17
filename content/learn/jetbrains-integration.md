@@ -34,7 +34,7 @@ JetBrains MCP security starts with scanning what flows between your IDE and MCP 
 
 ## What's new in recent releases
 
-JetBrains integration is pure MCP proxy wrapping, which unlocks the current signed-evidence surface when receipt signing is configured:
+JetBrains integration is pure MCP proxy wrapping, which gives you the current signed-evidence surface when receipt signing is configured:
 
 - **Mediator-signed action receipts for MCP decisions (v2.2.0).** With `flight_recorder.signing_key_path` set in the pipelock config, each proxied Junie MCP decision emits a chained Ed25519 receipt on the `mcp_stdio` transport.
 - **Cross-implementation verifier (v2.2.0).** Receipts verify byte-for-byte against a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python) using a conformance suite. The receipt format is open, not a vendor artifact.

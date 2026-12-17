@@ -3,7 +3,7 @@ title: "The Pipelock Operator Console"
 title_brand: "Pipelock"
 linkTitle: "Operator Console"
 seoTitle: "Pipelock Operator Console for AI Agents"
-subtitle: "See what your agents did, inspect the signed evidence, and read your fleet state — with a console that is honest about the limits of what it can prove."
+subtitle: "See what your agents did, inspect the signed evidence, and read your fleet state, with a console that is honest about the limits of what it can prove."
 description: "The Pipelock operator console: a read-only view over signed agent evidence, exemptions, budgets, and fleet state, with offline-verifiable proof."
 date: 2026-07-15
 lastmod: 2026-07-15
@@ -65,10 +65,10 @@ Single-session evidence viewing and offline verification are free. The console i
 
 The scorecard keeps four claims separate on purpose, because collapsing them into one word is how "audit logs" oversell themselves:
 
-- **Authentic** — the record was signed by the expected key. Verifying offline against the expected pinned public key is what makes this meaningful; a valid signature alone does not establish a trusted signer.
-- **Untampered** — the loaded hash chain is intact, so loaded records were not altered or reordered and no sequence gap was found. Tail truncation, omitted sources, and direct egress stay completeness and anchoring questions.
-- **Anchored** — whether the record was additionally committed to an external log. The scorecard reports Not anchored unless an external inclusion proof is verified, and shows that default state rather than folding it into Authentic or Untampered.
-- **Completeness** — reported as LIMITED, never COMPLETE. It covers the sessions and window Pipelock **mediated**, with gaps and standing exclusions visible.
+- **Authentic:** the record was signed by the expected key. Verifying offline against the expected pinned public key is what makes this meaningful; a valid signature alone does not establish a trusted signer.
+- **Untampered:** the loaded hash chain is intact, so loaded records were not altered or reordered and no sequence gap was found. Tail truncation, omitted sources, and direct egress stay completeness and anchoring questions.
+- **Anchored:** whether the record was additionally committed to an external log. The scorecard reports Not anchored unless an external inclusion proof is verified, and shows that default state rather than folding it into Authentic or Untampered.
+- **Completeness:** reported as LIMITED, never COMPLETE. It covers the sessions and window Pipelock **mediated**, with gaps and standing exclusions visible.
 
 That last point is the boundary that matters: Pipelock proves what it mediated, not what it never saw. If you need every path forced through the proxy, that is a deployment control (see the FAQ), not a claim the binary makes on its own.
 

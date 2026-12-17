@@ -125,10 +125,10 @@ Runtime MCP inspection does not replace pre-deploy scanning, package supply-chai
 
 ## Further reading
 
-- [MCP Security](/learn/mcp-security/) — the hub page covering taxonomy, threats, and rollout.
-- [MCP Tool Poisoning](/learn/mcp-tool-poisoning/) — definitive page on the poisoning class.
-- [OWASP MCP Top 10 coverage](/learn/owasp-mcp-top10/) — framework mapping.
-- [Shadow MCP](/learn/shadow-mcp/) — discovery and inventory of unauthorized servers.
-- [Agent Egress Control](/learn/agent-egress-control/) — broader control surface beyond MCP.
-- [Agent Firewall](/agent-firewall/) — the architectural pattern this runtime layer fits into.
+- [MCP Security](/learn/mcp-security/): the hub page covering taxonomy, threats, and rollout.
+- [MCP Tool Poisoning](/learn/mcp-tool-poisoning/): definitive page on the poisoning class.
+- [OWASP MCP Top 10 coverage](/learn/owasp-mcp-top10/): framework mapping.
+- [Shadow MCP](/learn/shadow-mcp/): discovery and inventory of unauthorized servers.
+- [Agent Egress Control](/learn/agent-egress-control/): broader control surface beyond MCP.
+- [Agent Firewall](/agent-firewall/): the architectural pattern this runtime layer fits into.
 - [Pipelock on GitHub](https://github.com/pipelab-org/pipelock)

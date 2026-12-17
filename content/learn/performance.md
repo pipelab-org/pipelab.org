@@ -26,7 +26,7 @@ The bench drives traffic against a deterministic mock backend directly and throu
 | MCP stdio (`tools/call`) | 22 µs | 0.5 ms | +0.46 ms |
 | WebSocket (100 frames) | 5.7 ms | 65 ms | +60 ms (~600 µs/frame) |
 
-SSE responses stream through Pipelock chunk-by-chunk. Direct TTFB is 152 µs; proxied TTFB is 1.33 ms — within one order of magnitude of direct, on every config including the default with response scanning fully on. Per-event DLP and prompt-injection scanning runs inline against each event; clean events flush immediately. The pre-v2.5 buffered downgrade (proxied TTFB ≈ full-stream time) is gone.
+SSE responses stream through Pipelock chunk-by-chunk. Direct TTFB is 152 µs; proxied TTFB is 1.33 ms, within one order of magnitude of direct, on every config including the default with response scanning fully on. Per-event DLP and prompt-injection scanning runs inline against each event; clean events flush immediately. The pre-v2.5 buffered downgrade (proxied TTFB ≈ full-stream time) is gone.
 
 ## Cold start
 
