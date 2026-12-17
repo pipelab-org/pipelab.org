@@ -17,7 +17,7 @@ Brand and design guidance for PipeLab and Pipelock. The live site's tokens are m
 
 - **Accent:** `#00e5a0` Pipelock teal.
 - **Background:** `#09090b` near-black ramp.
-- **Hero:** The homepage uses the interactive receipt constellation. Standard and rich branded heroes use the shared static constellation field; editorial and utility pages use the plain dark background.
+- **Hero:** The homepage uses the interactive receipt constellation. Standard and rich branded heroes use the shared static constellation field; editorial indexes keep a faint static teal and purple glow behind the header; articles and utility pages use the plain dark background.
 - **Wordmark:** mixed case, two-tone (`Pipe`-slate, brand-accent on the second syllable).
 
 ## Voice signature (always)
