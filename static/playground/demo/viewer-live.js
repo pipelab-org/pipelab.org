@@ -385,7 +385,7 @@
     if (ev.key) {
       sleft.appendChild(document.createTextNode(" · "));
       const k = el("span", null, ev.key);
-      k.style.color = "#475569";
+      k.style.color = "var(--t3)";
       sleft.appendChild(k);
     }
     foot.appendChild(sleft);
