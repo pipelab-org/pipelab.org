@@ -125,7 +125,7 @@ Tool-level RBAC works well when the server is the single enforcement point for t
 
 ## OAuth 2.1 for MCP
 
-OAuth 2.1 is the standards-based path for MCP auth. It consolidates OAuth 2.0, drops deprecated flows, and codifies patterns now considered secure by default.
+OAuth 2.1 is the standards-based path for MCP auth. It consolidates OAuth 2.0, drops deprecated flows, and makes the safer patterns the expected baseline.
 
 For MCP, OAuth 2.1 matters in four ways:
 

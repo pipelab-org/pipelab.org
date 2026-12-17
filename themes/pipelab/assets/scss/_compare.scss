@@ -17,7 +17,7 @@
 .compare-group[data-cat="inference"] { --compare-accent: #38bdf8; }
 
 .compare-article--platform,
-.compare-group[data-cat="platform"] { --compare-accent: #a78bfa; }
+.compare-group[data-cat="platform"] { --compare-accent: var(--text); }
 
 .compare-article--evidence,
 .compare-group[data-cat="evidence"] { --compare-accent: #fbbf24; }
