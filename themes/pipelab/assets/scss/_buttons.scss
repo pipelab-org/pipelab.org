@@ -6,8 +6,9 @@
   padding: 0.85rem 2rem;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: var(--fs-body);
-  font-weight: 600;
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-code);
+  font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -26,7 +27,8 @@
   }
 }
 
-.btn-ghost {
+.btn-ghost,
+.btn-secondary {
   background: transparent;
   color: var(--text);
   border: 1px solid rgba(255, 255, 255, 0.12);

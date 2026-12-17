@@ -280,7 +280,7 @@
 
 .capref-group-enforcement { --group-accent: #f59e0b; }
 .capref-group-evidence { --group-accent: #38bdf8; }
-.capref-group-coordination { --group-accent: #a78bfa; }
+.capref-group-coordination { --group-accent: var(--text); }
 
 .capref-group-intro {
   position: sticky;
@@ -382,7 +382,7 @@
 
 .capref-tier-pro,
 .capref-tier-pro-or-enterprise { border-color: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
-.capref-tier-enterprise { border-color: rgba(167, 139, 250, 0.28); color: #c4b5fd; }
+.capref-tier-enterprise { border-color: rgba(226, 232, 240, 0.28); color: var(--text); }
 .capref-tier-assess { border-color: rgba(245, 158, 11, 0.28); color: #fbbf24; }
 
 .capref-summary {
@@ -701,6 +701,11 @@
   color: var(--text);
   font: 700 0.92rem/1.35 var(--font-mono), monospace;
   text-decoration: none;
+}
+
+.capdoc-nav a.capdoc-nav-title:hover,
+.capdoc-nav a.capdoc-nav-title:focus-visible {
+  color: var(--accent);
 }
 
 .capdoc-nav section {

@@ -689,7 +689,7 @@
 
     &:nth-child(4n + 2),
     &:nth-child(4n + 3) {
-      background: rgba(124, 58, 237, .035);
+      background: rgba(255, 255, 255, .025);
     }
 
     &:hover,
@@ -1284,7 +1284,7 @@
   }
 }
 
-.pipelock-boundary-zone-untrusted { background: rgba(124, 58, 237, 0.035); }
+.pipelock-boundary-zone-untrusted { background: rgba(255, 255, 255, 0.025); }
 
 .pipelock-boundary-crossing {
   display: flex;
