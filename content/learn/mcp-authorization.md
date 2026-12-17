@@ -129,7 +129,7 @@ OAuth 2.1 is the standards-based path for MCP auth. It consolidates OAuth 2.0, d
 
 For MCP, OAuth 2.1 matters in four ways:
 
-- **PKCE for public clients.** Most MCP clients are public in the OAuth sense because the secret would ship with the binary or reside in the user's config. PKCE protects the authorization code flow against interception without a secret. OAuth 2.1 makes PKCE mandatory for public clients.
+- **PKCE for public clients.** Most MCP clients are public in the OAuth sense because the secret would ship with the binary or reside in the user's config. PKCE protects the authorization code flow against interception without a secret. OAuth 2.1 goes further and requires PKCE for every client that uses the authorization code flow, public or confidential. The only exception is a confidential client the server trusts to use the OpenID Connect nonce correctly.
 - **Token lifetime and refresh.** Short-lived access tokens with refresh tokens are the default. The agent's token expires in minutes, and a refresh token obtains a new one without user interaction. Long-lived tokens without refresh create an outsized blast radius when one leaks.
 - **Scope granularity.** A well-designed MCP server publishes specific scopes per tool (`github:read`, `github:write:issues`) rather than coarse scopes like `github` or `admin`. Agents request only the scopes they need for the current task.
 - **Token binding.** Tokens can be bound to specific servers so a token issued for server A cannot be replayed against server B. Binding techniques include `aud` claims in JWTs, mTLS-bound tokens, and DPoP. Without binding, a leaked token from one server can be presented to another that trusts the same authorization server.

@@ -218,7 +218,7 @@ Signed receipts solve one narrow problem. They do not solve several others.
 ## See also
 
 - [Pipelock action receipt spec](/learn/action-receipt-spec/): canonical schema and field reference.
-- [Agent Evidence Levels (AEL)](/learn/agent-evidence-levels/): the open standard that grades how much of an agent's evidence an outside party can verify.
+- [Agent Evidence Level (AEL)](/learn/agent-evidence-levels/): the open standard that grades how much of an agent's evidence an outside party can verify.
 - [AI Agent Data Redaction](/learn/ai-agent-data-redaction/): the v2.3 request-side redactor whose decisions also get receipts.
 - [SSE Streaming Response Scanning](/learn/sse-streaming-response-scanning/): streaming-response decisions also produce receipts with the `sse_stream` layer.
 - [Mediation envelope signing](/learn/mediation-envelope-signing/): in-flight signed metadata that complements the receipt audit trail.
