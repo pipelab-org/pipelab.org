@@ -42,6 +42,15 @@ a.hub-artifact-link:hover {
   text-underline-offset: 3px;
 }
 
+// Current links already display their component hover colors at rest.
+a[aria-current="page"]:hover,
+a.is-current:hover,
+a.is-active:hover,
+a.skip-link:hover {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 // Brand lockups brighten on hover instead of fading.
 a.nav-logo:hover,
 a.footer-brand:hover {
