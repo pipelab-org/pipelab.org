@@ -198,7 +198,7 @@ Once a contract is promoted, Pipelock enforces it live on every URL-bearing tran
 - MCP stdio subprocess wrap (`pipelock mcp proxy -- COMMAND`)
 - `mcp_tool_call` rule kind via `runtime.EvaluateMCP` on every MCP transport mode
 
-Two invariants hold across every gated transport. **Scanner block always wins over contract allow** — a `mcp_tool_call` allow rule (or any contract allow on a URL transport) cannot override a DLP, SSRF, or injection block. **Active contracts default-deny on unmatched destinations** — once a contract is promoted, requests that do not match an `http_destination` allow rule (or, for MCP, an `mcp_tool_call` allow rule) are blocked.
+Two invariants hold across every gated transport. **Scanner block always wins over contract allow.** A `mcp_tool_call` allow rule (or any contract allow on a URL transport) cannot override a DLP, SSRF, or injection block. **Active contracts default-deny on unmatched destinations.** Once a contract is promoted, requests that do not match an `http_destination` allow rule (or, for MCP, an `mcp_tool_call` allow rule) are blocked.
 
 Mode gating preserves capture-mode silence (no contract block, no shadow record) and shadow-mode would-have-blocked telemetry (allow + record). Live mode is the only mode that produces a contract block.
 

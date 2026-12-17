@@ -3,9 +3,9 @@
 {{- $first := index $methods 0 -}}
 {{- $trialUrl := "https://buy.polar.sh/polar_cl_ff23dTaTesK9RZrtU3nJqsjQJjRS3pFJCTRcR129P9L" -}}
 {{- if eq $mode "compare" }}
-**Evaluate Pipelock on your own traffic** — Install the Apache-2.0 core from source, or start the 30-day Pro trial (no card, no automatic charge) for multiple named agent profiles.
+**Evaluate Pipelock on your own traffic.** Install the Apache-2.0 core from source, or start the 30-day Pro trial (no card, no automatic charge) for multiple named agent profiles.
 {{- else }}
-**Run Pipelock locally** — Start with the pinned source build below, or pick Docker, Helm, Homebrew, or a signed release binary.
+**Run Pipelock locally.** Start with the pinned source build below, or pick Docker, Helm, Homebrew, or a signed release binary.
 {{- end }}
 
 ```bash

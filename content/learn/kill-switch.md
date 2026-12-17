@@ -27,7 +27,7 @@ The kill switch controller composes six independent activation sources. Any sing
 | Conductor remote kill | The fleet control plane orders a stop (enterprise follower runtime) |
 | Conductor stale bundle | A follower's policy bundle goes stale past its freshness window (enterprise follower runtime) |
 
-One heads-up that surprises people: `enabled` is a *source*, not a subsystem switch. Setting `enabled: true` in config does not "turn the feature on for later" — it activates the kill switch immediately. To arm the API, signal, and sentinel sources without stopping traffic, leave `enabled: false`.
+One heads-up that surprises people: `enabled` is a *source*, not a subsystem switch. Setting `enabled: true` in config does not "turn the feature on for later". It activates the kill switch immediately. To arm the API, signal, and sentinel sources without stopping traffic, leave `enabled: false`.
 
 Kill-switch runtime activation state survives config hot reloads, so a reload cannot silently clear an active stop.
 

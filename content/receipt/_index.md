@@ -27,4 +27,4 @@ The in-toto v0.1 predicate schema is published at
 
 ## Sample receipts
 
-- [`rcpt-conformance-allow-write`](/receipt/rcpt-conformance-allow-write/) — allow verdict on outbound write to `api.example.com`
+- [`rcpt-conformance-allow-write`](/receipt/rcpt-conformance-allow-write/): allow verdict on outbound write to `api.example.com`

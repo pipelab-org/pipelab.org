@@ -36,7 +36,7 @@ Pipelock wraps your VS Code MCP servers through a scanning proxy. Every tool cal
 
 ## What's new in recent releases
 
-VS Code integration is pure MCP proxy wrapping, which unlocks the current signed-evidence surface when receipt signing is configured:
+VS Code integration is pure MCP proxy wrapping, which gives you the current signed-evidence surface when receipt signing is configured:
 
 - **Mediator-signed action receipts for MCP decisions (v2.2.0).** With `flight_recorder.signing_key_path` set in the pipelock config, each proxied MCP decision emits a chained Ed25519 receipt on the `mcp_stdio` transport for stdio-wrapped servers, and on `mcp_http_upstream` / `mcp_http_listener` for HTTP-backed servers.
 - **RFC 9421 mediation envelope signing (v2.2.0).** HTTP/SSE servers get an Ed25519 `Pipelock-Mediation` header on every proxied request, with a canonical policy hash that downstream services can verify before trusting.

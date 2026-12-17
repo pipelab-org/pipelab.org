@@ -57,7 +57,7 @@ Three properties separate Pipelock evidence from vendor logs:
 
 The deploying operator holds the signing key, so a receipt proves what the boundary decided and that the keyholder signed it, not that the operator is honest. Operator-independent evidence requires external transparency-log anchoring with `pipelock anchor receipts --backend rekor` and pinned Rekor log keys; the local anchor backend is not operator-independent.
 
-**Capability separation.** Pipelock is designed to sit between the agent and the systems it touches. In a capability-separated deployment, downstream credentials stay outside the agent process and Pipelock's enforcement decisions happen before the action reaches the target. The agent did not attest to itself; a mediator outside the agent trust boundary produced the record. This separation is what makes the evidence procurement-grade — not just operational telemetry.
+**Capability separation.** Pipelock is designed to sit between the agent and the systems it touches. In a capability-separated deployment, downstream credentials stay outside the agent process and Pipelock's enforcement decisions happen before the action reaches the target. The agent did not attest to itself; a mediator outside the agent trust boundary produced the record. This separation is what makes the evidence procurement-grade, not just operational telemetry.
 
 ## EU AI Act Article 12 mapping
 
