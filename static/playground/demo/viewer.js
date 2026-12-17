@@ -144,7 +144,7 @@ function buildDecisions() {
     const foot = el("div", "sig-foot");
     const sleft = el("span", "signed-inline"); sleft.appendChild(signSvg(d.color));
     sleft.appendChild(document.createTextNode(" signed · ")); sleft.appendChild(el("span", null, d.signer));
-    sleft.appendChild(document.createTextNode(" · ")); const k = el("span", null, d.key); k.style.color = "#475569"; sleft.appendChild(k);
+    sleft.appendChild(document.createTextNode(" · ")); const k = el("span", null, d.key); k.style.color = "var(--t3)"; sleft.appendChild(k);
     foot.appendChild(sleft);
     if (d.envelope) {
       const btn = el("button", "expand-btn", "view signed receipt"); btn.setAttribute("aria-expanded", "false");
