@@ -26,11 +26,38 @@ main {
 a {
   color: var(--accent);
   text-decoration: none;
-  transition: opacity 0.2s;
 
-  &:hover {
-    opacity: 0.8;
+  // Plain text links get an underline on hover. Fading the link with
+  // opacity also faded any dim text inside it below the contrast floor.
+  // Classed links (cards, buttons, tabs) carry their own hover state.
+  &:not([class]):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
+}
+
+// Classed links that read as inline text take the same underline.
+a.hub-artifact-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// Current links already display their component hover colors at rest.
+a[aria-current="page"]:hover,
+a.is-current:hover,
+a.is-active:hover,
+a.skip-link:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+
+  @media (forced-colors: active) {
+    text-decoration: underline;
+  }
+}
+
+// Brand lockups brighten on hover instead of fading.
+a.nav-logo:hover,
+a.footer-brand:hover {
+  filter: brightness(1.2);
 }
 
 img {

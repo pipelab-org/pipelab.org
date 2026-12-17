@@ -314,7 +314,7 @@
   }
 
   .assess-twoq-card-audit {
-    border-left: 2px solid rgba(124, 58, 237, 0.45);
+    border-left: 2px solid rgba(226, 232, 240, 0.45);
   }
 
   .assess-twoq-card-assess {
@@ -549,7 +549,7 @@
   }
 
   .assess-lane-audit {
-    border-top: 2px solid rgba(124, 58, 237, 0.45);
+    border-top: 2px solid rgba(226, 232, 240, 0.45);
   }
 
   .assess-lane-assess {
@@ -576,8 +576,8 @@
   }
 
   .assess-lane-audit .assess-lane-tag-dot {
-    background: #7c3aed;
-    box-shadow: 0 0 8px rgba(124, 58, 237, 0.6);
+    background: var(--text);
+    box-shadow: 0 0 8px rgba(226, 232, 240, 0.35);
   }
 
   .assess-lane-assess .assess-lane-tag-dot {
@@ -805,7 +805,7 @@
     margin: 0;
   }
 
-  .assess-demo-ribbon-audit { color: #c4b5fd; }
+  .assess-demo-ribbon-audit { color: var(--text); }
   .assess-demo-ribbon-assess { color: var(--accent); }
   .assess-demo-ribbon-summary { color: var(--text-dim); }
 
@@ -816,7 +816,7 @@
     display: inline-block;
   }
 
-  .assess-demo-ribbon-audit .assess-demo-ribbon-dot { background: #7c3aed; }
+  .assess-demo-ribbon-audit .assess-demo-ribbon-dot { background: var(--text); }
   .assess-demo-ribbon-assess .assess-demo-ribbon-dot { background: var(--accent); }
   .assess-demo-ribbon-summary .assess-demo-ribbon-dot { background: var(--text-dim); }
 
@@ -1074,7 +1074,7 @@
   }
 
   .assess-term-audit {
-    border-top: 2px solid rgba(124, 58, 237, 0.45);
+    border-top: 2px solid rgba(226, 232, 240, 0.45);
   }
 
   .assess-term-assess {
@@ -1120,8 +1120,8 @@
   }
 
   .assess-term-tag-audit {
-    color: #c4b5fd;
-    border-color: rgba(124, 58, 237, 0.40);
+    color: var(--text);
+    border-color: rgba(226, 232, 240, 0.40);
   }
 
   .assess-term-tag-assess {
@@ -1229,6 +1229,13 @@
     color: var(--text-muted);
     background: rgba(255, 255, 255, 0.02);
     text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--accent);
+      color: var(--text);
+    }
   }
 
   // ── Bottom CTA ────────────────────────────────────────────

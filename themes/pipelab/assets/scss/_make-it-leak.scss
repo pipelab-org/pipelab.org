@@ -761,6 +761,7 @@
   padding: 0.75rem 1rem;
   border-radius: 8px;
   text-decoration: none;
+  font-family: var(--font-mono), monospace;
   font-size: var(--fs-code);
   font-weight: 700;
 }
@@ -768,6 +769,11 @@
 .mil-button-primary {
   color: #09090b;
   background: var(--accent);
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 0 20px var(--accent-dim);
+  }
 }
 
 .mil-os-links {
