@@ -162,7 +162,7 @@ p {
 }
 
 a { color: var(--accent); text-decoration: none; transition: opacity var(--t-base); }
-a:hover { opacity: 0.8; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 small, .meta {
   font-size: var(--fs-caption);

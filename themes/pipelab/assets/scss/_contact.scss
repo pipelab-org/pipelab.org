@@ -539,7 +539,7 @@
       color: var(--accent);
       text-decoration: none;
 
-      &:hover { opacity: 0.8; }
+      &:hover { text-decoration: underline; text-underline-offset: 3px; }
     }
   }
 
@@ -579,7 +579,7 @@
       color: var(--accent);
       text-decoration: none;
 
-      &:hover { opacity: 0.8; }
+      &:hover { text-decoration: underline; text-underline-offset: 3px; }
     }
   }
 

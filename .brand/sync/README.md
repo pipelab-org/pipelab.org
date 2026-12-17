@@ -25,7 +25,7 @@ Compare proposed token changes with the live theme and explain their effect in t
 - `$bg: #09090b` and `$bg-elevated: #0e0e11` (near-black ramp)
 - `$purple: #7c3aed` (hero radial companion only)
 - Wordmark stays two-tone (`Pipe`-slate, brand-accent on the second syllable)
-- The homepage uses the interactive receipt constellation. Standard and rich branded heroes use the shared static constellation field; editorial and utility pages use the plain dark background.
+- The homepage uses the interactive receipt constellation. Standard and rich branded heroes use the shared static constellation field; editorial indexes keep a faint static teal and purple glow behind the header; articles and utility pages use the plain dark background.
 
 ## Checking reference updates
 
