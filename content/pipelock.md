@@ -94,7 +94,7 @@ faq:
         <span class="product-runbook-index" aria-hidden="true">03</span>
         <div class="product-runbook-copy">
           <h3>Verify a receipt</h3>
-          <p>Configure receipt signing for your own traffic, or use the <a href="/playground/replay/">public replay archive</a> to verify one now.</p>
+          <p><a href="/learn/verify-a-receipt/#your-own-run">Get and verify a receipt from your own run</a>, or use the <a href="/playground/replay/">public replay archive</a> to verify one now.</p>
         </div>
         <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy data-copy-source="pipelock_verify" data-copy-placement="pipelock-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt receipt.json --key signer.pub</span></button></div>
       </li>

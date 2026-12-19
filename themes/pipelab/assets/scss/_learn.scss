@@ -333,6 +333,12 @@
     overflow-wrap: anywhere;
   }
 
+  // Heading links (table of contents and links from other pages) land below
+  // the sticky site header instead of underneath it.
+  h2[id], h3[id] {
+    scroll-margin-top: 5rem;
+  }
+
   // Visual numbered prefix on h2s. The prefix is a CSS counter,
   // so it stays out of Markdown mirrors, RSS, JSON-LD, and copied text.
   h2 {

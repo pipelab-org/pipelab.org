@@ -263,6 +263,14 @@
   .inst-term-body {
     width: 100%;
     text-align: left;
+    // Runbook commands are shell lines that can break at spaces, so wrap them
+    // instead of hiding the end of a long command behind a horizontal scroll.
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .inst-term-body + .inst-term-body {
+    border-top: 1px solid var(--border);
   }
 }
 
