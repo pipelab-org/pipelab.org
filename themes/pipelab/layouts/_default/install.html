@@ -39,7 +39,7 @@
         </div>
         <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy data-copy-kind="install" data-copy-source="install_hero" data-copy-placement="install-hero" data-copy-value="{{ $first.id }}" aria-label="Copy the install command"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
         <div class="inst-term-body inst-term-binary" id="inst-term-binary" hidden>
-          <p>Signed Linux, macOS, and Windows releases include checksums and provenance. Under Assets, download <code>pipelock_{{ $version }}_linux_amd64.tar.gz</code> for most Linux PCs, or swap the ending for <code>linux_arm64</code>, <code>darwin_arm64</code> (Apple silicon Mac) or <code>darwin_amd64</code> (Intel Mac). <code>pipelock-verifier</code> is a separate verify-only tool. In the folder you downloaded it to, run <code>tar -xzf</code> plus the file name, then <code>sudo mv pipelock /usr/local/bin/</code> so <code>pipelock</code> works from any folder.</p>
+          <p>Signed Linux, macOS, and Windows releases include checksums and provenance. Under Assets, download <code>pipelock_{{ $version }}_linux_amd64.tar.gz</code> for most Linux PCs, or swap the ending for <code>linux_arm64</code>, <code>darwin_arm64</code> (Apple silicon Mac) or <code>darwin_amd64</code> (Intel Mac). <code>pipelock-verifier</code> is a separate verify-only tool. In the folder you downloaded it to, run <code>tar -xzf pipelock_{{ $version }}_linux_amd64.tar.gz</code> (with your file's name), then <code>sudo mv pipelock /usr/local/bin/</code> so <code>pipelock</code> works from any folder.</p>
           <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
              data-event="install_releases_click" data-event-placement="install-hero">Download v{{ $version }} &rarr;</a>
         </div>
@@ -75,7 +75,7 @@
         <span class="product-runbook-index" aria-hidden="true">01</span>
         <div class="product-runbook-copy">
           <h3>Make a config and a signing key</h3>
-          <p>Writes <code>pipelock.yaml</code>, a <code>keys</code> folder and a <code>recorder</code> folder here. <code>--no-auditor</code> skips a background check timer a trial folder doesn't need.</p>
+          <p>Writes <code>pipelock.yaml</code> and a <code>keys</code> folder here. Receipts go in a <code>recorder</code> folder once Pipelock runs. <code>--no-auditor</code> skips a background check timer a trial folder doesn't need.</p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_init" data-copy-placement="install-runbook" aria-label="Copy: pipelock init"><span class="prompt">$ </span><span class="cmd-text">pipelock init --output ./pipelock.yaml --no-auditor</span></button></div>
       </li>
@@ -83,7 +83,7 @@
         <span class="product-runbook-index" aria-hidden="true">02</span>
         <div class="product-runbook-copy">
           <h3>Send one harmless request</h3>
-          <p>Start Pipelock, then fetch example.com through it from a second terminal in the same folder. The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.</p>
+          <p>Start Pipelock. A few <code>WARNING</code> lines at startup are expected for this trial; it's ready once it prints <code>pipelock started</code>. Then fetch example.com through it from a second terminal in the same folder. The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.</p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_run" data-copy-placement="install-runbook" aria-label="Copy: pipelock run"><span class="prompt">$ </span><span class="cmd-text">pipelock run --config ./pipelock.yaml</span></button><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_fetch" data-copy-placement="install-runbook" aria-label="Copy: fetch example.com through Pipelock"><span class="prompt">$ </span><span class="cmd-text">curl "http://127.0.0.1:8888/fetch?url=https://example.com/"</span></button></div>
       </li>
@@ -91,7 +91,7 @@
         <span class="product-runbook-index" aria-hidden="true">03</span>
         <div class="product-runbook-copy">
           <h3>Verify your own receipt</h3>
-          <p>Checks every signed record against the public key your own <code>init</code> made. It worked if the output shows <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run, then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code> line. <code>echo $?</code> right after prints <code>0</code>. <a href="/learn/verify-a-receipt/#your-own-run">What the output means &rarr;</a></p>
+          <p>Checks every signed record against the public key your own <code>init</code> made. It worked if the output shows <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run, then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code> line. <code>echo $?</code> right after prints <code>0</code>. <a href="/learn/verify-a-receipt/#your-own-run">What the output means and how to see your request &rarr;</a></p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_verify" data-copy-placement="install-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt --chain ./recorder --whole-recorder --key ./keys/flight-recorder-signing.key.pub</span></button></div>
       </li>

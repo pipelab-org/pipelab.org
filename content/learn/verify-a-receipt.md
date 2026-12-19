@@ -59,7 +59,7 @@ This writes `pipelock.yaml` and a `keys` folder here. `keys/flight-recorder-sign
 pipelock run --config ./pipelock.yaml
 ```
 
-If it says the address is already in use, another program has port 8888. Add `--listen 127.0.0.1:8899` to the command and use 8899 in the next step.
+Pipelock prints a few `WARNING` lines while it starts. For this trial they're expected and you can leave the settings alone. It's ready once it prints `pipelock started`. If it says the address is already in use, another program has port 8888. Add `--listen 127.0.0.1:8899` to the command and use 8899 in the next step.
 
 4. In a second terminal in the same folder, send one harmless request through Pipelock:
 
@@ -78,7 +78,7 @@ pipelock verify-receipt --chain ./recorder --whole-recorder --key ./keys/flight-
 echo "exit: $?"
 ```
 
-It worked if each run shows `CHAIN VALID` and `Seal: sealed`, the report ends with `RESTART CONTINUITY OK`, and the exit code is `0`. A passing run, trimmed:
+It worked if each run shows `CHAIN VALID` and `Seal: sealed`, the report includes `RESTART CONTINUITY OK` near the end, and the exit code is `0`. A passing run, trimmed:
 
 ```text
 WHOLE-RECORDER: ./recorder (session proxy.run.a1b9b1c8...)
@@ -102,7 +102,7 @@ The check fails when a record changed after signing or a different key signed it
 pipelock evidence view --receipt-dir ./recorder --trusted-signer file=./keys/flight-recorder-signing.key.pub --out my-receipts.html
 ```
 
-The report says `4/4 signatures verify against trusted key` and lists your `GET` to `https://example.com` with its allow decision. It shows one run. If you started Pipelock more than once, such as a start that hit a busy port, it prints a note naming the run it picked. When your request isn't in it, add `--session` with the run name from step 6 that shows 4 receipts, for example `--session proxy.run.a1b9b1c84610cb2452bc89fce8a26a29`.
+The report shows one run. If you started Pipelock once, it says `4/4 signatures verify against trusted key` and its decision detail lists your `GET` to `https://example.com` with an allow verdict. If you started Pipelock more than once, such as a start that hit a busy port, it prints a note naming the run it picked; the Pipelock Pro console that note mentions isn't needed here. When your request isn't in the report, add `--session` with the run name from step 6 that shows 4 receipts, for example `--session proxy.run.a1b9b1c84610cb2452bc89fce8a26a29`.
 
 You can also check the run in the [browser verifier](/verify/). Choose the `evidence-proxy.run.<id>-0.jsonl` file from the `recorder` folder and paste the contents of `keys/flight-recorder-signing.key.pub` as the trusted public key. A pass shows `CHAIN VALID` and `TRUST: pinned key`. The browser checks the signed action receipts in that one file; the command in step 6 checks the whole recorder.
 
