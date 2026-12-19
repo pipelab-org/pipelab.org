@@ -222,7 +222,18 @@
   gap: 1.5rem;
   padding-block: 1rem;
 
+  > div { min-width: 0; }
+
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0.8rem 0;
+  }
+
+  p + p { margin-top: 0.8rem; }
+
   p {
+    overflow-wrap: anywhere;
     max-width: 27rem;
     margin: 0;
   }

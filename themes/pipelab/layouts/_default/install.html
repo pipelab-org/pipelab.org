@@ -39,7 +39,15 @@
         </div>
         <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy data-copy-kind="install" data-copy-source="install_hero" data-copy-placement="install-hero" data-copy-value="{{ $first.id }}" aria-label="Copy the install command"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
         <div class="inst-term-body inst-term-binary" id="inst-term-binary" hidden>
-          <p>Signed Linux, macOS, and Windows releases include checksums and provenance. Under Assets, download <code>pipelock_{{ $version }}_linux_amd64.tar.gz</code> for most Linux PCs, or swap the ending for <code>linux_arm64</code>, <code>darwin_arm64</code> (Apple silicon Mac) or <code>darwin_amd64</code> (Intel Mac). <code>pipelock-verifier</code> is a separate verify-only tool. In the folder you downloaded it to, run <code>tar -xzf pipelock_{{ $version }}_linux_amd64.tar.gz</code> (with your file's name), then <code>sudo mv pipelock /usr/local/bin/</code> so <code>pipelock</code> works from any folder.</p>
+          <div>
+            <p>Under Assets, choose <code>pipelock_{{ $version }}_linux_amd64.tar.gz</code> for most Linux PCs. If <code>uname -m</code> prints <code>aarch64</code>, use <code>linux_arm64</code> instead. Mac archives use <code>darwin_arm64</code> (Apple silicon) or <code>darwin_amd64</code> (Intel). Windows uses a ZIP. Choose <code>pipelock</code> to make receipts. The separate <code>pipelock-verifier</code> checks existing evidence.</p>
+            <p>For the Linux trial, open a terminal in the download folder. Use the filename you downloaded. These commands put Pipelock in a fresh folder for this terminal only.</p>
+            <pre><code>trial=$(mktemp -d) &amp;&amp;
+tar -xzf pipelock_{{ $version }}_linux_amd64.tar.gz -C "$trial" pipelock &amp;&amp;
+export PATH="$trial:$PATH" &amp;&amp;
+pipelock --version</code></pre>
+            <p>Check for <code>{{ $version }}</code> before continuing in this terminal. If a command fails, stop here and check the filename and folder.</p>
+          </div>
           <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
              data-event="install_releases_click" data-event-placement="install-hero">Download v{{ $version }} &rarr;</a>
         </div>
@@ -67,7 +75,7 @@
         <p class="product-band-kicker">First receipt</p>
         <h2 class="product-band-title" id="install-runbook-title">From install to your own signed receipt</h2>
       </div>
-      <p class="product-band-lead">Open a terminal in a new empty folder and run these in order. You'll make a signing key, send one harmless request through Pipelock, and check the signed receipt it wrote. No agent needed yet.</p>
+      <p class="product-band-lead">Use a local Pipelock binary and curl on Linux. Docker and Helm alone won’t put the command in your terminal. Run <code>mkdir my-first-receipt &amp;&amp; cd my-first-receipt</code> in the same terminal. If the folder already exists, choose a new name. You'll make a signing key, send one harmless request through Pipelock, and check the signed receipt it wrote. No agent needed yet.</p>
     </div>
 
     <ol class="product-runbook">
@@ -83,7 +91,7 @@
         <span class="product-runbook-index" aria-hidden="true">02</span>
         <div class="product-runbook-copy">
           <h3>Send one harmless request</h3>
-          <p>Start Pipelock. A few <code>WARNING</code> lines at startup are expected for this trial; it's ready once it prints <code>pipelock started</code>. Then fetch example.com through it from a second terminal in the same folder. The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.</p>
+          <p>Start Pipelock. Wait for <code>pipelock started</code>. Then fetch example.com through it from a second terminal. The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.</p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_run" data-copy-placement="install-runbook" aria-label="Copy: pipelock run"><span class="prompt">$ </span><span class="cmd-text">pipelock run --config ./pipelock.yaml</span></button><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_fetch" data-copy-placement="install-runbook" aria-label="Copy: fetch example.com through Pipelock"><span class="prompt">$ </span><span class="cmd-text">curl "http://127.0.0.1:8888/fetch?url=https://example.com/"</span></button></div>
       </li>
@@ -91,7 +99,7 @@
         <span class="product-runbook-index" aria-hidden="true">03</span>
         <div class="product-runbook-copy">
           <h3>Verify your own receipt</h3>
-          <p>Checks every signed record against the public key your own <code>init</code> made. It worked if the output shows <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run, then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code> line. <code>echo $?</code> right after prints <code>0</code>. <a href="/learn/verify-a-receipt/#your-own-run">What the output means and how to see your request &rarr;</a></p>
+          <p>Checks every signed record against the public key your own <code>init</code> made. The signatures and seals check out if you see <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run, then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code> line. <code>echo $?</code> right after prints <code>0</code>. <a href="/learn/verify-a-receipt/#your-own-run">Check that your report lists the example.com request &rarr;</a></p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_verify" data-copy-placement="install-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt --chain ./recorder --whole-recorder --key ./keys/flight-recorder-signing.key.pub</span></button></div>
       </li>
@@ -99,7 +107,7 @@
         <span class="product-runbook-index" aria-hidden="true">04</span>
         <div class="product-runbook-copy">
           <h3>Put it in front of your agent</h3>
-          <p>For Claude Code, this adds a Pipelock hook that checks tool calls before they run. Hook checks don't write receipts. Receipts come from traffic sent through the proxy or a wrapped MCP server. <a href="/learn/claude-code-security/">Claude Code guide &rarr;</a> <a href="/learn/mcp-proxy/">MCP proxy guide &rarr;</a></p>
+          <p>For ongoing use, install Pipelock in a permanent location first. For Claude Code, this adds a Pipelock hook that checks tool calls before they run. Hook checks don't write receipts. Receipts come from traffic sent through the proxy or a wrapped MCP server. <a href="/learn/claude-code-security/">Claude Code guide &rarr;</a> <a href="/learn/mcp-proxy/">MCP proxy guide &rarr;</a></p>
         </div>
         <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_claude" data-copy-placement="install-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
       </li>
