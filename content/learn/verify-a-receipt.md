@@ -6,7 +6,7 @@ seoTitle: "Verify a Pipelock Receipt: Signed Evidence Demo"
 subtitle: "Receipts or it didn't happen. Pull a signed receipt from the public conformance corpus, run the verifier, watch it pass. Tamper one byte, watch it fail."
 description: "Verify Pipelock Ed25519 action receipts with Go, TypeScript, Rust, or Python verifier CLIs against the public conformance corpus."
 date: 2026-05-21
-lastmod: 2026-10-14
+lastmod: 2026-12-19
 learn_cat: operator
 level: intro
 tags:
@@ -29,15 +29,88 @@ faq:
     a: "Each fixture has a stable `fixture_id` and an `.expect.json` that pins the exact verdict and `reject_reason`. Adding new fixtures does not change the verdict on existing ones. The corpus is versioned at `receipts/v0/`; if the receipt envelope itself ever changes in a way that breaks v0 verifiers, the new corpus will live at `receipts/v1/` next to v0, not on top of it."
 ---
 
-Pipelock writes a signed receipt every time it adjudicates an outbound agent
-action. Receipts compose into a hash-chained file an auditor or CI runner can
+Pipelock can record a signed receipt for a request sent through its proxy. Receipts compose into a hash-chained file an auditor or CI runner can
 read without trusting any vendor dashboard. This page is the shortest path
 from zero to "I ran the verifier, it passed, I tampered one byte, it failed."
 
 The fixtures here come from the public conformance corpus that verifier
 authors and Audit Packet producers can test against. There is no vendor-only
-verification path: every command below runs on public fixtures with a public
-test key.
+verification path: the sample commands run on public fixtures with a public
+test key. To check a receipt for a request you made yourself, start with [your own run](#your-own-run).
+
+## Verify a receipt from your own run {#your-own-run}
+
+These steps give you a signed receipt for a request you send yourself, then check it against a key you made yourself. You need the `pipelock` binary and `curl`, and no agent. The commands were checked on Linux.
+
+1. On the [install page](/install/), choose Binary and follow the Linux trial instructions. Keep that terminal open. If you already have the local command, check it with `pipelock --version`.
+
+2. In that terminal, make a new folder. If the name is taken, use a different name. Run the second command only after the first succeeds.
+
+```bash
+mkdir my-first-receipt && cd my-first-receipt
+pipelock init --output ./pipelock.yaml --no-auditor
+```
+
+This writes `pipelock.yaml` and a `keys` folder here. `keys/flight-recorder-signing.key.pub` is the public key you'll check against. `keys/flight-recorder-signing.key` is the private signing key, so keep it to yourself. `--no-auditor` skips the background check timer that `init` otherwise installs on Linux, which a trial folder doesn't need.
+
+3. Start Pipelock and leave it running:
+
+```bash
+pipelock run --config ./pipelock.yaml
+```
+
+You may see warnings during startup. Wait for `pipelock started`. If it says the address is already in use, another program has port 8888. Add `--listen 127.0.0.1:8899` to the command and use 8899 in the next step.
+
+4. In a second terminal, send one harmless request through Pipelock:
+
+```bash
+curl "http://127.0.0.1:8888/fetch?url=https://example.com/"
+```
+
+The reply is a short JSON document that includes `"title":"Example Domain"` and `"blocked":false`.
+
+5. Go back to the first terminal and press Ctrl+C. Pipelock prints `Pipelock stopped.` and seals the record of that run. Receipts are now in a `recorder` folder next to `pipelock.yaml`.
+
+6. Check everything Pipelock recorded against your key:
+
+```bash
+pipelock verify-receipt --chain ./recorder --whole-recorder --key ./keys/flight-recorder-signing.key.pub
+echo "exit: $?"
+```
+
+It worked if each run shows `CHAIN VALID` and `Seal: sealed`, the report includes `RESTART CONTINUITY OK` near the end, and the exit code is `0`. A passing run, trimmed:
+
+```text
+WHOLE-RECORDER: ./recorder (session proxy.run.a1b9b1c8...)
+  Mode:      whole-recorder
+CHAIN VALID: ./recorder (session proxy.run.a1b9b1c8...)
+  Receipts:  4
+  Signer:    d5a27dacaf7c...
+  Receipts:  4 receipts verified
+  Seal:      sealed at seq 3
+RESTART CONTINUITY OK: base "proxy": 1 chain(s), 0 linked, 1 unlinked, 0 link finding(s)
+exit: 0
+```
+
+The `Limit:` lines and `Containment: UNKNOWN` show up on every run. They list what a signature can't prove, such as whether an agent could have sent traffic around Pipelock. They aren't failures. If a run shows `INCOMPLETE`, wait for `Pipelock stopped.` and check again. If it never stopped cleanly, start a new trial in an empty folder.
+
+The separate `pipelock-verifier chain` command can report `VALID PREFIX, END UNPROVEN` (exit 3) even after a clean stop. It looks at only part of what the recorder holds, and it cannot confirm where the chain ends. Use the full command in step 6 to check the whole recorder and its seal.
+
+Four receipts for one request is normal: Pipelock also signs the session's start, heartbeats and its close. Even an attempt that stopped because the port was busy can leave a separate signed run.
+
+The check fails when a record changed after signing or a different key signed it. A wrong key prints `is not in the trusted set` and `RESTART CONTINUITY FAILED`, and the exit code isn't `0`.
+
+7. To see the receipt for your request, write a report and open `my-receipts.html` in a browser:
+
+```bash
+pipelock evidence view --receipt-dir ./recorder --trusted-signer file=./keys/flight-recorder-signing.key.pub --out my-receipts.html
+```
+
+The report shows one run. Look for the trusted signature count (for example, `4/4 signatures verify against trusted key`) and a decision for your `GET` to `https://example.com` with an allow verdict. A sealed run alone does not tell you whether that request happened. The count varies because Pipelock signs periodic heartbeats. If you started Pipelock more than once, such as a start that hit a busy port, the command names the run it picked. You can use the same free command to see another run. When your request isn't in the report, add `--session` with another full run name from step 6, for example `--session proxy.run.a1b9b1c84610cb2452bc89fce8a26a29`.
+
+You can also check the run in the [browser verifier](/verify/). Choose the `evidence-proxy.run.<id>-0.jsonl` file from the `recorder` folder and paste the contents of `keys/flight-recorder-signing.key.pub` as the trusted public key. A pass shows `CHAIN VALID` and `TRUST: pinned key`. The browser checks the signed action receipts in that one file; the command in step 6 checks the whole recorder.
+
+You made `flight-recorder-signing.key.pub` with your own `init` before sending the request, so you know whose key it is. Every receipt also carries its signer's key inside it, and checking a receipt against that embedded key only shows the receipt agrees with itself. For someone else's receipts, get their public key from them through a channel you already trust.
 
 ## v3.7 completeness checks
 

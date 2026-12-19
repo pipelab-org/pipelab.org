@@ -222,7 +222,18 @@
   gap: 1.5rem;
   padding-block: 1rem;
 
+  > div { min-width: 0; }
+
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0.8rem 0;
+  }
+
+  p + p { margin-top: 0.8rem; }
+
   p {
+    overflow-wrap: anywhere;
     max-width: 27rem;
     margin: 0;
   }
@@ -263,6 +274,14 @@
   .inst-term-body {
     width: 100%;
     text-align: left;
+    // Runbook commands are shell lines that can break at spaces, so wrap them
+    // instead of hiding the end of a long command behind a horizontal scroll.
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .inst-term-body + .inst-term-body {
+    border-top: 1px solid var(--border);
   }
 }
 
