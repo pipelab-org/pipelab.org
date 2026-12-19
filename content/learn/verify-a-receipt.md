@@ -94,7 +94,7 @@ exit: 0
 
 The `Limit:` lines and `Containment: UNKNOWN` show up on every run. They list what a signature can't prove, such as whether an agent could have sent traffic around Pipelock. They aren't failures. If a run shows `INCOMPLETE`, wait for `Pipelock stopped.` and check again. If it never stopped cleanly, start a new trial in an empty folder.
 
-The separate `pipelock-verifier chain` command can report `VALID PREFIX, END UNPROVEN` (exit 3) even after a clean stop. It checked the receipts but could not confirm the end of the chain. Use the full command in step 6 to check the recorder seal.
+The separate `pipelock-verifier chain` command can report `VALID PREFIX, END UNPROVEN` (exit 3) even after a clean stop. It looks at only part of what the recorder holds, and it cannot confirm where the chain ends. Use the full command in step 6 to check the whole recorder and its seal.
 
 Four receipts for one request is normal: Pipelock also signs the session's start, heartbeats and its close. Even an attempt that stopped because the port was busy can leave a separate signed run.
 
