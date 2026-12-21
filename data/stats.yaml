@@ -2,24 +2,24 @@
 # Live count is applied client-side from the public GitHub API and
 # revalidated on every page load. Snapshot 928 on 2026-10-14.
 stars: 928
-direct_deps: 26
-# Product metrics are a dated snapshot from Pipelock main. GitHub stars are
+direct_deps: 29
+# Product metrics are a dated snapshot from Pipelock v3.9.0. GitHub stars are
 # refreshed client-side; the committed stars value above is only a fallback.
 product_source_repository: "https://github.com/pipelab-org/pipelock"
-product_source_commit: "47c14c59b14f835f53971d22941b556f44f2baa0"
-product_verified_date: "2026-10-14"
-dlp_patterns: 65
+product_source_commit: "c502ad059fba99532c4cf1c76fdec435f280872d"
+product_verified_date: "2026-12-21"
+dlp_patterns: 74
 simulate_scenarios: 30
 presets: 7
-# Defaults().ResponseScanning.Patterns at v3.7.1, not a count of all possible
+# Defaults().ResponseScanning.Patterns at v3.9.0, not a count of all possible
 # prompt injections. Count the named entries in internal/config/defaults.go
-# lines 420-478 (the same slice counted by internal/config/stats_test.go).
-response_patterns: 34
-response_patterns_source_tag: "v3.7.1"
-response_patterns_source_commit: "d6bb0003c1dac00d3b2df8dd1eb1a51ed8cecd6a"
+# (the same slice counted by internal/config/stats_test.go).
+response_patterns: 32
+response_patterns_source_tag: "v3.9.0"
+response_patterns_source_commit: "c502ad059fba99532c4cf1c76fdec435f280872d"
 response_patterns_source_path: "internal/config/defaults.go"
-# Published GitHub releases observed on 2026-10-16, including v3.7.0.
-releases: 51
+# Published GitHub releases observed on 2026-12-21, including v3.9.0.
+releases: 54
 # Committed Agent Egress Bench snapshot. Deliberately updated by PR, never by a
 # build-time network fetch. The pin tracks the v0.1.1 release commit.
 # Provenance is the bench_source_commit and

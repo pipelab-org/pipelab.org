@@ -32,7 +32,7 @@
            href="{{ $releasePostURL }}"
            data-event="release_click" data-event-placement="hero-eyebrow">
           <span class="hp-chip-dot" aria-hidden="true"></span>
-          v{{ $version }} · parallel receipts + filesystem grants
+          v{{ $version }} · parent proxy + agent control file protection
         </a>
         <a class="hp-chip hp-chip-cncf"
            href="https://landscape.cncf.io/?item=provisioning--security-compliance--pipelock"
@@ -47,7 +47,7 @@
       </h1>
 
       <p class="hp-lead">
-        Pipelock mediates MCP, HTTP, and WebSocket traffic at the agent boundary, wraps stdio MCP servers, and emits <a class="link" href="/learn/agent-action-receipts/">signed action receipts</a> any third party can <a class="link" href="/learn/verify-a-receipt/">verify offline</a> when receipt signing is configured.
+        Pipelock mediates MCP, HTTP, and WebSocket traffic routed through it, wraps stdio MCP servers, and emits <a class="link" href="/learn/agent-action-receipts/">signed action receipts</a> anyone can <a class="link" href="/learn/verify-a-receipt/">verify offline</a> against your public key when receipt signing is configured.
       </p>
 
       <div class="hp-cta-row">

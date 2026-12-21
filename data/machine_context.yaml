@@ -1,7 +1,9 @@
 release:
-  minor: "3.8"
-  summary: "reports reload results, flags unconfirmed MCP wrappers, moves metrics to their own listener, and ships images under ghcr.io/pipelab-org. Request scanning reads Office and ZIP text; HTTPS through the forward proxy needs TLS interception, which presets leave off."
+  minor: "3.9"
+  summary: "can route forwarded traffic through a parent proxy with no direct fallback, limits CONNECT tunnels to listed ports, selects tool policy by verified MCP door caller, and blocks recognized file tools from changing agent control files. Shell commands are not checked by those rules, and configured MCP upstreams and exporters still connect directly."
 guides:
+  - label: v3.9 upgrade actions
+    url: learn/pipelock-v390-upgrade/
   - label: v3.8 upgrade actions
     url: learn/pipelock-v380-upgrade/
   - label: Parallel receipt chains

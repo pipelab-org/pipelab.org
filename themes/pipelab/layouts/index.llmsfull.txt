@@ -208,7 +208,7 @@ The container registry tags published images by version. Pin to a specific tag i
 {{ partial "machine/install.txt" (dict "id" "helm") }}
 ```
 
-The tagged chart documentation is https://github.com/pipelab-org/pipelock/blob/v3.8.0/charts/pipelock/README.md.
+The tagged chart documentation is https://github.com/pipelab-org/pipelock/blob/v3.9.0/charts/pipelock/README.md.
 
 ### Homebrew
 
@@ -226,7 +226,7 @@ For enforced Kubernetes deployments, `pipelock init sidecar --inject-spec <manif
 
 ### As a GitHub Action
 
-The Pipelock repository includes a composite GitHub Action. Use `uses: pipelab-org/pipelock@v3.8.0` or pin it to the full release commit SHA for stricter supply-chain control. The action runs Pipelock in CI against a repository, scanning for AI-agent security risks, credential leaks, unsafe configs, and PR-diff findings. The Pipelock project uses this public action on its own pull requests.
+The Pipelock repository includes a composite GitHub Action. Use `uses: pipelab-org/pipelock@v3.9.0` or pin it to the full release commit SHA for stricter supply-chain control. The action runs Pipelock in CI against a repository, scanning for AI-agent security risks, credential leaks, unsafe configs, and PR-diff findings. The Pipelock project uses this public action on its own pull requests.
 
 ## Licensing
 
