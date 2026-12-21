@@ -2,10 +2,10 @@
   "schema_version": 1,
   "source": {
     "repository": "https://github.com/pipelab-org/pipelock",
-    "ref": "v3.8.0",
-    "commit": "556048c1c18d84f7d61d28f686220178a4ff2c4d",
-    "manifest_sha256": "a93045cdc43efb0b3e55fe432a53c19b61c89e12e870f8ecf34625febac932c3",
-    "release_version": "3.8.0",
+    "ref": "v3.9.0",
+    "commit": "c502ad059fba99532c4cf1c76fdec435f280872d",
+    "manifest_sha256": "bd1a794c1745ef97985c468e66eb67ffad4402528b74492051d733cbe48c1abe",
+    "release_version": "3.9.0",
     "status": "release"
   },
   "tier_counts": {
@@ -44,7 +44,7 @@
       },
       "availability": {
         "scope": "mediated_traffic",
-        "qualifier": "Applies only to traffic routed through Pipelock; direct agent egress needs containment or network policy."
+        "qualifier": "Applies only to traffic routed through Pipelock. The MCP child proxy uses cooperative environment settings. Direct agent egress needs containment or network policy."
       }
     },
     {
@@ -63,12 +63,12 @@
         "value": "pipelock mcp proxy",
         "source": {
           "file": "internal/cli/runtime/mcp.go",
-          "symbol": "mcpProxyCmdWithListenerTimeout"
+          "symbol": "mcpProxyCmdWithReceiptWriter"
         }
       },
       "implementation": {
         "file": "internal/cli/runtime/mcp.go",
-        "symbol": "mcpProxyCmdWithListenerTimeout"
+        "symbol": "mcpProxyCmdWithReceiptWriter"
       },
       "detail": {
         "family": "traffic-mediation",
@@ -137,7 +137,7 @@
       },
       "availability": {
         "scope": "platform_dependent",
-        "qualifier": "Kernel-enforced containment requires Linux, a private network namespace, nftables, and the managed identities. The recommended unprivileged systemd service emits signed pre-launch posture from a root signer that verifies its own managed namespace, live runtime mounts, and proxy doorway; contain run instead signs a host-side preflight and also emits a post-session workspace statement. Filesystem confinement is a separate containment.filesystem.mode setting. enforce hides the host filesystem with ProtectSystem=strict and ProtectHome=tmpfs and binds the agent home plus unexpired workspace grants. Every managed launch configures masks for host /run and /dev/shm and binds only the namespace identity under /run; systemd may add its own read-only, empty mount-propagation directory at /run/systemd/incoming. A visible service unit identity also permits exactly its root-owned, read-only tmpfs or ramfs credentials store under a private /run/credentials mask; only inspectable regular files and no nested mounts are accepted. Service-user-owned credential stores remain refused. The signer observes its own systemd-built twin mount namespace, so its runtime mount claim is a construction claim. The check detects a device that also appears in PID 1's mount table. It misses sharing visible only in another mount namespace, and a bind whose source was unmounted after binding. Omitted or off otherwise retains host filesystem visibility. A process that can create a user namespace can remount, same-uid /proc stays visible, private /tmp is shared with the network-namespace anchor and its forwarders, and operator-written units are left unchanged."
+        "qualifier": "Kernel-enforced containment requires Linux, a private network namespace, nftables, and the managed identities. The recommended unprivileged systemd service emits signed pre-launch posture from a root signer that verifies its own managed namespace, live runtime mounts, and proxy doorway; contain run signs a host-side preflight and can emit a signed post-session workspace statement. It detects and reports Git and agent or editor control-path changes at session end with an independent observation budget. Read-write grants permit modifications. Use an isolated agent-owned clone and reviewed bundle transfer to protect the operator Git directory. Filesystem confinement is a separate containment.filesystem.mode setting. enforce hides the host filesystem with ProtectSystem=strict and ProtectHome=tmpfs and binds the agent home plus unexpired workspace grants. Every managed launch configures masks for host /run and /dev/shm and binds only the namespace identity under /run; systemd may add its own read-only, empty mount-propagation directory at /run/systemd/incoming. A visible service unit identity also permits exactly its root-owned, read-only tmpfs or ramfs credentials store under a private /run/credentials mask; only inspectable regular files and no nested mounts are accepted. Service-user-owned credential stores remain refused. The signer observes its own systemd-built twin mount namespace, so its runtime mount claim is a construction claim. The check detects a device that also appears in PID 1's mount table. It misses sharing visible only in another mount namespace, and a bind whose source was unmounted after binding. Omitted or off otherwise retains host filesystem visibility. A process that can create a user namespace can remount, same-uid /proc stays visible, private /tmp is shared with the network-namespace anchor and its forwarders, and operator-written units are left unchanged."
       }
     },
     {
@@ -156,12 +156,12 @@
         "value": "pipelock sandbox",
         "source": {
           "file": "internal/cli/runtime/sandbox.go",
-          "symbol": "SandboxCmd"
+          "symbol": "sandboxCmd"
         }
       },
       "implementation": {
         "file": "internal/cli/runtime/sandbox.go",
-        "symbol": "SandboxCmd"
+        "symbol": "sandboxCmd"
       },
       "detail": {
         "family": "process-containment",

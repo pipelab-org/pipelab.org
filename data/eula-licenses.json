@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/pipelab-org/pipelock",
-  "tag": "v3.8.0",
-  "commit": "556048c1c18d84f7d61d28f686220178a4ff2c4d",
+  "tag": "v3.9.0",
+  "commit": "c502ad059fba99532c4cf1c76fdec435f280872d",
   "scope_source": "README.md",
   "licenses": [
     {
