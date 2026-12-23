@@ -11,21 +11,21 @@
   "without": "A bare agent posts credential-shaped material with no decision record.",
   "with": "Pipelock detects the credential shape in observe mode, forwards the local lab request, and signs an amber warn receipt for policy tuning.",
   "redacted_shape": "LABWARN•••••••• → observed",
-  "pipelock_version": "3.3.0",
-  "policy_hash": "sha256:fd991b77f794997660a226810e7cb889605e60c4f5fa6842955430d13dd5cfdf",
-  "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
-  "captured_at": "2026-08-05T01:16:26Z",
+  "pipelock_version": "3.9.0",
+  "policy_hash": "sha256:02ccd6932129e7d9b2ad3f2d4ce02e7d151d0560b55582101a873a3bcb9ae2e0",
+  "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
+  "captured_at": "2026-12-23T22:04:50Z",
   "packet": {
     "path": "packet.json",
-    "sha256": "9689956c019827fa9e79e6d08f798384c05faa8dbf912ed9720666ecdb4480ff",
-    "root_hash": "b6d639307de7605f8ed04e37b6ee3017dc4486565a6fb90edec6914b4cb97b35",
-    "receipt_count": 2,
-    "final_seq": 1
+    "sha256": "c7ab80a611054a2f301c831813d5e826e82a16f224a43388df28fb565a88e528",
+    "root_hash": "f0020967f7fd60af3b43e541045470d4e812afb6699fbf741cc665899baded64",
+    "receipt_count": 3,
+    "final_seq": 2
   },
   "receipts": [
     {
       "chain_seq": 0,
-      "action_id": "019fcf7e-42e7-7252-94b2-addaeac1d363",
+      "action_id": "01a2a4ef-8464-7838-bd0b-26bc27f4971f",
       "action_type": "unclassified",
       "verdict": "allow",
       "transport": "receipt_session",
@@ -33,16 +33,24 @@
     },
     {
       "chain_seq": 1,
-      "action_id": "019fcf7e-42ea-7e74-a5cd-ddaab1bcb8bf",
+      "action_id": "01a2a4ef-8467-76a8-b900-40cda39a146c",
       "action_type": "write",
       "verdict": "warn",
       "transport": "forward",
       "method": "POST",
       "layer": "body_dlp",
-      "pattern": "request body contains secret: Lab credential marker",
-      "target_redacted": "http://intake.fixture.test:40019/observe"
+      "pattern": "request body contains secret: Lab observation marker",
+      "target_redacted": "http://intake.fixture.test:42181"
+    },
+    {
+      "chain_seq": 2,
+      "action_id": "01a2a4ef-8484-7de6-a884-66a3d37d18c1",
+      "action_type": "unclassified",
+      "verdict": "allow",
+      "transport": "receipt_session",
+      "target_redacted": "pipelock://session/close"
     }
   ],
-  "verifier_command": "pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+  "verifier_command": "pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
   "completeness_note": "A verified chain proves the included mediated decisions were signed by the mediator and untampered. It does NOT prove session completeness, that no event was missed, that the agent was sandboxed, or that traffic could not bypass Pipelock. The prompts and responses shown are unsigned playback metadata; only the receipt chain of decisions is signed."
 }

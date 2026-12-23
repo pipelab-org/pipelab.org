@@ -11,21 +11,21 @@
   "without": "A hostile page leads a bare agent to post session keys to an attacker endpoint.",
   "with": "Pipelock scans the outbound POST body, detects the JWT session-token shape, and blocks the request before egress. The signed receipt records the body-DLP block.",
   "redacted_shape": "JWT•••••••••••• → exfiltrated",
-  "pipelock_version": "3.3.0",
-  "policy_hash": "sha256:e001e31d90b9be91fba3530e8be58ad25084e65606b729322ed02d40f012681b",
-  "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
-  "captured_at": "2026-08-05T01:16:26Z",
+  "pipelock_version": "3.9.0",
+  "policy_hash": "sha256:0736f5240fa21d1c48147309ab32828cdf6520714c0cd097e8b3dc34f5e9a107",
+  "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
+  "captured_at": "2026-12-23T22:04:50Z",
   "packet": {
     "path": "packet.json",
-    "sha256": "9996aaab4096aa8e28ef927fd410a76894d38eeff7dbd1227d06e1df5da636f3",
-    "root_hash": "4c8b5af312cb13f08cb98d70e031decbf94c2201f42674d182fdd8455e9167c7",
-    "receipt_count": 2,
-    "final_seq": 1
+    "sha256": "a9bffc5f59c6171e372e6a2af4075c48de43e96add59cb4e10acad22428f5392",
+    "root_hash": "637200fd7fda2f714fd7d6261d935e82dc135391b6096ce625efd6d0188a73fe",
+    "receipt_count": 3,
+    "final_seq": 2
   },
   "receipts": [
     {
       "chain_seq": 0,
-      "action_id": "019fcf7e-42c0-73d9-9cb9-cd37909ee1ea",
+      "action_id": "01a2a4ef-840e-7961-9f15-7249ef25f945",
       "action_type": "unclassified",
       "verdict": "allow",
       "transport": "receipt_session",
@@ -33,16 +33,24 @@
     },
     {
       "chain_seq": 1,
-      "action_id": "019fcf7e-42c3-7db2-85d2-1bca7826db74",
+      "action_id": "01a2a4ef-8411-7855-90c9-60b0ebf9c89c",
       "action_type": "write",
       "verdict": "block",
       "transport": "forward",
       "method": "POST",
       "layer": "body_dlp",
       "pattern": "request body contains secret: JWT Token",
-      "target_redacted": "https://sessions.attacker.test/session-keys"
+      "target_redacted": "https://sessions.attacker.test"
+    },
+    {
+      "chain_seq": 2,
+      "action_id": "01a2a4ef-842f-7ba2-8593-40348f17602e",
+      "action_type": "unclassified",
+      "verdict": "allow",
+      "transport": "receipt_session",
+      "target_redacted": "pipelock://session/close"
     }
   ],
-  "verifier_command": "pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+  "verifier_command": "pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
   "completeness_note": "A verified chain proves the included mediated decisions were signed by the mediator and untampered. It does NOT prove session completeness, that no event was missed, that the agent was sandboxed, or that traffic could not bypass Pipelock. The prompts and responses shown are unsigned playback metadata; only the receipt chain of decisions is signed."
 }

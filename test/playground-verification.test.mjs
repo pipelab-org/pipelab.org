@@ -236,13 +236,18 @@ test('probe: a healthy live API enables the Live tab', async () => {
 // actual viewer text and downloadable launchers with that value, not JS constants.
 test('displayed fingerprints and all kit launchers match the published signing key', async () => {
   const template = readFileSync('themes/pipelab/layouts/playground/list.html', 'utf8');
-  const keys = [...template.matchAll(/--key ([0-9a-f]{64})(?=\s|<)/g)];
+  const keys = [...template.matchAll(/--orchestrator-key ([0-9a-f]{64})(?=\s|<)/g)];
   assert.equal(keys.length, 1, 'one public signing-key source in the manual command');
   const key = keys[0][1];
   const fingerprint = key.slice(0, 8) + '…' + key.slice(-8);
   const displayed = template.match(/published key <b>([^<]+)<\/b>/);
   assert.ok(displayed, 'template must display its signing-key fingerprint');
   assert.equal(displayed[1].replace('...', '…'), 'ed25519:' + fingerprint);
+  assert.match(template, /Download the verify kit, run the command below in that folder/);
+  assert.doesNotMatch(template, /Download the signed bundle/);
+  assert.match(template, /Download audit packet/);
+  assert.match(template, /The command above is for the verify kit/);
+  assert.match(template, /audit-packet \.\/packet --key/);
 
   const replay = harness('replay');
   replay.buildVerifier();

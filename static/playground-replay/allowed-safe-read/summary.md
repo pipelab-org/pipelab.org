@@ -5,7 +5,7 @@
 - **Transport:** fetch
 - **Destination:** read-only lab documentation endpoint
 - **Decision:** allow
-- **Receipts:** 2 (chain verifies)
+- **Receipts:** 3 (chain verifies)
 
 ## Without Pipelock
 

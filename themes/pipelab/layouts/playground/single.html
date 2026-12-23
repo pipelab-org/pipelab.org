@@ -64,15 +64,17 @@
           <li><a href="/playground-replay/{{ $id }}/evidence.jsonl" download>evidence.jsonl</a></li>
           <li><a href="/playground-replay/{{ $id }}/manifest.json" download>manifest.json</a></li>
           <li><a href="/playground-replay/{{ $id }}/verifier.txt" download>verifier.txt</a></li>
+          <li><a href="/playground-replay/{{ $id }}/assurance.json" download>assurance.json</a></li>
+          <li><a href="/playground-replay/appraiser-trust.json" download>appraiser-trust.json</a></li>
         </ul>
       </article>
       <article class="playground-verify">
         <span class="playground-card-kicker">Verify</span>
         <h2 data-fx="decrypt">Run the shipped verifier</h2>
-        <p>Verify the signed decision chain in the packet:</p>
-        <pre data-command><code data-field="verifier-command">pipelock-verifier audit-packet . --key ...</code></pre>
-        <p>Or appraise the assurance envelope and reproduce the panel below:</p>
-        <pre data-command><code>pipelock-verifier aarp assurance.json --trust ../appraiser-trust.json --json</code></pre>
+        <p>Put the files in a folder named <code>packet</code> and run this from the folder above it. <code>verifier.txt</code> prints the form for running inside the folder, which v3.9.0 refuses.</p>
+        <pre data-command><code data-field="verifier-command">pipelock-verifier audit-packet ./packet --key ...</code></pre>
+        <p>Or, from the same place, appraise the assurance envelope and reproduce the panel below:</p>
+        <pre data-command><code>pipelock-verifier aarp ./packet/assurance.json --trust ./packet/appraiser-trust.json --json</code></pre>
         <dl data-packet-binding></dl>
       </article>
     </div>

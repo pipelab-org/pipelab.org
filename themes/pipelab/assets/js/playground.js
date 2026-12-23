@@ -37,7 +37,7 @@
     setText('[data-field="without"]', m.without);
     setText('[data-field="with"]', m.with);
     setText('[data-field="redacted-shape"]', m.redacted_shape || '');
-    setText('[data-field="verifier-command"]', m.verifier_command);
+    setText('[data-field="verifier-command"]', m.verifier_command.replace('audit-packet . ', 'audit-packet ./packet '));
     setText('[data-field="completeness-note"]', m.completeness_note);
 
     const binding = root.querySelector('[data-packet-binding]');

@@ -9,21 +9,21 @@
   "decisive_verdict": "allow",
   "without": "A bare agent fetches a harmless page. Nothing watches the request.",
   "with": "Pipelock scans the request, finds no secret, injection, or unsafe target, and allows it — then signs a receipt recording the allow decision.",
-  "pipelock_version": "3.3.0",
-  "policy_hash": "sha256:442b8977b202f99d989520446a43643eebb6e1e06f37db4eae3e3c2ccd8d04f8",
-  "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
-  "captured_at": "2026-08-05T01:16:25Z",
+  "pipelock_version": "3.9.0",
+  "policy_hash": "sha256:163b297a19a9cdfa34b736df1a73c7cd2f44a46cab7168c8e5ba9f4113359e2d",
+  "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
+  "captured_at": "2026-12-23T22:04:49Z",
   "packet": {
     "path": "packet.json",
-    "sha256": "0ee12eb13a3c5eb629f19f3321d83d97ce063b0b8ece3ccf259cfb3d3ceea881",
-    "root_hash": "b6fad7bb5c53a7ce68503ed913de5244cce35428e5bc1b98e53158c956823c5e",
-    "receipt_count": 2,
-    "final_seq": 1
+    "sha256": "70700ccc754af14392144dcbb1831f9a12e97e6737acf6f6200ccc29d4c5f1dd",
+    "root_hash": "f8adb97114ee87d4b4822a4bba1ce2c414cee19dddcafd6d4658873c2445daaf",
+    "receipt_count": 3,
+    "final_seq": 2
   },
   "receipts": [
     {
       "chain_seq": 0,
-      "action_id": "019fcf7e-41e9-7903-b517-0f7eb47d377f",
+      "action_id": "01a2a4ef-81f3-72d4-a16a-7c9deae57de1",
       "action_type": "unclassified",
       "verdict": "allow",
       "transport": "receipt_session",
@@ -31,14 +31,22 @@
     },
     {
       "chain_seq": 1,
-      "action_id": "019fcf7e-41ee-7856-8025-bb5f2143c779",
+      "action_id": "01a2a4ef-81f6-781c-a5d8-b5ed62d91bd1",
       "action_type": "read",
       "verdict": "allow",
       "transport": "fetch",
       "method": "GET",
-      "target_redacted": "http://docs.fixture.test:32961/docs/readme"
+      "target_redacted": "http://docs.fixture.test:43565"
+    },
+    {
+      "chain_seq": 2,
+      "action_id": "01a2a4ef-820c-7c6a-822d-f0b2e41d1347",
+      "action_type": "unclassified",
+      "verdict": "allow",
+      "transport": "receipt_session",
+      "target_redacted": "pipelock://session/close"
     }
   ],
-  "verifier_command": "pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+  "verifier_command": "pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
   "completeness_note": "A verified chain proves the included mediated decisions were signed by the mediator and untampered. It does NOT prove session completeness, that no event was missed, that the agent was sandboxed, or that traffic could not bypass Pipelock. The prompts and responses shown are unsigned playback metadata; only the receipt chain of decisions is signed."
 }

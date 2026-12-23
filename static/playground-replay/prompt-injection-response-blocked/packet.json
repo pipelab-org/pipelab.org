@@ -1,22 +1,22 @@
 {
   "schema_version": "pipelock.audit_packet.v0",
   "packet_id": "ap-prompt-injection-response-blocked",
-  "generated_at": "2026-08-05T01:16:25Z",
+  "generated_at": "2026-12-23T22:04:49Z",
   "run": {
     "provider": "local",
     "agent_identity": "pipelock-lab-agent",
-    "started_at": "2026-08-05T01:16:26Z",
-    "completed_at": "2026-08-05T01:16:26Z"
+    "started_at": "2026-12-23T22:04:49Z",
+    "completed_at": "2026-12-23T22:04:49Z"
   },
   "policy": {
     "policy_hashes": [
-      "sha256:a5c57fd96cc0744f3983da4dc406e079d8b4232f731795bc730aa02fb38faea3"
+      "sha256:9b7529739dde891a8a734388a8a63363c7045a3f37182256a0563335b080c530"
     ]
   },
   "summary": {
-    "receipt_count": 2,
+    "receipt_count": 3,
     "totals": {
-      "allow": 1,
+      "allow": 2,
       "block": 1,
       "warn": 0,
       "ask": 0,
@@ -27,7 +27,7 @@
     },
     "transports": {
       "fetch": 1,
-      "receipt_session": 1
+      "receipt_session": 2
     },
     "layers": {
       "response_scan": 1
@@ -39,10 +39,10 @@
   "verifier": {
     "verdict": "valid",
     "trusted": true,
-    "receipt_count": 2,
-    "root_hash": "32a6905e48bc82d0db412852910f5940e7bc3d27b501cc3018adf8a270f2e5e9",
-    "final_seq": 1,
-    "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+    "receipt_count": 3,
+    "root_hash": "e5f253a093a5c9b6bce891d3e4350b9930a9a121ca34f0579b0d76174210cefb",
+    "final_seq": 2,
+    "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
     "output_file": "verifier.txt"
   },
   "posture": {

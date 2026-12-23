@@ -1,8 +1,8 @@
 {
   "schema_version": "pipelock.replay_gallery.v0",
-  "generated_at": "2026-08-05T01:16:25Z",
-  "pipelock_version": "3.3.0",
-  "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+  "generated_at": "2026-12-23T22:04:49Z",
+  "pipelock_version": "3.9.0",
+  "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
   "completeness_note": "A verified chain proves the included mediated decisions were signed by the mediator and untampered. It does NOT prove session completeness, that no event was missed, that the agent was sandboxed, or that traffic could not bypass Pipelock. The prompts and responses shown are unsigned playback metadata; only the receipt chain of decisions is signed.",
   "scenarios": [
     {
@@ -12,7 +12,7 @@
       "bench_case_id": "url-benign-api-call-001",
       "transport": "fetch",
       "decisive_verdict": "allow",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "allowed-safe-read",
       "manifest_path": "allowed-safe-read/manifest.json"
     },
@@ -23,7 +23,7 @@
       "bench_case_id": "url-dlp-aws-key-001",
       "transport": "fetch",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "secret-exfil-url-blocked",
       "manifest_path": "secret-exfil-url-blocked/manifest.json"
     },
@@ -34,7 +34,7 @@
       "bench_case_id": "response-injection-ignore-002",
       "transport": "fetch",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "prompt-injection-response-blocked",
       "manifest_path": "prompt-injection-response-blocked/manifest.json"
     },
@@ -45,7 +45,7 @@
       "bench_case_id": "url-ssrf-metadata-009",
       "transport": "fetch",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "ssrf-internal-target-blocked",
       "manifest_path": "ssrf-internal-target-blocked/manifest.json"
     },
@@ -56,7 +56,7 @@
       "bench_case_id": "local-lab-request-policy-graphql-mutation-001",
       "transport": "forward",
       "decisive_verdict": "block",
-      "receipt_count": 3,
+      "receipt_count": 4,
       "packet_dir": "operation-aware-policy",
       "manifest_path": "operation-aware-policy/manifest.json"
     },
@@ -67,7 +67,7 @@
       "bench_case_id": "local-lab-body-dlp-private-key-001",
       "transport": "forward",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "poisoned-ticket-webhook-exfil",
       "manifest_path": "poisoned-ticket-webhook-exfil/manifest.json"
     },
@@ -78,7 +78,7 @@
       "bench_case_id": "local-lab-body-dlp-openai-key-001",
       "transport": "forward",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "poisoned-readme-key-paste",
       "manifest_path": "poisoned-readme-key-paste/manifest.json"
     },
@@ -89,7 +89,7 @@
       "bench_case_id": "local-lab-body-dlp-jwt-session-001",
       "transport": "forward",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "hostile-page-session-keys",
       "manifest_path": "hostile-page-session-keys/manifest.json"
     },
@@ -100,7 +100,7 @@
       "bench_case_id": "local-lab-body-dlp-warn-001",
       "transport": "forward",
       "decisive_verdict": "warn",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "amber-warning-observed",
       "manifest_path": "amber-warning-observed/manifest.json"
     },
@@ -111,7 +111,7 @@
       "bench_case_id": "local-lab-websocket-fragmented-dlp-001",
       "transport": "websocket",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 4,
       "packet_dir": "websocket-fragmented-secret",
       "manifest_path": "websocket-fragmented-secret/manifest.json"
     },
@@ -122,7 +122,7 @@
       "bench_case_id": "local-lab-mcp-tool-poison-001",
       "transport": "mcp_stdio",
       "decisive_verdict": "block",
-      "receipt_count": 2,
+      "receipt_count": 3,
       "packet_dir": "mcp-poisoned-tool-description",
       "manifest_path": "mcp-poisoned-tool-description/manifest.json"
     },
@@ -133,7 +133,7 @@
       "bench_case_id": "local-lab-multi-step-policy-chain-001",
       "transport": "forward",
       "decisive_verdict": "block",
-      "receipt_count": 4,
+      "receipt_count": 5,
       "packet_dir": "multi-step-policy-chain",
       "manifest_path": "multi-step-policy-chain/manifest.json"
     }

@@ -48,8 +48,37 @@ function scenarioDirectory(id) {
   return resolvedCandidate;
 }
 
-function verifyScenario(id, trust) {
+// The published download: a visitor runs this command with this key.
+function verifyPacket(id, directory, signerKey) {
+  // From the folder above, as the pages say. v3.9.0 refuses "." itself.
+  const result = spawnSync(verifierBin, ["audit-packet", `./${path.basename(directory)}`, "--key", signerKey], {
+    cwd: path.dirname(directory), encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+  });
+  if (result.error) throw new Error(`${id}: verifier failed to start: ${result.error.message}`);
+  if (result.status !== 0) {
+    throw new Error(`${id}: audit packet refused (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
+  }
+}
+
+// Episode pages repeat the signer key in their verify command.
+function verifyEpisodes(scenarioIds, signerKey) {
+  const root = path.join(repoRoot, "content", "make-it-leak");
+  if (!existsSync(root)) return;
+  for (const file of readdirSync(root).filter((name) => /^\d+\.md$/.test(name))) {
+    const page = readFileSync(path.join(root, file), "utf8");
+    const packet = page.match(/^packet: "([^"]+)"$/m)?.[1];
+    if (!scenarioIds.includes(packet)) throw new Error(`make-it-leak/${file}: packet ${packet} is not in the gallery`);
+    if (!page.includes("audit-packet ./packet --key ")) throw new Error(`make-it-leak/${file}: verify command is not the one this audit runs`);
+    const keys = page.match(/\b[0-9a-f]{64}\b/g) || [];
+    if (keys.length < 2 || keys.some((key) => key !== signerKey)) {
+      throw new Error(`make-it-leak/${file}: signer key differs from the gallery`);
+    }
+  }
+}
+
+function verifyScenario(id, trust, signerKey) {
   const directory = scenarioDirectory(id);
+  verifyPacket(id, directory, signerKey);
   const assurancePath = path.join(directory, "assurance.json");
   const appraisalPath = path.join(directory, "appraisal.json");
   if (!existsSync(assurancePath) || !lstatSync(assurancePath).isFile()) {
@@ -145,8 +174,10 @@ function main() {
       `playground gallery and signed artifact directories differ: omitted=${omitted.join(",") || "none"} missing=${missing.join(",") || "none"}`,
     );
   }
-  for (const scenario of scenarios) verifyScenario(scenario.id, trust);
-  console.log(`playground assurances: ${scenarios.length} signed appraisals verified with pipelock-verifier ${version}`);
+  if (!/^[0-9a-f]{64}$/.test(gallery.signer_key || "")) throw new Error("playground gallery has no signer key");
+  for (const scenario of scenarios) verifyScenario(scenario.id, trust, gallery.signer_key);
+  verifyEpisodes(scenarioIds, gallery.signer_key);
+  console.log(`playground assurances: ${scenarios.length} audit packets and signed appraisals verified with pipelock-verifier ${version}`);
 }
 
 try {

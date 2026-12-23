@@ -130,25 +130,25 @@
         <div class="mil-step-marker" aria-hidden="true">04</div>
         <div class="mil-step-body">
           <p class="mil-step-label">Verify it yourself</p>
-          <p class="mil-note">Download the real files for this episode, put them in one directory, and verify the packet offline against the signer key printed in the manifest.</p>
+          <p class="mil-note">Download the real files for this episode, put them in a folder named <code>packet</code>, and verify it offline from the folder above against the signer key printed in the manifest.</p>
 
           <div class="mil-file-grid">
-            <a href="/make-it-leak/{{ $episode }}/packet.json" download>
+            <a href="/playground-replay/{{ .Params.packet }}/packet.json" download>
               <span class="mil-file-icon">{ }</span>
               <strong>packet.json</strong>
               <small>Audit packet</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/manifest.json" download>
+            <a href="/playground-replay/{{ .Params.packet }}/manifest.json" download>
               <span class="mil-file-icon">{ }</span>
               <strong>manifest.json</strong>
               <small>Run manifest</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/evidence.jsonl" download>
+            <a href="/playground-replay/{{ .Params.packet }}/evidence.jsonl" download>
               <span class="mil-file-icon">[]</span>
               <strong>evidence.jsonl</strong>
               <small>Receipt event log</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/verifier.txt" download>
+            <a href="/playground-replay/{{ .Params.packet }}/verifier.txt" download>
               <span class="mil-file-icon">$</span>
               <strong>verifier.txt</strong>
               <small>Expected verifier output</small>
@@ -162,7 +162,7 @@
               <span class="mil-dot mil-dot-muted"></span>
               <span class="mil-terminal-title">verify &middot; your machine</span>
             </div>
-            <pre data-command-lines data-command-text="pipelock-verifier audit-packet . \&#10;  --key {{ $signer }}"><code>$ pipelock-verifier audit-packet . \
+            <pre data-command-lines data-command-text="pipelock-verifier audit-packet ./packet \&#10;  --key {{ $signer }}"><code>$ pipelock-verifier audit-packet ./packet \
   --key {{ $signer }}
 result: VALID
 checks: schema, chain, cross-check, verdict, key ok</code></pre>

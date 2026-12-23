@@ -1,9 +1,9 @@
 {
   "profile": "aarp/v0.1",
   "subject": {
-    "action_record_sha256": "965057f9407a2c2f9c5ea200258520c1022eb2e1b366a1a14764fec0503f8303",
-    "receipt_envelope_sha256": "27e8aa3a211a8d1a9ca8c7750c0a9af769e80c37a33ba4e38c523cd6b022ed52",
-    "receipt_signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+    "action_record_sha256": "bd01b5f953f472062f06d901806b56175f1513caf1644e883f34922fe64818b4",
+    "receipt_envelope_sha256": "104a516bd339614a0d700c5a5642d2537cb0d76b68ad736bd0981300999d2a95",
+    "receipt_signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
     "receipt_type": "action_receipt_v1"
   },
   "assertion": {
@@ -13,7 +13,7 @@
     ],
     "mediator_id": "pipelock-lab",
     "complete_mediation": true,
-    "issued_at": "2026-08-05T01:16:26.087783098Z"
+    "issued_at": "2026-12-23T22:04:49.90796868Z"
   },
   "signatures": [
     {
@@ -25,7 +25,7 @@
         "key_id": "pipelab-playground-lab",
         "signer_role": "mediator"
       },
-      "sig": "ed25519:BhiF9bpCdiVGLUKRk32qon8lJbxZN7rt4ANMrXHBuBw6EMklx21eZJYUCpl9hvoIwfqW2CrN0S5o3uzNcwDnCg=="
+      "sig": "ed25519:+3dJGH42T0guxgGVdu7SD/BqfPEXA3tBHkRGd07CxJ8xriTlk93abfdFTwS9CQV+YgK5mJFGgCKP+icIVdyTDQ=="
     }
   ],
   "crit_ext": []

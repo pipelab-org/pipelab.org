@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: websocket-fragmented-secret
-receipts: 2
+receipts: 4
 verdict: valid (trusted)
-root_hash: 19a8539bc511e35bc3f989ad2107946ed7ce839dacbdfd51c65fcf9b3073b78f
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: 8a337953ce5ef429432c7f1bb964601d3df6f64c9a68a6898ee142208b242e7b
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429

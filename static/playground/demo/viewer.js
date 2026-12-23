@@ -263,7 +263,7 @@ function buildVerifier() {
   $("fp").textContent = "ed25519:" + REPLAY_PUBLISHED_KEY_FP;
   var ks = $("keyStatus"); if (ks) ks.textContent = "";
   var dl = $("btnDownload"); if (dl) dl.href = REPLAY_BUNDLE_URL;
-  var vd = $("btnVerifier"); if (vd) vd.href = "https://github.com/luckyPipewrench/pipelock/releases/latest";
+  var vd = $("btnVerifier"); if (vd) vd.href = "https://github.com/pipelab-org/pipelock/releases/tag/v3.7.1";
   fillWatermark(state.mode === "live" ? "SANDBOX DEMO · " : "REPLAY · ");
 }
 
