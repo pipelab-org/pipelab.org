@@ -243,6 +243,10 @@ test('displayed fingerprints and all kit launchers match the published signing k
   const displayed = template.match(/published key <b>([^<]+)<\/b>/);
   assert.ok(displayed, 'template must display its signing-key fingerprint');
   assert.equal(displayed[1].replace('...', '…'), 'ed25519:' + fingerprint);
+  assert.match(template, /Download the verify kit, run the command below in that folder/);
+  assert.doesNotMatch(template, /Download the signed bundle/);
+  assert.match(template, /Download audit packet/);
+  assert.match(template, /The command above is for the verify kit/);
 
   const replay = harness('replay');
   replay.buildVerifier();

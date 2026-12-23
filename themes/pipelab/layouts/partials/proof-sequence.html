@@ -79,11 +79,9 @@
       {{- else -}}
         {{- $fieldsOK = false -}}
       {{- end -}}
-      {{/* The manifest must at least name the pinned lab signer that shipped
-           with the gallery, or the build fails. This is a binding to the
-           gallery, not proof of a signature: verifying the Ed25519 signature
-           in assurance.json needs the pipelock verifier, which the audit job
-           does not have yet. Tracked as follow-up. */}}
+      {{/* The manifest must name the pinned lab signer, or the build fails.
+           This compares signer strings. Signature checks run in
+           scripts/verify-playground-assurances.mjs. */}}
       {{- if and $fieldsOK (ne $m.signer_key $signerKey) -}}
         {{- errorf "proof-sequence.html: %s claims signer %q, which is not the pinned gallery signer" $mPath $m.signer_key -}}
       {{- end -}}
