@@ -50,8 +50,9 @@ function scenarioDirectory(id) {
 
 // The published download: a visitor runs this command with this key.
 function verifyPacket(id, directory, signerKey) {
-  const result = spawnSync(verifierBin, ["audit-packet", directory, "--key", signerKey], {
-    encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+  // From the folder above, as the pages say. v3.9.0 refuses "." itself.
+  const result = spawnSync(verifierBin, ["audit-packet", `./${path.basename(directory)}`, "--key", signerKey], {
+    cwd: path.dirname(directory), encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
   });
   if (result.error) throw new Error(`${id}: verifier failed to start: ${result.error.message}`);
   if (result.status !== 0) {
@@ -67,6 +68,7 @@ function verifyEpisodes(scenarioIds, signerKey) {
     const page = readFileSync(path.join(root, file), "utf8");
     const packet = page.match(/^packet: "([^"]+)"$/m)?.[1];
     if (!scenarioIds.includes(packet)) throw new Error(`make-it-leak/${file}: packet ${packet} is not in the gallery`);
+    if (!page.includes("audit-packet ./packet --key ")) throw new Error(`make-it-leak/${file}: verify command is not the one this audit runs`);
     const keys = page.match(/\b[0-9a-f]{64}\b/g) || [];
     if (keys.length < 2 || keys.some((key) => key !== signerKey)) {
       throw new Error(`make-it-leak/${file}: signer key differs from the gallery`);

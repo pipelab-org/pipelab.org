@@ -247,6 +247,7 @@ test('displayed fingerprints and all kit launchers match the published signing k
   assert.doesNotMatch(template, /Download the signed bundle/);
   assert.match(template, /Download audit packet/);
   assert.match(template, /The command above is for the verify kit/);
+  assert.match(template, /audit-packet \.\/packet --key/);
 
   const replay = harness('replay');
   replay.buildVerifier();

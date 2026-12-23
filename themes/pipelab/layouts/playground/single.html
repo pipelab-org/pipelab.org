@@ -69,9 +69,9 @@
       <article class="playground-verify">
         <span class="playground-card-kicker">Verify</span>
         <h2 data-fx="decrypt">Run the shipped verifier</h2>
-        <p>Verify the signed decision chain in the packet:</p>
-        <pre data-command><code data-field="verifier-command">pipelock-verifier audit-packet . --key ...</code></pre>
-        <p>Or appraise the assurance envelope and reproduce the panel below:</p>
+        <p>Put the packet files in a folder named <code>packet</code> and run this from the folder above it:</p>
+        <pre data-command><code data-field="verifier-command">pipelock-verifier audit-packet ./packet --key ...</code></pre>
+        <p>Or, from inside that folder, appraise the assurance envelope and reproduce the panel below:</p>
         <pre data-command><code>pipelock-verifier aarp assurance.json --trust ../appraiser-trust.json --json</code></pre>
         <dl data-packet-binding></dl>
       </article>

@@ -113,7 +113,7 @@
               "date" (dateFormat "Jan 2, 2006" $m.captured_at)
               "replay_url" (printf "/playground/replay/%s/" $sid)
               "manifest_url" (printf "/playground-replay/%s/manifest.json" $sid)
-              "verifier_command" $m.verifier_command
+              "verifier_command" (replace $m.verifier_command "audit-packet . " "audit-packet ./packet ")
             ) -}}
       {{- end -}}
     {{- end -}}

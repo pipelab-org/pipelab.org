@@ -118,7 +118,7 @@
       }
       btn.disabled = false;
     }).catch(function (e) {
-      render("fail", "Could not run the check: " + esc(e.message) + "\n\nRun it in a terminal instead:\n  pipelock verify-receipt --key <public-key> evidence-proxy-0.jsonl");
+      render("fail", "Could not run the check: " + esc(e.message) + "\n\nRun it in a terminal instead:\n  pipelock verify-receipt --key <public-key> ./evidence/evidence-proxy-0.jsonl");
       btn.disabled = false;
       if (liveDot) liveDot.classList.remove("is-live");
     });

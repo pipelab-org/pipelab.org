@@ -9,7 +9,7 @@ seoTitle: "Agent Action Receipts: Signed AI Audit Evidence"
 subtitle: "Receipts or it didn't happen. A signed, hash-chained record of every adjudicated agent action that any third party can verify offline."
 description: "Agent action receipts: Ed25519-signed records of AI agent network and tool actions, chained by hash, verifiable offline by any third party."
 date: 2026-05-21
-lastmod: 2026-09-29
+lastmod: 2026-12-23
 learn_cat: evidence
 level: intro
 tags:
@@ -130,10 +130,10 @@ Verifiers in Go, TypeScript, Rust, and Python check individual receipts and chai
 pipelock verify-receipt receipt.json --key signer.pub
 
 # Single receipt with the standalone verifier
-pipelock-verifier receipt receipt.json --key signer.pub
+pipelock-verifier receipt ./evidence/receipt.json --key signer.pub
 
 # A full chain
-pipelock-verifier chain evidence.jsonl --key signer.pub
+pipelock-verifier chain ./evidence/evidence.jsonl --key signer.pub
 
 # A complete Audit Packet bundle
 pipelock-verifier audit-packet ./audit-packet/ --key signer.pub

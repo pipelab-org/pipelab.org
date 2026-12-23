@@ -6,7 +6,7 @@ seoTitle: "Verify a Pipelock Receipt: Signed Evidence Demo"
 subtitle: "Receipts or it didn't happen. Pull a signed receipt from the public conformance corpus, run the verifier, watch it pass. Tamper one byte, watch it fail."
 description: "Verify Pipelock Ed25519 action receipts with Go, TypeScript, Rust, or Python verifier CLIs against the public conformance corpus."
 date: 2026-05-21
-lastmod: 2026-12-19
+lastmod: 2026-12-23
 learn_cat: operator
 level: intro
 tags:
@@ -143,14 +143,16 @@ Core Go invocations:
 pipelock verify-receipt receipt.json --key signer.pub
 
 # Verify a single receipt with the standalone Go verifier
-pipelock-verifier receipt receipt.json --key signer.pub
+pipelock-verifier receipt ./evidence/receipt.json --key signer.pub
 
 # Verify a full receipt chain (one jsonl file or a session directory)
-pipelock-verifier chain evidence.jsonl --key signer.pub
+pipelock-verifier chain ./evidence/evidence.jsonl --key signer.pub
 
 # Verify a complete Audit Packet bundle, pinning the signer key
 pipelock-verifier audit-packet ./audit-packet/ --key signer.pub
 ```
+
+v3.8.0 and v3.9.0 can refuse a file in the current directory with `evidence location is missing its root`. The file is fine. Name its folder, as above, or use the full path.
 
 To check more than the receipts, pass `--whole-recorder` to `pipelock verify-receipt`. It verifies every recorder entry present, its taxonomy, and the `transcript_root` seal written at clean shutdown, and the output says `Mode: whole-recorder` so you can tell which check ran. Add `--require-seal` to fail when any run lacks that seal. It works on a recorder JSONL file or a `--chain` directory, and it can't be combined with `--clean-report` or `--fleet-report`.
 

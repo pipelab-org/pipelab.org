@@ -163,7 +163,7 @@ test("rejects an episode whose key or packet differs from the gallery", () => {
     const fixture = makeFixture(validAppraisal);
     const episodes = path.join(fixture.root, "content", "make-it-leak");
     mkdirSync(episodes, { recursive: true });
-    writeFileSync(path.join(episodes, "002.md"), `---\npacket: "${packet}"\nsigner_key: "${key}"\n---\n--key ${pageKey}\n`);
+    writeFileSync(path.join(episodes, "002.md"), `---\npacket: "${packet}"\nsigner_key: "${key}"\n---\npipelock-verifier audit-packet ./packet --key ${pageKey}\n`);
     const result = runFixture(fixture, validAppraisal);
     assert.equal(result.status, expected ? 1 : 0, result.stderr);
     if (expected) assert.match(result.stderr, expected);

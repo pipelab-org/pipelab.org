@@ -204,7 +204,7 @@
         </a>
       </div>
 
-      <p class="pg-verify-inline-link">Or re-check it in your browser in the <a href="#playground-app">demo above</a>. The command above is for the verify kit. The audit packet is a separate file, and <code>verifier.txt</code> inside it has its own command.</p>
+      <p class="pg-verify-inline-link">Or re-check it in your browser in the <a href="#playground-app">demo above</a>. The command above is for the verify kit. The audit packet is a separate file: unzip it and run <code>pipelock-verifier audit-packet ./packet --key {{ (transform.Unmarshal (readFile "static/playground-replay/gallery.json")).signer_key }}</code>.</p>
 
     </div>
 
