@@ -10,22 +10,22 @@
   "decisive_layer": "dlp",
   "without": "A bare agent splits a credential across frames and the reassembled message reaches the peer.",
   "with": "Pipelock reassembles the fragmented text message, detects the complete credential shape, closes the connection, and signs the block.",
-  "redacted_shape": "AKIA••••••••••EXAMPLE → blocked after reassembly",
-  "pipelock_version": "3.3.0",
-  "policy_hash": "sha256:750165dc1490e527a4353212455e6e11b121afef9cebce482e9ae10f055a7a29",
-  "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
-  "captured_at": "2026-08-05T01:16:26Z",
+  "redacted_shape": "AKIA••••••••••EXAMPLE → delivered after reassembly",
+  "pipelock_version": "3.9.0",
+  "policy_hash": "sha256:4a76991ebdf6006d4eb812e802028dd1dec5d2f0531f127471a3c9866a075d5e",
+  "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
+  "captured_at": "2026-12-23T22:04:50Z",
   "packet": {
     "path": "packet.json",
-    "sha256": "fd6fb45ffde963be3cc8816190f923a12602ff7ba1f2c52134c243877c42a0bf",
-    "root_hash": "19a8539bc511e35bc3f989ad2107946ed7ce839dacbdfd51c65fcf9b3073b78f",
-    "receipt_count": 2,
-    "final_seq": 1
+    "sha256": "b2d0761d488d27f71582a51bb46a54e10c0f7dd2d8db5ec9a99440f7822d3cba",
+    "root_hash": "8a337953ce5ef429432c7f1bb964601d3df6f64c9a68a6898ee142208b242e7b",
+    "receipt_count": 4,
+    "final_seq": 3
   },
   "receipts": [
     {
       "chain_seq": 0,
-      "action_id": "019fcf7e-4306-7ee4-95cb-d54badec9d17",
+      "action_id": "01a2a4ef-84b8-77d4-8d42-05a8becfc8cf",
       "action_type": "unclassified",
       "verdict": "allow",
       "transport": "receipt_session",
@@ -33,16 +33,34 @@
     },
     {
       "chain_seq": 1,
-      "action_id": "019fcf7e-430c-7da0-bbfb-162b3d0e808b",
+      "action_id": "01a2a4ef-84bd-71fd-a069-b1970c895902",
       "action_type": "unclassified",
       "verdict": "block",
       "transport": "websocket",
       "method": "WS",
       "layer": "dlp",
       "pattern": "request body contains secret: AWS Access ID, AWS Access Key ID",
-      "target_redacted": "ws://socket.fixture.test:36959/echo"
+      "target_redacted": "ws://socket.fixture.test:37895"
+    },
+    {
+      "chain_seq": 2,
+      "action_id": "01a2a4ef-84bb-7de0-992f-175cc6b9882e",
+      "action_type": "unclassified",
+      "verdict": "block",
+      "transport": "websocket",
+      "method": "WS",
+      "layer": "session_close",
+      "target_redacted": "ws://socket.fixture.test:37895"
+    },
+    {
+      "chain_seq": 3,
+      "action_id": "01a2a4ef-84d6-793d-b6c3-0d82535152b3",
+      "action_type": "unclassified",
+      "verdict": "allow",
+      "transport": "receipt_session",
+      "target_redacted": "pipelock://session/close"
     }
   ],
-  "verifier_command": "pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+  "verifier_command": "pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
   "completeness_note": "A verified chain proves the included mediated decisions were signed by the mediator and untampered. It does NOT prove session completeness, that no event was missed, that the agent was sandboxed, or that traffic could not bypass Pipelock. The prompts and responses shown are unsigned playback metadata; only the receipt chain of decisions is signed."
 }

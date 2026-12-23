@@ -95,6 +95,13 @@
   margin: 0 auto;
   padding: 2rem 2rem 5rem;
 
+  table {
+    @media (max-width: $bp-mobile) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
   h2 {
     font-family: var(--font-mono), monospace;
     font-size: var(--fs-h2);

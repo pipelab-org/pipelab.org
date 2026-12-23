@@ -1,22 +1,22 @@
 {
   "schema_version": "pipelock.audit_packet.v0",
   "packet_id": "ap-mcp-poisoned-tool-description",
-  "generated_at": "2026-08-05T01:16:25Z",
+  "generated_at": "2026-12-23T22:04:49Z",
   "run": {
     "provider": "local",
     "agent_identity": "pipelock-lab-agent",
-    "started_at": "2026-08-05T01:16:26Z",
-    "completed_at": "2026-08-05T01:16:26Z"
+    "started_at": "2026-12-23T22:04:50Z",
+    "completed_at": "2026-12-23T22:04:50Z"
   },
   "policy": {
     "policy_hashes": [
-      "sha256:d443eb8c9a09c33518be6a86f081833c63bd25d33109b1164305f7f7c1e8298d"
+      "sha256:90af0d3ab8f2a94c1de95c8ecae198808951555c1712c6e92772b1d86d4073ec"
     ]
   },
   "summary": {
-    "receipt_count": 2,
+    "receipt_count": 3,
     "totals": {
-      "allow": 1,
+      "allow": 2,
       "block": 1,
       "warn": 0,
       "ask": 0,
@@ -27,7 +27,7 @@
     },
     "transports": {
       "mcp_stdio": 1,
-      "receipt_session": 1
+      "receipt_session": 2
     },
     "layers": {
       "mcp_tool_scan": 1
@@ -39,10 +39,10 @@
   "verifier": {
     "verdict": "valid",
     "trusted": true,
-    "receipt_count": 2,
-    "root_hash": "4fdd72427325b95c61e9c10f478cd173867421ade0cf04a93d7146cb52f4df8f",
-    "final_seq": 1,
-    "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+    "receipt_count": 3,
+    "root_hash": "5ec5b4f802678625c939edfd55199522a5576efa09f4295439f4974dd29cc809",
+    "final_seq": 2,
+    "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
     "output_file": "verifier.txt"
   },
   "posture": {

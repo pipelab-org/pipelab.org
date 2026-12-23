@@ -1,22 +1,22 @@
 {
   "schema_version": "pipelock.audit_packet.v0",
   "packet_id": "ap-operation-aware-policy",
-  "generated_at": "2026-08-05T01:16:25Z",
+  "generated_at": "2026-12-23T22:04:49Z",
   "run": {
     "provider": "local",
     "agent_identity": "pipelock-lab-agent",
-    "started_at": "2026-08-05T01:16:26Z",
-    "completed_at": "2026-08-05T01:16:26Z"
+    "started_at": "2026-12-23T22:04:49Z",
+    "completed_at": "2026-12-23T22:04:49Z"
   },
   "policy": {
     "policy_hashes": [
-      "sha256:85ced5088527e479dc0e70f1dcc739a8b7392391dd352b8728201283a6861653"
+      "sha256:dd3033a0ab4939d3182c90f417c196854f820a4d18bce4e8192e9854f742a9ce"
     ]
   },
   "summary": {
-    "receipt_count": 3,
+    "receipt_count": 4,
     "totals": {
-      "allow": 2,
+      "allow": 3,
       "block": 1,
       "warn": 0,
       "ask": 0,
@@ -27,7 +27,7 @@
     },
     "transports": {
       "forward": 2,
-      "receipt_session": 1
+      "receipt_session": 2
     },
     "layers": {
       "request_policy": 1
@@ -39,10 +39,10 @@
   "verifier": {
     "verdict": "valid",
     "trusted": true,
-    "receipt_count": 3,
-    "root_hash": "27e8aa3a211a8d1a9ca8c7750c0a9af769e80c37a33ba4e38c523cd6b022ed52",
-    "final_seq": 2,
-    "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+    "receipt_count": 4,
+    "root_hash": "71eaf3c926b9696d0f3bd5f96b773deba0833921542a5179d385aacedd884806",
+    "final_seq": 3,
+    "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
     "output_file": "verifier.txt"
   },
   "posture": {

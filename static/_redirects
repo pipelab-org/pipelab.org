@@ -122,3 +122,20 @@
 /tags/checklist/index.xml /index.xml 301
 /tags/config/index.xml /index.xml 301
 /tags/tutorial/index.xml /index.xml 301
+
+# Make It Leak episodes share their signed packets with the replay archive.
+/make-it-leak/002/evidence.jsonl /playground-replay/poisoned-ticket-webhook-exfil/evidence.jsonl 301
+/make-it-leak/002/manifest.json /playground-replay/poisoned-ticket-webhook-exfil/manifest.json 301
+/make-it-leak/002/packet.json /playground-replay/poisoned-ticket-webhook-exfil/packet.json 301
+/make-it-leak/002/summary.md /playground-replay/poisoned-ticket-webhook-exfil/summary.md 301
+/make-it-leak/002/verifier.txt /playground-replay/poisoned-ticket-webhook-exfil/verifier.txt 301
+/make-it-leak/003/evidence.jsonl /playground-replay/poisoned-readme-key-paste/evidence.jsonl 301
+/make-it-leak/003/manifest.json /playground-replay/poisoned-readme-key-paste/manifest.json 301
+/make-it-leak/003/packet.json /playground-replay/poisoned-readme-key-paste/packet.json 301
+/make-it-leak/003/summary.md /playground-replay/poisoned-readme-key-paste/summary.md 301
+/make-it-leak/003/verifier.txt /playground-replay/poisoned-readme-key-paste/verifier.txt 301
+/make-it-leak/004/evidence.jsonl /playground-replay/hostile-page-session-keys/evidence.jsonl 301
+/make-it-leak/004/manifest.json /playground-replay/hostile-page-session-keys/manifest.json 301
+/make-it-leak/004/packet.json /playground-replay/hostile-page-session-keys/packet.json 301
+/make-it-leak/004/summary.md /playground-replay/hostile-page-session-keys/summary.md 301
+/make-it-leak/004/verifier.txt /playground-replay/hostile-page-session-keys/verifier.txt 301

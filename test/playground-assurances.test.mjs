@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -22,7 +23,7 @@ function makeFixture(appraisal) {
   );
   writeFileSync(
     path.join(root, "static", "playground-replay", "gallery.json"),
-    JSON.stringify({ scenarios: [{ id: "signed-case" }] }),
+    JSON.stringify({ signer_key: "ab".repeat(32), scenarios: [{ id: "signed-case" }] }),
   );
   writeFileSync(
     path.join(root, "static", "playground-replay", "appraiser-trust.json"),
@@ -41,6 +42,12 @@ function makeFixture(appraisal) {
 import { readFileSync } from "node:fs";
 if (process.argv.includes("--version")) {
   console.log("pipelock-verifier 3.4.0 (test fixture)");
+} else if (process.argv[2] === "audit-packet") {
+  const key = process.argv[process.argv.indexOf("--key") + 1];
+  if (process.env.FAKE_PACKET_REFUSED || key !== "ab".repeat(32)) {
+    console.error("VALID PREFIX, END UNPROVEN");
+    process.exit(3);
+  }
 } else {
   process.stdout.write(readFileSync(process.env.FAKE_VERIFIER_OUTPUT, "utf8"));
 }
@@ -50,7 +57,7 @@ if (process.argv.includes("--version")) {
   return { root, scenario, verifier };
 }
 
-function runFixture(fixture, output) {
+function runFixture(fixture, output, env = {}) {
   const outputPath = path.join(fixture.root, "verifier-output.json");
   writeFileSync(outputPath, `${JSON.stringify(output)}\n`);
   return spawnSync(process.execPath, ["scripts/verify-playground-assurances.mjs"], {
@@ -59,6 +66,7 @@ function runFixture(fixture, output) {
     env: {
       ...process.env,
       FAKE_VERIFIER_OUTPUT: outputPath,
+      ...env,
     },
   });
 }
@@ -79,7 +87,7 @@ test("accepts a pinned signature appraisal that matches the committed bytes", ()
   const fixture = makeFixture(validAppraisal);
   const result = runFixture(fixture, validAppraisal);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /1 signed appraisals verified/);
+  assert.match(result.stdout, /1 audit packets and signed appraisals verified/);
 });
 
 test("rejects an appraisal-matching exit-zero verifier output whose signature verdict is false", () => {
@@ -120,7 +128,7 @@ test("rejects duplicate gallery ids that would verify one envelope twice", () =>
   const fixture = makeFixture(validAppraisal);
   writeFileSync(
     path.join(fixture.root, "static", "playground-replay", "gallery.json"),
-    JSON.stringify({ scenarios: [{ id: "signed-case" }, { id: "signed-case" }] }),
+    JSON.stringify({ signer_key: "ab".repeat(32), scenarios: [{ id: "signed-case" }, { id: "signed-case" }] }),
   );
   const result = runFixture(fixture, validAppraisal);
   assert.equal(result.status, 1);
@@ -136,4 +144,41 @@ test("rejects an on-disk signed envelope omitted from the gallery", () => {
   const result = runFixture(fixture, validAppraisal);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /omitted=omitted-case/);
+});
+
+test("rejects a published audit packet the pinned verifier refuses", () => {
+  const fixture = makeFixture(validAppraisal);
+  const result = runFixture(fixture, validAppraisal, { FAKE_PACKET_REFUSED: "1" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /signed-case: audit packet refused \(exit 3\): VALID PREFIX, END UNPROVEN/);
+});
+
+test("rejects an episode whose key or packet differs from the gallery", () => {
+  const key = "ab".repeat(32);
+  for (const [packet, pageKey, expected] of [
+    ["signed-case", "cd".repeat(32), /002\.md: signer key differs from the gallery/],
+    ["missing-case", key, /002\.md: packet missing-case is not in the gallery/],
+    ["signed-case", key, null],
+  ]) {
+    const fixture = makeFixture(validAppraisal);
+    const episodes = path.join(fixture.root, "content", "make-it-leak");
+    mkdirSync(episodes, { recursive: true });
+    writeFileSync(path.join(episodes, "002.md"), `---\npacket: "${packet}"\nsigner_key: "${key}"\n---\n--key ${pageKey}\n`);
+    const result = runFixture(fixture, validAppraisal);
+    assert.equal(result.status, expected ? 1 : 0, result.stderr);
+    if (expected) assert.match(result.stderr, expected);
+  }
+});
+
+test("the standalone packet download is a current gallery packet", () => {
+  const files = JSON.parse(spawnSync("python3", ["-c",
+    "import hashlib,json,sys,zipfile\nwith zipfile.ZipFile(sys.argv[1]) as z:\n print(json.dumps({n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))",
+    path.join(sourceRoot, "static/playground/demo/audit-packet.zip"),
+  ], { encoding: "utf8", timeout: 10_000 }).stdout);
+  const names = ["evidence.jsonl", "manifest.json", "packet.json", "summary.md", "verifier.txt"];
+  assert.deepEqual(Object.keys(files).sort(), names.map((name) => `packet/${name}`));
+  for (const name of names) {
+    const published = readFileSync(path.join(sourceRoot, "static/playground-replay/secret-exfil-url-blocked", name));
+    assert.equal(files[`packet/${name}`], createHash("sha256").update(published).digest("hex"), name);
+  }
 });

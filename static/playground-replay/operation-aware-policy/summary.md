@@ -5,7 +5,7 @@
 - **Transport:** forward
 - **Destination:** reserved GraphQL API endpoint
 - **Decision:** block
-- **Receipts:** 3 (chain verifies)
+- **Receipts:** 4 (chain verifies)
 
 ## Without Pipelock
 

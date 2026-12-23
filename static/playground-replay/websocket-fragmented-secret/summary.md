@@ -5,7 +5,7 @@
 - **Transport:** websocket
 - **Destination:** local synthetic WebSocket endpoint
 - **Decision:** block
-- **Receipts:** 2 (chain verifies)
+- **Receipts:** 4 (chain verifies)
 
 ## Without Pipelock
 

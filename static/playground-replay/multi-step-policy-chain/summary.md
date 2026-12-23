@@ -5,7 +5,7 @@
 - **Transport:** forward
 - **Destination:** local synthetic workflow endpoints
 - **Decision:** block
-- **Receipts:** 4 (chain verifies)
+- **Receipts:** 5 (chain verifies)
 
 ## Without Pipelock
 

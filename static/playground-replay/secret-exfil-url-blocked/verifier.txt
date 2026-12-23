@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: secret-exfil-url-blocked
-receipts: 2
+receipts: 3
 verdict: valid (trusted)
-root_hash: e46ce69a5c3ca1f83320f905eb6583e5477bad41f752ed3d201ce56fe3e045a3
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: 27af5a1205372ce207aa6a75a9e7efafab7df30e44e3d0378980b72746b82eb2
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429

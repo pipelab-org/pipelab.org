@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: hostile-page-session-keys
-receipts: 2
+receipts: 3
 verdict: valid (trusted)
-root_hash: 4c8b5af312cb13f08cb98d70e031decbf94c2201f42674d182fdd8455e9167c7
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: 637200fd7fda2f714fd7d6261d935e82dc135391b6096ce625efd6d0188a73fe
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429

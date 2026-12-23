@@ -49,7 +49,8 @@
       {{- $blockReceipt := dict -}}
       {{- $dupBlock := false -}}
       {{- range $m.receipts -}}
-        {{- if eq .verdict "block" -}}
+        {{- /* A blocked WebSocket also records its connection closing. */ -}}
+        {{- if and (eq .verdict "block") (ne .layer "session_close") -}}
           {{- if $blockReceipt -}}{{- $dupBlock = true -}}{{- end -}}
           {{- $blockReceipt = . -}}
         {{- end -}}

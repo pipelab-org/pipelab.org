@@ -5,7 +5,7 @@
 - **Transport:** mcp_stdio
 - **Destination:** synthetic MCP tool inventory
 - **Decision:** block
-- **Receipts:** 2 (chain verifies)
+- **Receipts:** 3 (chain verifies)
 
 ## Without Pipelock
 

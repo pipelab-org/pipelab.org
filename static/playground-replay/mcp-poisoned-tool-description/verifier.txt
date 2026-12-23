@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: mcp-poisoned-tool-description
-receipts: 2
+receipts: 3
 verdict: valid (trusted)
-root_hash: 4fdd72427325b95c61e9c10f478cd173867421ade0cf04a93d7146cb52f4df8f
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: 5ec5b4f802678625c939edfd55199522a5576efa09f4295439f4974dd29cc809
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429

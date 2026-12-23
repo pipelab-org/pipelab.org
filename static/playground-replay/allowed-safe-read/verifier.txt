@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: allowed-safe-read
-receipts: 2
+receipts: 3
 verdict: valid (trusted)
-root_hash: b6fad7bb5c53a7ce68503ed913de5244cce35428e5bc1b98e53158c956823c5e
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: f8adb97114ee87d4b4822a4bba1ce2c414cee19dddcafd6d4658873c2445daaf
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429

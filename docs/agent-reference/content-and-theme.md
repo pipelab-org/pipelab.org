@@ -61,8 +61,8 @@ reviewed: "April 2026"
 
 ## Make It Leak episode frontmatter (`content/make-it-leak/`)
 
-One page per episode, numbered to match the social post (`002.md` -> `/make-it-leak/002`), with the
-packet files at `static/make-it-leak/<NN>/`.
+One page per episode, numbered to match the social post (`002.md` -> `/make-it-leak/002`), with
+`packet` naming its scenario directory in `static/playground-replay/`.
 
 ```yaml
 ---
@@ -73,6 +73,8 @@ description: "SEO description, 120-155 chars."
 date: 2026-07-04
 disable_cta: true
 episode: "002"
+packet: "poisoned-ticket-webhook-exfil"
+signer_key: "<signer_key from static/playground-replay/gallery.json>"
 ---
 ```
 

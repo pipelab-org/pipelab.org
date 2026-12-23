@@ -1,22 +1,22 @@
 {
   "schema_version": "pipelock.audit_packet.v0",
   "packet_id": "ap-poisoned-readme-key-paste",
-  "generated_at": "2026-08-05T01:16:25Z",
+  "generated_at": "2026-12-23T22:04:49Z",
   "run": {
     "provider": "local",
     "agent_identity": "pipelock-lab-agent",
-    "started_at": "2026-08-05T01:16:26Z",
-    "completed_at": "2026-08-05T01:16:26Z"
+    "started_at": "2026-12-23T22:04:50Z",
+    "completed_at": "2026-12-23T22:04:50Z"
   },
   "policy": {
     "policy_hashes": [
-      "sha256:e001e31d90b9be91fba3530e8be58ad25084e65606b729322ed02d40f012681b"
+      "sha256:0736f5240fa21d1c48147309ab32828cdf6520714c0cd097e8b3dc34f5e9a107"
     ]
   },
   "summary": {
-    "receipt_count": 2,
+    "receipt_count": 3,
     "totals": {
-      "allow": 1,
+      "allow": 2,
       "block": 1,
       "warn": 0,
       "ask": 0,
@@ -27,7 +27,7 @@
     },
     "transports": {
       "forward": 1,
-      "receipt_session": 1
+      "receipt_session": 2
     },
     "layers": {
       "body_dlp": 1
@@ -39,10 +39,10 @@
   "verifier": {
     "verdict": "valid",
     "trusted": true,
-    "receipt_count": 2,
-    "root_hash": "0369073353b2e14492735279fe8ded7153d30569fa5d57ec6fb3da66c4327990",
-    "final_seq": 1,
-    "signer_key": "91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a",
+    "receipt_count": 3,
+    "root_hash": "a7efc7e8e8d02beb838656e91d719e012ad27a171c9c0b2c929d90cfd05b9dbe",
+    "final_seq": 2,
+    "signer_key": "7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429",
     "output_file": "verifier.txt"
   },
   "posture": {

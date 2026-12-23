@@ -156,11 +156,11 @@
       <p class="pg-verify-sub">verified offline against the published signing key</p>
 
       <div class="pg-checks-grid">
-        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> schema</span>
+        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> published key</span>
         <span class="pg-check"><span class="pg-check-icon">&#10003;</span> receipt chain</span>
-        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> cross-check</span>
-        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> verdict: valid</span>
-        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> trusted key</span>
+        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> collector witness</span>
+        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> kernel containment</span>
+        <span class="pg-check"><span class="pg-check-icon">&#10003;</span> run binding</span>
       </div>
 
       <div class="pg-terminal">
@@ -171,10 +171,10 @@
           <span class="pg-terminal-label">verify &middot; your machine</span>
         </div>
         <div class="pg-terminal-body">
-          <div><span class="pg-prompt">$ </span><span class="pg-cmd">./pipelock-verifier audit-packet ./packet \</span></div>
-          <div class="pg-cmd-cont">--key 99f16ec99b3f55180f75a025affa6a9cced3e559a38590fa6cac48a736221a2c</div>
+          <div><span class="pg-prompt">$ </span><span class="pg-cmd">./app/pipelock-verifier verify-run app/run --archive \</span></div>
+          <div class="pg-cmd-cont">--orchestrator-key 99f16ec99b3f55180f75a025affa6a9cced3e559a38590fa6cac48a736221a2c</div>
           <div class="pg-result">result: VALID</div>
-          <div class="pg-result-detail">checks: schema, chain, cross-check, verdict, key  ok</div>
+          <div class="pg-result-detail">signatures, receipt chain, witnesses and run binding held</div>
         </div>
       </div>
 

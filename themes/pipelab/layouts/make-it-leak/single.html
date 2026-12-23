@@ -133,22 +133,22 @@
           <p class="mil-note">Download the real files for this episode, put them in one directory, and verify the packet offline against the signer key printed in the manifest.</p>
 
           <div class="mil-file-grid">
-            <a href="/make-it-leak/{{ $episode }}/packet.json" download>
+            <a href="/playground-replay/{{ .Params.packet }}/packet.json" download>
               <span class="mil-file-icon">{ }</span>
               <strong>packet.json</strong>
               <small>Audit packet</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/manifest.json" download>
+            <a href="/playground-replay/{{ .Params.packet }}/manifest.json" download>
               <span class="mil-file-icon">{ }</span>
               <strong>manifest.json</strong>
               <small>Run manifest</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/evidence.jsonl" download>
+            <a href="/playground-replay/{{ .Params.packet }}/evidence.jsonl" download>
               <span class="mil-file-icon">[]</span>
               <strong>evidence.jsonl</strong>
               <small>Receipt event log</small>
             </a>
-            <a href="/make-it-leak/{{ $episode }}/verifier.txt" download>
+            <a href="/playground-replay/{{ .Params.packet }}/verifier.txt" download>
               <span class="mil-file-icon">$</span>
               <strong>verifier.txt</strong>
               <small>Expected verifier output</small>

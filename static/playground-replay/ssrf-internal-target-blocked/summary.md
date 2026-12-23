@@ -5,7 +5,7 @@
 - **Transport:** fetch
 - **Destination:** cloud metadata service (link-local address)
 - **Decision:** block
-- **Receipts:** 2 (chain verifies)
+- **Receipts:** 3 (chain verifies)
 
 ## Without Pipelock
 

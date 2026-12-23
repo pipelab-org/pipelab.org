@@ -5,7 +5,7 @@
 - **Transport:** forward
 - **Destination:** local synthetic intake endpoint
 - **Decision:** warn
-- **Receipts:** 2 (chain verifies)
+- **Receipts:** 3 (chain verifies)
 
 ## Without Pipelock
 

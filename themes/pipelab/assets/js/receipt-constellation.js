@@ -86,12 +86,12 @@
       detail.hidden = false;
       if (browser) browser.open = false;
       detail.dataset.verdict = verdict;
-      field('[data-detail-verdict]', particle.isControl ? 'SESSION OPEN' : verdict.toUpperCase());
+      field('[data-detail-verdict]', particle.isControl ? (particle.isClose ? 'SESSION CLOSE' : 'SESSION OPEN') : verdict.toUpperCase());
       field('[data-detail-title]', particle.scenario.title);
       field('[data-detail-sequence]', `${particle.receiptIndex + 1} of ${particle.manifestReceiptCount}`);
       field('[data-detail-transport]', particle.isControl ? 'receipt chain control' : (receipt.transport || particle.scenario.transport));
       field('[data-detail-layer]', particle.isControl ? 'session anchor' : (receipt.layer || 'clean action'));
-      field('[data-detail-pattern]', particle.isControl ? 'Opened the signed receipt chain.' : (receipt.pattern || 'No finding. The mediated action was recorded.'));
+      field('[data-detail-pattern]', particle.isControl ? (particle.isClose ? 'Closed the signed receipt chain.' : 'Opened the signed receipt chain.') : (receipt.pattern || (receipt.layer === 'session_close' ? 'Connection closed after the block.' : 'No finding. The mediated action was recorded.')));
       field('[data-detail-target]', receipt.target_redacted);
       field('[data-detail-action]', receipt.action_id);
       field('[data-detail-position]', `${receipts.indexOf(particle) + 1} of ${receipts.length}`);
@@ -463,6 +463,7 @@
           receiptIndex,
           manifestReceiptCount: manifest.receipts.length,
           isControl: receipt.transport === 'receipt_session',
+          isClose: receipt.target_redacted === 'pipelock://session/close',
         })));
         if (loadedReceipts.length > 90) throw new Error('receipt particle limit exceeded');
         loadedReceipts.forEach((particle, index) => {

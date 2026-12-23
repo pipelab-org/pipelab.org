@@ -1,9 +1,9 @@
 Pipelock audit packet — receipt chain verification
 scenario: ssrf-internal-target-blocked
-receipts: 2
+receipts: 3
 verdict: valid (trusted)
-root_hash: 23cd1e9a7d3bdf5973bac5df6ac7d530b3b70ee6eb59879c83be8e16100d01d6
-signer_key: 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+root_hash: f915281973f88e7cbb3cc0fd058b0674de4b8eea3c7551df1dc351295c5a2b98
+signer_key: 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
 
 Verify it yourself from this directory:
-  pipelock-verifier audit-packet . --key 91dfb23882a8acf28f624985030ca1798a3efbbcee2bb8bdda8f452612eb755a
+  pipelock-verifier audit-packet . --key 7349eaebeeafb22181ae1fcf73e75143c129ae783520434c1b76dfe2ab652429
