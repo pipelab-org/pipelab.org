@@ -1,12 +1,12 @@
 {
   "wasm": {
     "file": "pipelock-verifier.wasm",
-    "sha256": "833309bd0c6cea5118689599d96903775b8b35b043501bcc209ec4cea744e1cf",
+    "sha256": "e7cd40993b500a521ebcb4a33e5a04bd52b5557e8d4d855fe5ec7cdd098a14f2",
     "repository": "https://github.com/pipelab-org/pipelock",
-    "commit": "f7a703d6f52bcaa0de0401a38355b4054fd8c1e5",
-    "build": "deploy/wasm-verify/build.sh",
+    "commit": "c502ad059fba99532c4cf1c76fdec435f280872d",
+    "build": "GOFLAGS=-trimpath deploy/wasm-verify/build.sh",
     "go": "go1.26.12",
-    "release": "unreleased main build; replace with the v3.9 release candidate build before release"
+    "release": "v3.9.0"
   },
   "receipt_memfs": {
     "file": "receipt-memfs.js",

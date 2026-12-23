@@ -1,6 +1,6 @@
 {
   "about": "Browser /verify parity cases. Each sample was written by a pipelock run whose only traffic was two requests it blocked locally (a cloud metadata address and an AWS documentation example key). Tampered cases change one byte of a valid sample at the given offset. cli records what pipelock verify-receipt --key <signer> <file> returned for that input.",
-  "pipelock_commit": "f7a703d6f52bcaa0de0401a38355b4054fd8c1e5",
+  "pipelock_commit": "c502ad059fba99532c4cf1c76fdec435f280872d",
   "samples": {
     "v3": {
       "file": "b368b2cb848ecb4ea477b73120657e76-0000000000000000.receipt-v3.jsonl",
