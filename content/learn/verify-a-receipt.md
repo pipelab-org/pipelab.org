@@ -152,7 +152,7 @@ pipelock-verifier chain ./evidence/evidence.jsonl --key signer.pub
 pipelock-verifier audit-packet ./audit-packet/ --key signer.pub
 ```
 
-v3.8.0 and v3.9.0 can refuse a file in the current directory with `evidence location is missing its root`. The file is fine. Name its folder, as above, or use the full path.
+Releases up to v3.9.0 can refuse an evidence file in the current directory with `evidence location is missing its root`. The file is fine. Name its folder, as above, or use the full path.
 
 To check more than the receipts, pass `--whole-recorder` to `pipelock verify-receipt`. It verifies every recorder entry present, its taxonomy, and the `transcript_root` seal written at clean shutdown, and the output says `Mode: whole-recorder` so you can tell which check ran. Add `--require-seal` to fail when any run lacks that seal. It works on a recorder JSONL file or a `--chain` directory, and it can't be combined with `--clean-report` or `--fleet-report`.
 

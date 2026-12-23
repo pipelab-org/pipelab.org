@@ -155,15 +155,16 @@ test("rejects a published audit packet the pinned verifier refuses", () => {
 
 test("rejects an episode whose key or packet differs from the gallery", () => {
   const key = "ab".repeat(32);
-  for (const [packet, pageKey, expected] of [
+  for (const [packet, pageKey, expected, folder = "./packet"] of [
     ["signed-case", "cd".repeat(32), /002\.md: signer key differs from the gallery/],
     ["missing-case", key, /002\.md: packet missing-case is not in the gallery/],
+    ["signed-case", key, /002\.md: verify command is not the one this audit runs/, "."],
     ["signed-case", key, null],
   ]) {
     const fixture = makeFixture(validAppraisal);
     const episodes = path.join(fixture.root, "content", "make-it-leak");
     mkdirSync(episodes, { recursive: true });
-    writeFileSync(path.join(episodes, "002.md"), `---\npacket: "${packet}"\nsigner_key: "${key}"\n---\npipelock-verifier audit-packet ./packet --key ${pageKey}\n`);
+    writeFileSync(path.join(episodes, "002.md"), `---\npacket: "${packet}"\nsigner_key: "${key}"\n---\npipelock-verifier audit-packet ${folder} --key ${pageKey}\n`);
     const result = runFixture(fixture, validAppraisal);
     assert.equal(result.status, expected ? 1 : 0, result.stderr);
     if (expected) assert.match(result.stderr, expected);
