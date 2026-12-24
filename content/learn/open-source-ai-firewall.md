@@ -64,7 +64,7 @@ Three terms get used interchangeably and aren't. Pick the one that matches the t
 
 **Agent firewall.** Protects what the agent does on the network: HTTP requests, MCP tool calls, WebSocket frames, fetched content. Treats the agent's outbound actions as the asset and assumes the model can be compromised. Capability separation is the structural answer: the agent holds credentials and reasoning, the firewall holds network reach, and the two are isolated processes. Pipelock and Agent Wall sit here. They look at network actions, not just text.
 
-**AI gateway.** Routing layer for LLM API traffic across multiple providers (rate limiting, key management, observability, sometimes caching). [Cloudflare AI Gateway](/learn/cloudflare-ai-gateway/), Portkey, and LiteLLM sit here. Some add basic firewall-like checks, but routing is the core function, not enforcement. An AI gateway typically lives in front of the LLM provider, not in front of the agent's outbound calls to the rest of the world.
+**AI gateway.** Routing layer for LLM API traffic across multiple providers (rate limiting, key management, observability, sometimes caching). Cloudflare AI Gateway ([PipeLab guide to pricing and limits](/learn/cloudflare-ai-gateway/)), Portkey, and LiteLLM sit here. Some add basic firewall-like checks, but routing is the core function, not enforcement. An AI gateway typically lives in front of the LLM provider, not in front of the agent's outbound calls to the rest of the world.
 
 The categories overlap at the edges. The buyer's question to answer first: are you trying to protect the LLM from bad prompts, the agent from bad actions, or the LLM call from going to the wrong provider? Different problem, different category, different open-source tool.
 
