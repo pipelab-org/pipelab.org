@@ -163,7 +163,7 @@ pipelock claude setup
 
 ## Other egress proxy approaches
 
-Not every egress proxy does the same thing. [iron-proxy](/compare/pipelock-vs-iron-proxy/) focuses on domain allowlisting and boundary secret rewriting, where the proxy holds real credentials and the agent only sees placeholder tokens. That is a different design from content inspection. [Cloudflare Sandboxes](/learn/cloudflare-sandboxes-pipelock/) ships native domain filtering, credential injection, and programmable outbound handlers at the infrastructure layer for agents running on Cloudflare. That covers where traffic goes and how credentials flow. Cloudflare's public docs do not describe built-in content-layer scanning for credentials, injection, or tool poisoning.
+Not every egress proxy does the same thing. iron-proxy ([Pipelock vs iron-proxy](/compare/pipelock-vs-iron-proxy/)) focuses on domain allowlisting and boundary secret rewriting, where the proxy holds real credentials and the agent only sees placeholder tokens. That is a different design from content inspection. [Cloudflare Sandboxes](/learn/cloudflare-sandboxes-pipelock/) ships native domain filtering, credential injection, and programmable outbound handlers at the infrastructure layer for agents running on Cloudflare. That covers where traffic goes and how credentials flow. Cloudflare's public docs do not describe built-in content-layer scanning for credentials, injection, or tool poisoning.
 
 ## Further reading
 

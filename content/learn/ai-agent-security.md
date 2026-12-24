@@ -292,7 +292,7 @@ There are three fundamentally different places to enforce security on AI agents.
 
 **What it is:** A network proxy between the agent and the internet. Mediated traffic flows through it. It scans HTTP requests, MCP messages, and WebSocket frames for security violations. DLP runs before DNS resolution, blocking strict-mode secret exfiltration through DNS query strings and detecting it in balanced mode.
 
-**Examples:** [Pipelock](/pipelock/) does content-inspecting egress proxy for AI agents (DLP, injection, SSRF, encoding evasion across HTTP, MCP, and WebSocket). GitHub's [agent workflow firewall](https://github.com/github/gh-aw-firewall) does domain-level allowlisting without content scanning. Most other tools in this space either scan MCP only or do allowlisting only.
+**Examples:** [Pipelock](/pipelock/) is a content-inspecting [egress proxy for AI agents](/learn/ai-egress-proxy/) (DLP, injection, SSRF, encoding evasion across HTTP, MCP, and WebSocket). GitHub's [agent workflow firewall](https://github.com/github/gh-aw-firewall) does domain-level allowlisting without content scanning. Most other tools in this space either scan MCP only or do allowlisting only.
 
 **What it catches:** Secret exfiltration (API keys, tokens, credentials in URLs, headers, POST bodies, tool arguments), prompt injection in fetched content and tool responses, SSRF (private IPs, cloud metadata, DNS rebinding), MCP tool poisoning and rug-pulls, multi-tool exfiltration chains, encoded secrets (base64, hex, URL encoding, Unicode tricks).
 
