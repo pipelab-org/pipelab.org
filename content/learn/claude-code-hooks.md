@@ -5,7 +5,7 @@ linkTitle: "Claude Code Hooks"
 subtitle: "One command to scan Bash, WebFetch, Write, Edit, and MCP tool calls before they execute."
 description: "Install Pipelock hooks for Claude Code in one command. Scans Bash, WebFetch, Write, Edit, and MCP tool calls for credential leaks and injection."
 date: 2026-03-15
-lastmod: 2026-05-05
+lastmod: 2026-12-24
 howto_steps:
   - name: Install Pipelock
     text: Install the pipelock CLI from a pinned source build or Homebrew; see /install/ for prerequisites so the Claude integration commands are available.
@@ -34,6 +34,8 @@ tags:
 Claude Code has shell access, can fetch URLs, edit your files, and call MCP tools on your behalf. If the agent gets tricked by a prompt injection or a poisoned MCP server, it can exfiltrate credentials, overwrite files, or execute arbitrary commands.
 
 Pipelock hooks for Claude Code add a security layer between the agent and those actions. When hooks are installed, Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls all pass through Pipelock's scanning pipeline before they execute.
+
+Hooks decide each tool call before it runs. They don't route Claude Code's network traffic through Pipelock, so an installed hook isn't proof that traffic is covered. To route it, start `pipelock run` and launch Claude Code with `HTTPS_PROXY` pointing at it. HTTPS content is scanned only with TLS interception on, and a program that ignores the proxy setting isn't covered. The [v3.9.0 Claude Code guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/claude-code.md) has the details.
 
 Hooks are the agent-side layer. For the full runtime picture, including egress inspection, MCP response scanning, and containment, see [Claude Code security](/learn/claude-code-security/). For the threat-model companion to this setup guide, see [Securing Claude Code against secret exfiltration](/learn/securing-claude-code-against-secret-exfiltration/).
 
