@@ -35,6 +35,19 @@ function makeFixture(appraisal) {
   writeFileSync(path.join(scenario, "assurance.json"), "{}\n");
   writeFileSync(path.join(scenario, "appraisal.json"), `${JSON.stringify(appraisal)}\n`);
 
+  const layout = path.join(root, "themes", "pipelab", "layouts", "playground");
+  mkdirSync(layout, { recursive: true });
+  writeFileSync(path.join(layout, "list.html"), `verify-run app/run --orchestrator-key ${"cd".repeat(32)}\n`);
+  const demo = path.join(root, "static", "playground", "demo");
+  mkdirSync(path.join(demo, "kits"), { recursive: true });
+  const packed = spawnSync("python3", ["-c", `import io,sys,tarfile,zipfile
+d=sys.argv[1]
+with tarfile.open(d+'/replay-bundle.tar.gz','w:gz') as t:
+  m=tarfile.TarInfo('pipelock-session/run.txt'); m.size=6; t.addfile(m,io.BytesIO(b'bundle'))
+for o in ('linux','macos','windows'):
+  with zipfile.ZipFile(d+'/kits/pipelock-verify-'+o+'.zip','w') as z: z.writestr('pipelock-live-verify-'+o+'/app/run/run.txt',o)`, demo], { encoding: "utf8", timeout: 10_000 });
+  assert.equal(packed.status, 0, packed.stderr);
+
   const verifier = path.join(root, ".pipelock-verifier");
   writeFileSync(
     verifier,
@@ -47,6 +60,13 @@ if (process.argv.includes("--version")) {
   if (process.env.FAKE_PACKET_REFUSED || key !== "ab".repeat(32)) {
     console.error("VALID PREFIX, END UNPROVEN");
     process.exit(3);
+  }
+} else if (process.argv[2] === "verify-run") {
+  const key = process.argv[process.argv.indexOf("--orchestrator-key") + 1];
+  const run = readFileSync(process.argv[3] + "/run.txt", "utf8");
+  if (process.env.FAKE_REPLAY_REFUSED === run || key !== "cd".repeat(32) || !process.argv.includes("--archive")) {
+    console.error("VALID PREFIX, END UNPROVEN");
+    process.exit(1);
   }
 } else {
   process.stdout.write(readFileSync(process.env.FAKE_VERIFIER_OUTPUT, "utf8"));
@@ -87,7 +107,7 @@ test("accepts a pinned signature appraisal that matches the committed bytes", ()
   const fixture = makeFixture(validAppraisal);
   const result = runFixture(fixture, validAppraisal);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /1 audit packets and signed appraisals verified/);
+  assert.match(result.stdout, /1 audit packets and signed appraisals verified, with 4 replay downloads,/);
 });
 
 test("rejects an appraisal-matching exit-zero verifier output whose signature verdict is false", () => {
@@ -151,6 +171,19 @@ test("rejects a published audit packet the pinned verifier refuses", () => {
   const result = runFixture(fixture, validAppraisal, { FAKE_PACKET_REFUSED: "1" });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /signed-case: audit packet refused \(exit 3\): VALID PREFIX, END UNPROVEN/);
+});
+
+test("rejects a replay download the pinned verifier refuses or cannot open", () => {
+  for (const [run, name] of [["bundle", "replay-bundle.tar.gz"], ["linux", "kits/pipelock-verify-linux.zip"], ["macos", "kits/pipelock-verify-macos.zip"], ["windows", "kits/pipelock-verify-windows.zip"]]) {
+    const fixture = makeFixture(validAppraisal);
+    const refused = runFixture(fixture, validAppraisal, { FAKE_REPLAY_REFUSED: run });
+    assert.equal(refused.status, 1);
+    assert.ok(refused.stderr.includes(`${name}: replay refused (exit 1): VALID PREFIX, END UNPROVEN`), refused.stderr);
+    writeFileSync(path.join(fixture.root, "static", "playground", "demo", name), "not an archive");
+    const broken = runFixture(fixture, validAppraisal);
+    assert.equal(broken.status, 1);
+    assert.ok(broken.stderr.includes(`${name}: cannot unpack`), broken.stderr);
+  }
 });
 
 test("rejects an episode whose key or packet differs from the gallery", () => {

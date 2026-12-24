@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 
@@ -137,6 +138,41 @@ function verifyScenario(id, trust, signerKey) {
   }
 }
 
+// The playground's replay download and the run inside each verify kit. A
+// release can start refusing a recording whose bytes never changed.
+const replayDownloads = [
+  ["replay-bundle.tar.gz", "pipelock-session"],
+  ["kits/pipelock-verify-linux.zip", "pipelock-live-verify-linux/app/run"],
+  ["kits/pipelock-verify-macos.zip", "pipelock-live-verify-macos/app/run"],
+  ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/app/run"],
+];
+
+function verifyReplayDownloads() {
+  const page = readFileSync(path.join(repoRoot, "themes", "pipelab", "layouts", "playground", "list.html"), "utf8");
+  const key = page.match(/--orchestrator-key ([0-9a-f]{64})\b/)?.[1];
+  if (!key) throw new Error("playground page prints no replay signing key");
+  for (const [name, run] of replayDownloads) {
+    const directory = mkdtempSync(path.join(tmpdir(), "playground-replay-"));
+    try {
+      const unpacked = spawnSync("python3", ["-I", "-c",
+        "import sys,tarfile,zipfile\na,d=sys.argv[1:]\nif a.endswith('.zip'):\n zipfile.ZipFile(a).extractall(d)\nelse:\n tarfile.open(a).extractall(d,filter='data')",
+        path.join(repoRoot, "static", "playground", "demo", name), directory], { encoding: "utf8", timeout: 30_000 });
+      if (unpacked.error || unpacked.status !== 0) {
+        throw new Error(`${name}: cannot unpack: ${unpacked.error?.message || unpacked.stderr.trim().split("\n").pop()}`);
+      }
+      const result = spawnSync(verifierBin, ["verify-run", path.join(directory, run), "--orchestrator-key", key, "--archive"], {
+        encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+      });
+      if (result.error) throw new Error(`${name}: verifier failed to start: ${result.error.message}`);
+      if (result.status !== 0) {
+        throw new Error(`${name}: replay refused (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+}
+
 function main() {
   const pin = readPin();
   const version = pin.PIPELAB_VERIFIER_VERSION;
@@ -177,7 +213,8 @@ function main() {
   if (!/^[0-9a-f]{64}$/.test(gallery.signer_key || "")) throw new Error("playground gallery has no signer key");
   for (const scenario of scenarios) verifyScenario(scenario.id, trust, gallery.signer_key);
   verifyEpisodes(scenarioIds, gallery.signer_key);
-  console.log(`playground assurances: ${scenarios.length} audit packets and signed appraisals verified with pipelock-verifier ${version}`);
+  verifyReplayDownloads();
+  console.log(`playground assurances: ${scenarios.length} audit packets and signed appraisals verified, with ${replayDownloads.length} replay downloads, with pipelock-verifier ${version}`);
 }
 
 try {
