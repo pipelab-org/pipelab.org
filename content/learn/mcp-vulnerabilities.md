@@ -177,7 +177,7 @@ No single tool covers every class above, so the workflow combines four layers.
 
 ## Mitigation layers
 
-The [State of MCP Security 2026](/blog/state-of-mcp-security-2026/) matrix rates six control categories against the [OWASP MCP Top 10](/learn/owasp-mcp-top10/). The simpler version for this page is five mitigation layers that belong in every serious posture.
+The [State of MCP Security 2026](/blog/state-of-mcp-security-2026/) matrix rates six control categories against the OWASP MCP Top 10 ([PipeLab guide to each category](/learn/owasp-mcp-top10/)). The simpler version for this page is five mitigation layers that belong in every serious posture.
 
 | Layer | Primary classes caught | Example tools |
 |---|---|---|

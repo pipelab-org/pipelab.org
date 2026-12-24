@@ -100,7 +100,7 @@ Each section names the category by the boundary it controls, not the marketing l
 
 **The boundary it controls:** outbound network traffic, inspected at the packet, protocol, and content level. Every HTTP request, every URL, every body payload, every MCP message in both directions.
 
-**Vendors who own this:** Pipelock, [iron-proxy](/compare/pipelock-vs-iron-proxy/) in allowlist mode, parts of the MCP gateway space that add deep inspection, the open-source agent firewall niche. The category is smaller and less branded than the other five.
+**Vendors who own this:** Pipelock, iron-proxy in allowlist mode ([Pipelock vs iron-proxy](/compare/pipelock-vs-iron-proxy/)), parts of the MCP gateway space that add deep inspection, the open-source agent firewall niche. The category is smaller and less branded than the other five.
 
 **What it catches:** secret exfiltration in URL paths, query strings, headers, and bodies. Prompt injection in tool responses. MCP tool poisoning and tool-description drift. SSRF to private CIDRs and metadata services. DNS exfiltration patterns. Encoding-disguised payloads (base64, hex, URL-encoding) at multiple normalization passes.
 

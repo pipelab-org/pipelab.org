@@ -120,7 +120,7 @@ Each layer fails differently. A Cloudflare-only deployment built around host con
 
 The table is not a competition. It is a coverage map. Each column catches something the others miss. The last column shows what a combined deployment provides.
 
-[iron-proxy](/compare/pipelock-vs-iron-proxy/) occupies a middle position: domain allowlisting plus boundary secret rewriting, similar to the outbound policy and credential-injection layer Cloudflare now ships natively. iron-proxy's differentiator is portability across non-Cloudflare environments. For teams already on Cloudflare, the Outbound Worker covers that infrastructure layer. For teams not on Cloudflare, the choice is between iron-proxy (allowlisting + secret rewriting) and Pipelock (allowlisting + content inspection) depending on which threat model matters more for your deployment.
+iron-proxy ([Pipelock vs iron-proxy](/compare/pipelock-vs-iron-proxy/)) occupies a middle position: domain allowlisting plus boundary secret rewriting, similar to the outbound policy and credential-injection layer Cloudflare now ships natively. iron-proxy's differentiator is portability across non-Cloudflare environments. For teams already on Cloudflare, the Outbound Worker covers that infrastructure layer. For teams not on Cloudflare, the choice is between iron-proxy (allowlisting + secret rewriting) and Pipelock (allowlisting + content inspection) depending on which threat model matters more for your deployment.
 
 ## When Cloudflare alone is sufficient
 

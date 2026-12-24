@@ -46,7 +46,7 @@ controlled proxy port.
   Landlock V4 for network isolation. Terraform module bundled into
   Coder workspaces. Restricts which domains and HTTP methods an agent
   can reach. Logs decisions to the Coder control plane.
-- **[iron-proxy](/compare/pipelock-vs-iron-proxy/).** Open-source Go egress firewall built around domain
+- **iron-proxy** ([Pipelock vs iron-proxy](/compare/pipelock-vs-iron-proxy/)). Open-source Go egress firewall built around domain
   allowlists with boundary secret rewriting. Process-runs alongside the
   agent inside a container.
 - **gh-aw-firewall.** GitHub's network allowlist for Copilot coding
@@ -104,7 +104,7 @@ fold light scanning into the gateway.
   content inspection, audit logging packaged as a gateway-plus product.
 - **MCPTotal / Autonomous.** AI-EDR framing for agents and MCP servers
   with runtime enforcement and a token vault.
-- **[Runlayer](/compare/pipelock-vs-runlayer/).** MCP control plane for enterprise rollouts with auth
+- **Runlayer** ([Pipelock vs Runlayer](/compare/pipelock-vs-runlayer/)). MCP control plane for enterprise rollouts with auth
   and policy.
 
 **What this layer catches:** unauthorized MCP server attachment, tool
