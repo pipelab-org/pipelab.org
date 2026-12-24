@@ -643,3 +643,13 @@ for (const mode of ['replay', 'live']) {
     assert.equal(h.node(prefix).classList.contains('ok'), true);
   });
 }
+
+// The proof column scrolls. A card that may shrink ends its border above the
+// verified result instead of letting the column scroll.
+test('the proof card never shrinks below its contents', () => {
+  const css = readFileSync('static/playground/demo/style.css', 'utf8');
+  const rule = css.match(/^\.proof-card \{([^}]*)\}/m)?.[1];
+  assert.ok(rule, 'proof card rule');
+  assert.match(rule, /flex: 1 0 auto;/);
+  assert.doesNotMatch(rule, /min-height|max-height|overflow/);
+});

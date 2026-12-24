@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 
@@ -137,6 +138,81 @@ function verifyScenario(id, trust, signerKey) {
   }
 }
 
+// The playground's replay download and the run inside each verify kit. A
+// release can start refusing a recording whose bytes never changed.
+const replayDownloads = [
+  ["replay-bundle.tar.gz", "pipelock-session"],
+  ["kits/pipelock-verify-linux.zip", "pipelock-live-verify-linux/app/run"],
+  ["kits/pipelock-verify-macos.zip", "pipelock-live-verify-macos/app/run"],
+  ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/app/run"],
+];
+
+const unpackReplay = `import sys, tarfile, zipfile
+archive, dest = sys.argv[1:]
+if archive.endswith(".zip"):
+    zipfile.ZipFile(archive).extractall(dest)
+else:
+    tarfile.open(archive).extractall(dest, filter="data")
+`;
+
+function verifyReplayDownloads() {
+  const page = readFileSync(path.join(repoRoot, "themes", "pipelab", "layouts", "playground", "list.html"), "utf8");
+  const key = page.match(/--orchestrator-key ([0-9a-f]{64})\b/)?.[1];
+  if (!key) throw new Error("playground page prints no replay signing key");
+  if (!page.includes("verify-run app/run --archive")) {
+    throw new Error("playground page command does not select archive verification");
+  }
+  const viewer = readFileSync(path.join(repoRoot, "static", "playground", "demo", "viewer.js"), "utf8");
+  if (!viewer.includes("tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session --archive")) {
+    throw new Error("playground replay command does not select archive verification");
+  }
+  const instructions = new Map([
+    ["replay-bundle.tar.gz", "pipelock-session/VERIFY.txt"],
+    ["kits/pipelock-verify-linux.zip", "pipelock-live-verify-linux/verify.sh"],
+    ["kits/pipelock-verify-macos.zip", "pipelock-live-verify-macos/Verify.command"],
+    ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/Verify.bat"],
+  ]);
+  for (const [name, run] of replayDownloads) {
+    const directory = mkdtempSync(path.join(tmpdir(), "playground-replay-"));
+    try {
+      const unpacked = spawnSync("python3", ["-I", "-c", unpackReplay,
+        path.join(repoRoot, "static", "playground", "demo", name), directory], { encoding: "utf8", timeout: 30_000 });
+      if (unpacked.error || unpacked.status !== 0) {
+        throw new Error(`${name}: cannot unpack: ${unpacked.error?.message || unpacked.stderr.trim().split("\n").pop()}`);
+      }
+      const command = readFileSync(path.join(directory, instructions.get(name)), "utf8");
+      if (!command.includes("--archive") || !command.includes(key)) {
+        throw new Error(`${name}: visitor command does not select archive verification with the published key`);
+      }
+      if (name.endsWith(".tar.gz") && (command.includes("pipelock-session.tar.gz") || !command.includes("replay-bundle.tar.gz"))) {
+        throw new Error(`${name}: visitor extract command does not name replay-bundle.tar.gz`);
+      }
+      const result = spawnSync(verifierBin, ["verify-run", path.join(directory, run), "--orchestrator-key", key, "--archive"], {
+        encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+      });
+      if (result.error) throw new Error(`${name}: verifier failed to start: ${result.error.message}`);
+      const verdict = `${result.stdout || ""}`;
+      if (result.status !== 0 || !verdict.includes("result: VALID") || !verdict.includes("archive mode: root-authorized permanent replay")) {
+        throw new Error(`${name}: replay refused (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
+      }
+      // Strict mode still returns VALID until the delegation expires, so exit 0
+      // alone does not prove archive authorization was required.
+      const authorization = path.join(directory, run, "replay-archive-authorization.json");
+      if (!existsSync(authorization)) throw new Error(`${name}: archive authorization is missing`);
+      rmSync(authorization);
+      const denied = spawnSync(verifierBin, ["verify-run", path.join(directory, run), "--orchestrator-key", key, "--archive"], {
+        encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+      });
+      if (denied.error) throw new Error(`${name}: verifier failed to start: ${denied.error.message}`);
+      if (denied.status === 0) {
+        throw new Error(`${name}: archive mode accepted a run with no authorization`);
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+}
+
 function main() {
   const pin = readPin();
   const version = pin.PIPELAB_VERIFIER_VERSION;
@@ -177,7 +253,8 @@ function main() {
   if (!/^[0-9a-f]{64}$/.test(gallery.signer_key || "")) throw new Error("playground gallery has no signer key");
   for (const scenario of scenarios) verifyScenario(scenario.id, trust, gallery.signer_key);
   verifyEpisodes(scenarioIds, gallery.signer_key);
-  console.log(`playground assurances: ${scenarios.length} audit packets and signed appraisals verified with pipelock-verifier ${version}`);
+  verifyReplayDownloads();
+  console.log(`playground assurances: ${scenarios.length} audit packets and signed appraisals verified, with ${replayDownloads.length} replay downloads, with pipelock-verifier ${version}`);
 }
 
 try {

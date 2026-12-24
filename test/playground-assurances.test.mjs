@@ -35,11 +35,32 @@ function makeFixture(appraisal) {
   writeFileSync(path.join(scenario, "assurance.json"), "{}\n");
   writeFileSync(path.join(scenario, "appraisal.json"), `${JSON.stringify(appraisal)}\n`);
 
+  const layout = path.join(root, "themes", "pipelab", "layouts", "playground");
+  mkdirSync(layout, { recursive: true });
+  const replayKey = "cd".repeat(32);
+  writeFileSync(path.join(layout, "list.html"), `verify-run app/run --archive \\\n--orchestrator-key ${replayKey}\n`);
+  const demo = path.join(root, "static", "playground", "demo");
+  mkdirSync(path.join(demo, "kits"), { recursive: true });
+  writeFileSync(path.join(demo, "viewer.js"), "tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session --archive\n");
+  const packed = spawnSync("python3", ["-c", `import io,sys,tarfile,zipfile
+d, key = sys.argv[1:]
+note = f"tar xzf replay-bundle.tar.gz\\npipelock-verifier verify-run pipelock-session --orchestrator-key {key} --archive\\n".encode()
+with tarfile.open(d+"/replay-bundle.tar.gz","w:gz") as t:
+  for name, data in (("pipelock-session/run.txt", b"bundle"), ("pipelock-session/VERIFY.txt", note), ("pipelock-session/replay-archive-authorization.json", b"{}")):
+    m=tarfile.TarInfo(name); m.size=len(data); t.addfile(m, io.BytesIO(data))
+for o, script in (("linux","verify.sh"),("macos","Verify.command"),("windows","Verify.bat")):
+  body = f"verify-run run --orchestrator-key {key} --archive\\n".encode()
+  with zipfile.ZipFile(d+"/kits/pipelock-verify-"+o+".zip","w") as z:
+    z.writestr("pipelock-live-verify-"+o+"/app/run/run.txt", o.encode())
+    z.writestr("pipelock-live-verify-"+o+"/app/run/replay-archive-authorization.json", b"{}")
+    z.writestr("pipelock-live-verify-"+o+"/"+script, body)`, demo, replayKey], { encoding: "utf8", timeout: 10_000 });
+  assert.equal(packed.status, 0, packed.stderr);
+
   const verifier = path.join(root, ".pipelock-verifier");
   writeFileSync(
     verifier,
     `#!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 if (process.argv.includes("--version")) {
   console.log("pipelock-verifier 3.4.0 (test fixture)");
 } else if (process.argv[2] === "audit-packet") {
@@ -48,6 +69,15 @@ if (process.argv.includes("--version")) {
     console.error("VALID PREFIX, END UNPROVEN");
     process.exit(3);
   }
+} else if (process.argv[2] === "verify-run") {
+  const key = process.argv[process.argv.indexOf("--orchestrator-key") + 1];
+  const run = readFileSync(process.argv[3] + "/run.txt", "utf8");
+  if ((!process.env.FAKE_ALLOW_MISSING_AUTH && !existsSync(process.argv[3] + "/replay-archive-authorization.json")) || process.env.FAKE_REPLAY_REFUSED === run || key !== "cd".repeat(32) || !process.argv.includes("--archive")) {
+    console.error("VALID PREFIX, END UNPROVEN");
+    process.exit(1);
+  }
+  console.log("archive mode: root-authorized permanent replay; delegation time window intentionally not evaluated");
+  console.log("result: VALID");
 } else {
   process.stdout.write(readFileSync(process.env.FAKE_VERIFIER_OUTPUT, "utf8"));
 }
@@ -87,7 +117,7 @@ test("accepts a pinned signature appraisal that matches the committed bytes", ()
   const fixture = makeFixture(validAppraisal);
   const result = runFixture(fixture, validAppraisal);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /1 audit packets and signed appraisals verified/);
+  assert.match(result.stdout, /1 audit packets and signed appraisals verified, with 4 replay downloads,/);
 });
 
 test("rejects an appraisal-matching exit-zero verifier output whose signature verdict is false", () => {
@@ -151,6 +181,46 @@ test("rejects a published audit packet the pinned verifier refuses", () => {
   const result = runFixture(fixture, validAppraisal, { FAKE_PACKET_REFUSED: "1" });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /signed-case: audit packet refused \(exit 3\): VALID PREFIX, END UNPROVEN/);
+});
+
+test("rejects a replay download the pinned verifier refuses or cannot open", () => {
+  for (const [run, name] of [["bundle", "replay-bundle.tar.gz"], ["linux", "kits/pipelock-verify-linux.zip"], ["macos", "kits/pipelock-verify-macos.zip"], ["windows", "kits/pipelock-verify-windows.zip"]]) {
+    const fixture = makeFixture(validAppraisal);
+    const refused = runFixture(fixture, validAppraisal, { FAKE_REPLAY_REFUSED: run });
+    assert.equal(refused.status, 1);
+    assert.ok(refused.stderr.includes(`${name}: replay refused (exit 1): VALID PREFIX, END UNPROVEN`), refused.stderr);
+    writeFileSync(path.join(fixture.root, "static", "playground", "demo", name), "not an archive");
+    const broken = runFixture(fixture, validAppraisal);
+    assert.equal(broken.status, 1);
+    assert.ok(broken.stderr.includes(`${name}: cannot unpack`), broken.stderr);
+  }
+});
+
+test("rejects archive mode that still succeeds after the authorization is removed", () => {
+  const fixture = makeFixture(validAppraisal);
+  const result = runFixture(fixture, validAppraisal, { FAKE_ALLOW_MISSING_AUTH: "1" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /replay-bundle\.tar\.gz: archive mode accepted a run with no authorization/);
+});
+
+test("rejects a page command or launcher that drops archive verification", () => {
+  const fixture = makeFixture(validAppraisal);
+  const demo = path.join(fixture.root, "static", "playground", "demo");
+  const kit = path.join(demo, "kits", "pipelock-verify-linux.zip");
+  const packed = readFileSync(kit);
+  const rewritten = spawnSync("python3", ["-c", `import zipfile,sys
+with zipfile.ZipFile(sys.argv[1],"w") as z:
+  z.writestr("pipelock-live-verify-linux/app/run/run.txt", "linux")
+  z.writestr("pipelock-live-verify-linux/verify.sh", "verify-run run --orchestrator-key ${"cd".repeat(32)}")`, kit], { encoding: "utf8" });
+  assert.equal(rewritten.status, 0, rewritten.stderr);
+  const launcher = runFixture(fixture, validAppraisal);
+  assert.equal(launcher.status, 1);
+  assert.match(launcher.stderr, /pipelock-verify-linux\.zip: visitor command does not select archive verification/);
+  writeFileSync(kit, packed);
+  writeFileSync(path.join(demo, "viewer.js"), "tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session\n");
+  const dropped = runFixture(fixture, validAppraisal);
+  assert.equal(dropped.status, 1);
+  assert.match(dropped.stderr, /playground replay command does not select archive verification/);
 });
 
 test("rejects an episode whose key or packet differs from the gallery", () => {
