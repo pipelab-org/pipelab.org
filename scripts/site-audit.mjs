@@ -1134,12 +1134,13 @@ for (const [route, file] of contentPageByRoute.entries()) {
   }
 }
 
-const mirrorByRoute = new Map(
-  [...contentPageByRoute.keys()]
-    .map((route) => [route, markdownFileForRoute(route)])
-    .filter(([, file]) => existsSync(file))
-    .map(([route, file]) => [route, readFileSync(file, "utf8")]),
-);
+// Check built routes as well as the source-based body checks above. Hugo can
+// publish pages at routes that don't follow their source filenames.
+const mirrorByRoute = new Map();
+for (const route of pageByRoute.keys()) {
+  const file = markdownFileForRoute(route);
+  if (existsSync(file)) mirrorByRoute.set(route, readFileSync(file, "utf8"));
+}
 issues.push(...auditHeaderOnlyMirrors(mirrorByRoute));
 const installPage = pageByRoute.get("/install/");
 if (!installPage || !mirrorByRoute.has("/install/")) {

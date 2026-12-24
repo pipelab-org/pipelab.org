@@ -7,6 +7,7 @@
   {{- errorf "capability detail %q must resolve exactly once" .Params.capability -}}
 {{- end -}}
 {{- $capability := index $matches 0 -}}
+{{- $family := index (where site.Data.pipelock_capability_families.families "id" $capability.detail.family) 0 -}}
 {{- $entry := $capability.operator_entry_point -}}
 {{- $release := cond (eq $source.status "release") $source.release_version (site.GetPage "/capabilities").Params.release_target -}}
 # {{ $capability.name }}
@@ -17,9 +18,10 @@ Canonical URL: {{ .Permalink }}
 
 {{ $capability.summary }}
 
+- Family: {{ $family.title }}
 - Capability: `{{ $capability.id }}`
 - Tier: {{ $capability.tier }}
-- Source: [v{{ $release }} product manifest]({{ $blob }}/docs/security/capability-manifest.json)
+- Source: [Product manifest]({{ $blob }}/docs/security/capability-manifest.json) at commit `{{ substr $source.commit 0 8 }}`, v{{ $release }} {{ if eq $source.status "release" }}release{{ else }}target{{ end }}
 
 ## {{ if eq $entry.kind "command" }}Run the command{{ else }}Set the configuration key{{ end }}
 
@@ -43,6 +45,14 @@ Canonical URL: {{ .Permalink }}
 ## Guides and references
 {{ range index site.Data.pipelock_capability_references.capabilities $capability.id }}
 - [{{ .label }}]({{ if eq .kind "source" }}{{ $blob }}/{{ end }}{{ .path }})
+{{- end }}
+
+## Related capabilities
+{{ range $family.capabilities -}}
+{{- if ne . $capability.id -}}
+{{- $related := index (where $inventory.capabilities "id" .) 0 -}}
+- [{{ $related.name }}]({{ $related.detail.path }}) ({{ $related.tier }}). {{ $related.summary }}
+{{ end -}}
 {{- end }}
 
 [All capabilities](/capabilities/)

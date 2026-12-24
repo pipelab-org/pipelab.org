@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{- $methods := partial "install/methods.html" (dict) -}}
+{{- $copy := site.Data.install.page -}}
 {{- $version := site.Params.pipelock_version -}}
 {{- $first := index $methods 0 -}}
 
@@ -40,20 +41,17 @@
         <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy data-copy-kind="install" data-copy-source="install_hero" data-copy-placement="install-hero" data-copy-value="{{ $first.id }}" aria-label="Copy the install command"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
         <div class="inst-term-body inst-term-binary" id="inst-term-binary" hidden>
           <div>
-            <p>Under Assets, choose <code>pipelock_{{ $version }}_linux_amd64.tar.gz</code> for most Linux PCs. If <code>uname -m</code> prints <code>aarch64</code>, use <code>linux_arm64</code> instead. Mac archives use <code>darwin_arm64</code> (Apple silicon) or <code>darwin_amd64</code> (Intel). Windows uses a ZIP. Choose <code>pipelock</code> to make receipts. The separate <code>pipelock-verifier</code> checks existing evidence.</p>
-            <p>For the Linux trial, open a terminal in the download folder. Use the filename you downloaded. These commands put Pipelock in a fresh folder for this terminal only.</p>
-            <pre><code>trial=$(mktemp -d) &amp;&amp;
-tar -xzf pipelock_{{ $version }}_linux_amd64.tar.gz -C "$trial" pipelock &amp;&amp;
-export PATH="$trial:$PATH" &amp;&amp;
-pipelock --version</code></pre>
-            <p>Check for <code>{{ $version }}</code> before continuing in this terminal. If a command fails, stop here and check the filename and folder.</p>
+            <p>{{ replace $copy.binary_assets "VERSION" $version | safeHTML }}</p>
+            <p>{{ $copy.binary_instructions | safeHTML }}</p>
+            <pre><code>{{ replace $copy.binary_command "VERSION" $version | htmlEscape | replaceRE "&#34;" "\"" | safeHTML }}</code></pre>
+            <p>{{ replace $copy.binary_check "VERSION" $version | safeHTML }}</p>
           </div>
           <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
              data-event="install_releases_click" data-event-placement="install-hero">Download v{{ $version }} &rarr;</a>
         </div>
         <div class="inst-term-body" id="inst-method-note"><p>{{ $first.note }}</p></div>
         <div class="inst-term-foot" id="inst-term-foot"{{ if not $first.local_binary }} hidden{{ end }}>
-          <span class="inst-term-check" aria-hidden="true">&#10003;</span> then <code>pipelock --version</code> confirms the build
+          <span class="inst-term-check" aria-hidden="true">&#10003;</span> then <code>{{ $copy.version_command }}</code> confirms the build
         </div>
       </div>
       <div class="inst-clients" aria-label="Choose your client guide">
@@ -73,44 +71,44 @@ pipelock --version</code></pre>
     <div class="product-band-head">
       <div>
         <p class="product-band-kicker">First receipt</p>
-        <h2 class="product-band-title" id="install-runbook-title">From install to your own signed receipt</h2>
+        <h2 class="product-band-title" id="install-runbook-title">{{ $copy.runbook_title }}</h2>
       </div>
-      <p class="product-band-lead">Use a local Pipelock binary and curl on Linux. Docker and Helm alone won’t put the command in your terminal. Run <code>mkdir my-first-receipt &amp;&amp; cd my-first-receipt</code> in the same terminal. If the folder already exists, choose a new name. You'll make a signing key, send one harmless request through Pipelock, and check the signed receipt it wrote. No agent needed yet.</p>
+      <p class="product-band-lead">{{ $copy.runbook_intro | safeHTML }}</p>
     </div>
 
     <ol class="product-runbook">
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">01</span>
         <div class="product-runbook-copy">
-          <h3>Make a config and a signing key</h3>
-          <p>Writes <code>pipelock.yaml</code> and a <code>keys</code> folder here. Receipts go in a <code>recorder</code> folder once Pipelock runs. <code>--no-auditor</code> skips a background check timer a trial folder doesn't need.</p>
-          <p>Closed the terminal after step 01? Repeat the Binary commands in your download folder. In that same terminal, return to the folder with <code>pipelock.yaml</code> and <code>keys</code> and continue at step 02. Skip <code>init</code> so you keep your config and keys.</p>
+          <h3>{{ $copy.init_title }}</h3>
+          <p>{{ $copy.init_notes | safeHTML }}</p>
+          <p>{{ $copy.rerun_notes | safeHTML }}</p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_init" data-copy-placement="install-runbook" aria-label="Copy: pipelock init"><span class="prompt">$ </span><span class="cmd-text">pipelock init --output ./pipelock.yaml --no-auditor</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_init" data-copy-placement="install-runbook" aria-label="Copy: pipelock init"><span class="prompt">$ </span><span class="cmd-text">{{ $copy.init_command }}</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">02</span>
         <div class="product-runbook-copy">
-          <h3>Send one harmless request</h3>
-          <p>Start Pipelock. Wait for <code>pipelock started</code>. Then fetch example.com through it from a second terminal. The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.</p>
+          <h3>{{ $copy.request_title }}</h3>
+          <p>{{ $copy.request_start | safeHTML }} {{ $copy.request_fetch }} {{ $copy.request_finish | safeHTML }}</p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_run" data-copy-placement="install-runbook" aria-label="Copy: pipelock run"><span class="prompt">$ </span><span class="cmd-text">pipelock run --config ./pipelock.yaml</span></button><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_fetch" data-copy-placement="install-runbook" aria-label="Copy: fetch example.com through Pipelock"><span class="prompt">$ </span><span class="cmd-text">curl "http://127.0.0.1:8888/fetch?url=https://example.com/"</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_run" data-copy-placement="install-runbook" aria-label="Copy: pipelock run"><span class="prompt">$ </span><span class="cmd-text">{{ $copy.run_command }}</span></button><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_fetch" data-copy-placement="install-runbook" aria-label="Copy: fetch example.com through Pipelock"><span class="prompt">$ </span><span class="cmd-text">{{ $copy.fetch_command }}</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">03</span>
         <div class="product-runbook-copy">
-          <h3>Verify your own receipt</h3>
-          <p>Checks every signed record against the public key your own <code>init</code> made. The signatures and seals check out if you see <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run, then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code> line. <code>echo $?</code> right after prints <code>0</code>. <a href="/learn/verify-a-receipt/#your-own-run">Check that your report lists the example.com request &rarr;</a></p>
+          <h3>{{ $copy.verify_title }}</h3>
+          <p>{{ $copy.verify_notes | safeHTML }}</p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_verify" data-copy-placement="install-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">pipelock verify-receipt --chain ./recorder --whole-recorder --key ./keys/flight-recorder-signing.key.pub</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_verify" data-copy-placement="install-runbook" aria-label="Copy: pipelock verify-receipt"><span class="prompt">$ </span><span class="cmd-text">{{ $copy.verify_command }}</span></button></div>
       </li>
       <li class="product-runbook-row" data-fx="reveal">
         <span class="product-runbook-index" aria-hidden="true">04</span>
         <div class="product-runbook-copy">
-          <h3>Put it in front of your agent</h3>
-          <p>For ongoing use, install Pipelock in a permanent location first. For Claude Code, this adds a Pipelock hook that checks tool calls before they run. Hook checks don't write receipts. Receipts come from traffic sent through the proxy or a wrapped MCP server. <a href="/learn/claude-code-security/">Claude Code guide &rarr;</a> <a href="/learn/mcp-proxy/">MCP proxy guide &rarr;</a></p>
+          <h3>{{ $copy.agent_title }}</h3>
+          <p>{{ $copy.agent_notes | safeHTML }}</p>
         </div>
-        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_claude" data-copy-placement="install-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
+        <div class="product-runbook-artifact inst-term"><button type="button" class="inst-term-body" data-cmd-copy data-copy-source="install_claude" data-copy-placement="install-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">{{ $copy.claude_command }}</span></button></div>
       </li>
     </ol>
 

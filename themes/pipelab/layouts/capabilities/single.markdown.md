@@ -11,17 +11,21 @@ Canonical URL: {{ .Permalink }}
 Description: {{ . }}
 {{- end }}
 
-{{ len $inventory.capabilities }} operator-visible capabilities, recorded in the [v{{ $release }} product manifest](https://github.com/pipelab-org/pipelock/blob/{{ $source.commit }}/docs/security/capability-manifest.json).
-{{ range site.Data.pipelock_capability_families.families }}
+{{ len $inventory.capabilities }} operator-visible capabilities. [Product manifest](https://github.com/pipelab-org/pipelock/blob/{{ $source.commit }}/docs/security/capability-manifest.json) at commit `{{ substr $source.commit 0 8 }}`, v{{ $release }} {{ if eq $source.status "release" }}release source{{ else }}release target{{ end }}.
+{{ if ne $source.status "release" }}
+Previewing the v{{ $release }} capability manifest. Publication waits for the matching site version.
+{{ end }}
+Available with each offering: Community {{ $inventory.tier_counts.free }}, Pro {{ $inventory.tier_counts.pro }}, Enterprise {{ $inventory.tier_counts.enterprise }}, Assess {{ $inventory.tier_counts.assess }}.
+{{ range partial "capability-directory-groups.html" . }}
 ## {{ .title }}
 
 {{ .description }}
-{{ range .capabilities }}
-{{- range where $inventory.capabilities "id" . }}
+{{ range where $inventory.capabilities "group" .id }}
 ### [{{ .name }}]({{ .detail.path }})
 
 {{ .summary }}
 
+- Capability: `{{ .id }}`
 - Tier: {{ .tier }}
 - {{ if eq .operator_entry_point.kind "command" }}Command{{ else }}Configuration key{{ end }}: `{{ .operator_entry_point.value }}`
 {{- with .availability }}
@@ -29,4 +33,7 @@ Description: {{ . }}
 {{- end }}
 {{ end }}
 {{- end }}
-{{- end }}
+
+Community includes the scanner, MCP proxy, receipts, containment, and one default profile. Pro adds named profiles and operator controls.
+
+[Install Pipelock](/install/) or [compare tiers](/pricing/).
