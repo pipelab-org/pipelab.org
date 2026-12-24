@@ -68,7 +68,7 @@ Zed agent  <-->  pipelock mcp proxy  <-->  MCP Server
                  (scan both directions)    (subprocess or HTTP upstream)
 ```
 
-Every layer applies: DLP pattern matching on tool arguments, prompt injection detection on tool results, tool poisoning checks on tool definitions, tool policy with shell-obfuscation detection, chain detection across tool call sequences, and session binding pinning the tool inventory per session. From Pipelock v2.3.0, request-side redaction also rewrites matched secrets in tools/call params.arguments before forwarding. When receipt signing is configured, blocked calls get a signed action receipt. Allowed calls need `require_receipts`.
+Every layer applies: DLP pattern matching on tool arguments, prompt injection detection on tool results, tool poisoning checks on tool definitions, tool policy with shell-obfuscation detection, chain detection across tool call sequences, and session binding pinning the tool inventory per session. From Pipelock v2.3.0, request-side redaction also rewrites matched secrets in tools/call params.arguments before forwarding. When receipt signing is configured, Pipelock writes signed receipts for blocked calls, on a best-effort basis. Allowed calls need `require_receipts`.
 
 ## Install Discovers Every Standard Path
 

@@ -20,7 +20,7 @@ faq:
   - q: "How do I install Pipelock for JetBrains IDEs?"
     a: "Run 'pipelock jetbrains install' after installing the pipelock binary from a pinned source build or Homebrew as documented at https://pipelab.org/install/. The command rewrites Junie's mcp.json to route each server through pipelock's MCP proxy. Restart the IDE to activate. Use 'pipelock jetbrains remove' to restore the original configuration from the preserved _pipelock metadata."
   - q: "Does Pipelock emit signed evidence for JetBrains MCP traffic?"
-    a: "Yes, for blocked calls on the wrapped MCP path, once the flight recorder has a directory and signing key. Allowed calls get a receipt only with flight_recorder.require_receipts set to true. Receipts verify offline against a published Python verifier and a cross-implementation conformance suite. The receipt format is open, documented, and reproducible from another implementation."
+    a: "Yes, for blocked calls on the wrapped MCP path, on a best-effort basis, once the flight recorder has a directory and signing key. Allowed calls get a receipt only with flight_recorder.require_receipts set to true. Receipts verify offline against a published Python verifier and a cross-implementation conformance suite. The receipt format is open, documented, and reproducible from another implementation."
   - q: "Does Pipelock redact secrets in Junie MCP tool arguments?"
     a: "Yes, in Pipelock v2.3.0 and later. With the `redaction` section enabled in the pipelock config, matched secrets inside `tools/call` `params.arguments` are rewritten in place with typed placeholders such as `<pl:aws-access-key:1>` before forwarding to the MCP server. Redaction runs on Pipelock's MCP proxy transports: `mcp_stdio`, `mcp_http_upstream`, `mcp_http_listener`, and `mcp_ws`. Request-side only in v1, so tool responses are not rewritten and the redactor blocks fail-closed on parse errors."
 learn_cat: ide
@@ -68,7 +68,7 @@ JetBrains IDE  <-->  pipelock mcp proxy  <-->  MCP Server
   (Junie)            (scan both directions)     (subprocess)
 ```
 
-All scanning and policy layers apply: DLP pattern matching, prompt injection detection, tool poisoning checks, tool policy with shell-obfuscation detection, chain detection, and session binding. From Pipelock v2.3.0, request-side redaction also rewrites matched secrets in `tools/call` `params.arguments` before forwarding. When receipt signing is configured, blocked calls get a signed action receipt (see [Proof](#proof-a-real-signed-block-receipt) below).
+All scanning and policy layers apply: DLP pattern matching, prompt injection detection, tool poisoning checks, tool policy with shell-obfuscation detection, chain detection, and session binding. From Pipelock v2.3.0, request-side redaction also rewrites matched secrets in `tools/call` `params.arguments` before forwarding. When receipt signing is configured, Pipelock writes signed receipts for blocked calls, on a best-effort basis (see [Proof](#proof-a-real-signed-block-receipt) below).
 
 ## Install Options
 

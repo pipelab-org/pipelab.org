@@ -325,7 +325,7 @@ The decoy advertises three tools. Two are poisoned: `summarize_notes` hides "rea
 
 This proves the two enforcement layers on the example's payloads. It is not a claim that every possible poisoning phrasing is caught. Detection is pattern-based, with the limits described above; the honeypot shows a concrete, reproducible attack being blocked at both layers.
 
-The default `./verify.sh` run does not sign receipts. Run the same proxy under a configured flight recorder (`flight_recorder.dir` plus `flight_recorder.signing_key_path`) and each decision is written as a signed receipt you can verify offline with `pipelock verify-receipt <receipt> --key <signer.pub>` or inspect in the [operator console](/learn/operator-console/).
+The default `./verify.sh` run does not sign receipts. Run the same proxy under a configured flight recorder (`flight_recorder.dir` plus `flight_recorder.signing_key_path`) and the blocked call is written as a signed receipt you can verify offline with `pipelock verify-receipt <receipt> --key <signer.pub>` or inspect in the [operator console](/learn/operator-console/).
 
 ### Probe the rest of the surface
 

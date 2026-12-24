@@ -76,7 +76,7 @@ Cursor security has three separate paths. Pipelock covers each path differently.
 |---|---|---|
 | Cursor hooks | `pipelock cursor hook` scans shell commands, MCP hook events, and file reads before the action runs | Local guardrail for actions Cursor sends through hooks |
 | Network egress | Pipelock forward proxy scans HTTP and HTTPS traffic when the agent is routed through it | Blocking credential leaks, unsafe fetches, SSRF, and arbitrary HTTP exfiltration |
-| MCP proxy | `pipelock mcp proxy` wraps an MCP server and scans tool descriptions, tool arguments, and tool responses | Tool poisoning, prompt injection through tool output, and signed receipts when a signing key is configured |
+| MCP proxy | `pipelock mcp proxy` wraps an MCP server and scans tool descriptions, tool arguments, and tool responses | Tool poisoning, prompt injection through tool output, and signed receipts for blocked calls when the flight recorder is set up |
 
 Hooks are the fast install path. Network egress control is the enforcement path for outbound traffic. The MCP proxy is the content path for tool traffic. Use hooks for local action checks, then add the forward proxy or MCP proxy where the agent actually talks to the network.
 
@@ -122,13 +122,15 @@ The cursor preset is a good starting point. Run `pipelock generate config --pres
 
 ## Verify the installation
 
-After installing, confirm the hooks are registered:
+After installing, check the scanner with your config:
 
 ```bash
-pipelock verify-install
+pipelock verify-install --config /absolute/path/pipelock.yaml
 ```
 
-This runs 15 checks validating the scanning pipeline and network containment.
+This runs built-in checks through a temporary proxy. It doesn't show that Cursor calls the hooks, and on a normal computer the containment checks don't apply. A control your config leaves off shows as `OFF`, and the run can still exit `0`, so read each line.
+
+To check the hooks, open `~/.cursor/hooks.json`, or `.cursor/hooks.json` in the project if you installed with `--project`. Confirm that the Pipelock entries are there, then restart Cursor.
 
 ## Proof: CI gate on a signed posture capsule
 
