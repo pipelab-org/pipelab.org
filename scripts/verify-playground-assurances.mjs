@@ -147,25 +147,125 @@ const replayDownloads = [
   ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/app/run"],
 ];
 
+// Archive member names are not output paths. extractall rewrites ".." and
+// absolute names into the destination instead of refusing them.
+const unpackReplay = `import os, stat, sys, tarfile, zipfile
+archive, dest = sys.argv[1:]
+limit = 80 << 20
+total = 0
+seen = set()
+
+def refuse(why):
+    raise ValueError(why)
+
+def parts_of(name):
+    if (not name or name.startswith(("/", "\\\\")) or "\\\\" in name or ":" in name
+            or any(ord(c) < 32 for c in name)):
+        refuse("unsafe archive entry")
+    parts = [part for part in name.split("/") if part != ""]
+    if any(part in (".", "..") for part in parts):
+        refuse("unsafe archive entry")
+    return parts
+
+def place(parts, data):
+    global total
+    total += len(data)
+    if len(data) > limit or total > limit:
+        refuse("archive exceeds extracted size limit")
+    root = os.path.realpath(dest)
+    target = root
+    for part in parts:
+        target = os.path.join(target, part)
+    if os.path.commonpath((root, target)) != root:
+        refuse("unsafe archive entry")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as out:
+        out.write(data)
+
+def claim(name):
+    if name in seen:
+        refuse("duplicate archive entry")
+    seen.add(name)
+
+if archive.endswith(".zip"):
+    with zipfile.ZipFile(archive) as source:
+        for info in source.infolist():
+            name = info.filename.rstrip("/")
+            mode = info.external_attr >> 16
+            kind = stat.S_IFMT(mode)
+            if not name or info.flag_bits & 0x1 or kind not in (0, stat.S_IFREG, stat.S_IFDIR):
+                refuse("unsafe archive entry")
+            parts = parts_of(name)
+            claim(name)
+            if info.is_dir() or kind == stat.S_IFDIR:
+                continue
+            place(parts, source.read(info))
+else:
+    with tarfile.open(archive) as source:
+        for info in source:
+            name = info.name.rstrip("/")
+            parts = parts_of(name)
+            claim(name)
+            if info.isdir():
+                continue
+            if not info.isreg() or info.issym() or info.islnk():
+                refuse("unsafe archive entry")
+            place(parts, source.extractfile(info).read())
+`;
+
 function verifyReplayDownloads() {
   const page = readFileSync(path.join(repoRoot, "themes", "pipelab", "layouts", "playground", "list.html"), "utf8");
   const key = page.match(/--orchestrator-key ([0-9a-f]{64})\b/)?.[1];
   if (!key) throw new Error("playground page prints no replay signing key");
+  if (!page.includes("verify-run app/run --archive")) {
+    throw new Error("playground page command does not select archive verification");
+  }
+  const viewer = readFileSync(path.join(repoRoot, "static", "playground", "demo", "viewer.js"), "utf8");
+  if (!viewer.includes("tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session --archive")
+    || !viewer.includes("https://github.com/pipelab-org/pipelock/releases/tag/v3.9.0")) {
+    throw new Error("playground replay command does not select the v3.9.0 archive verification");
+  }
+  const instructions = new Map([
+    ["replay-bundle.tar.gz", "pipelock-session/VERIFY.txt"],
+    ["kits/pipelock-verify-linux.zip", "pipelock-live-verify-linux/verify.sh"],
+    ["kits/pipelock-verify-macos.zip", "pipelock-live-verify-macos/Verify.command"],
+    ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/Verify.bat"],
+  ]);
   for (const [name, run] of replayDownloads) {
     const directory = mkdtempSync(path.join(tmpdir(), "playground-replay-"));
     try {
-      const unpacked = spawnSync("python3", ["-I", "-c",
-        "import sys,tarfile,zipfile\na,d=sys.argv[1:]\nif a.endswith('.zip'):\n zipfile.ZipFile(a).extractall(d)\nelse:\n tarfile.open(a).extractall(d,filter='data')",
+      const unpacked = spawnSync("python3", ["-I", "-c", unpackReplay,
         path.join(repoRoot, "static", "playground", "demo", name), directory], { encoding: "utf8", timeout: 30_000 });
       if (unpacked.error || unpacked.status !== 0) {
         throw new Error(`${name}: cannot unpack: ${unpacked.error?.message || unpacked.stderr.trim().split("\n").pop()}`);
+      }
+      const command = readFileSync(path.join(directory, instructions.get(name)), "utf8");
+      if (!command.includes("--archive") || !command.includes(key)) {
+        throw new Error(`${name}: visitor command does not select archive verification with the published key`);
+      }
+      if (name.endsWith(".tar.gz") && (command.includes("pipelock-session.tar.gz") || !command.includes("replay-bundle.tar.gz"))) {
+        throw new Error(`${name}: visitor extract command does not name replay-bundle.tar.gz`);
       }
       const result = spawnSync(verifierBin, ["verify-run", path.join(directory, run), "--orchestrator-key", key, "--archive"], {
         encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
       });
       if (result.error) throw new Error(`${name}: verifier failed to start: ${result.error.message}`);
-      if (result.status !== 0) {
+      const verdict = `${result.stdout || ""}`;
+      if (result.status !== 0 || !verdict.includes("result: VALID") || !verdict.includes("archive mode: root-authorized permanent replay")) {
         throw new Error(`${name}: replay refused (exit ${result.status}): ${(result.stderr || result.stdout).trim()}`);
+      }
+      // Strict mode still returns VALID until the delegation expires, so exit 0
+      // alone does not prove archive authorization was required.
+      const authorization = path.join(directory, run, "replay-archive-authorization.json");
+      if (!existsSync(authorization)) throw new Error(`${name}: archive authorization is missing`);
+      rmSync(authorization);
+      const denied = spawnSync(verifierBin, ["verify-run", path.join(directory, run), "--orchestrator-key", key, "--archive"], {
+        encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024,
+      });
+      if (denied.error) throw new Error(`${name}: verifier failed to start: ${denied.error.message}`);
+      if (denied.status === 0) {
+        throw new Error(`${name}: archive mode accepted a run with no authorization`);
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });

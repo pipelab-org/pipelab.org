@@ -216,11 +216,11 @@ function detectKitIndex() {
   if (s.includes("linux") || s.includes("x11") || s.includes("android")) return 2;
   return -1;
 }
-// The replay bundle is a published-key-signed tar.gz verified with
-// pipelock-verifier verify-bundle (not the old audit-packet path). The
-// published key fingerprint comes from the Live module (window.pipelockPublishedKeyFP)
-// and the full 64-hex key is embedded in the verifier binary, so the CLI
-// command only needs the bundle path.
+// The replay bundle is a published-key-signed tar.gz. verify-run --archive
+// is required: the session delegation expires, and only the root-signed
+// archive authorization keeps the replay verifiable. The fingerprint comes
+// from the Live module (window.pipelockPublishedKeyFP). The command omits
+// --orchestrator-key because the shipped verifier's default is that key.
 var REPLAY_BUNDLE_URL = "replay-bundle.tar.gz";
 var REPLAY_PUBLISHED_KEY_FP = "99f16ec9…36221a2c";
 
