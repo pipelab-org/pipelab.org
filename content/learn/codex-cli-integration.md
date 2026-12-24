@@ -1,10 +1,11 @@
 ---
 title: "Codex CLI Security: Wrap MCP Servers and Route Egress"
 linkTitle: "Codex CLI Security"
+seoTitle: "Codex CLI Proxy and MCP Security Guide"
 subtitle: "Put Pipelock in front of Codex's MCP servers and proxy-aware commands. One installer wraps the servers it can rewrite safely."
-description: "Codex CLI security guide. Wrap Codex MCP servers with pipelock codex install, route proxy-aware commands through Pipelock, and see what each layer covers."
+description: "Set up a proxy for Codex CLI. Wrap MCP servers with pipelock codex install, route commands through HTTPS_PROXY, and see what each layer covers."
 date: 2026-10-28
-lastmod: 2026-11-09
+lastmod: 2026-12-24
 learn_cat: operator
 level: intro
 howto_steps:
@@ -38,7 +39,7 @@ related:
 ---
 [Codex](https://learn.chatgpt.com/docs/security) is OpenAI's coding agent. The `codex` CLI reads a real repository, runs commands, and calls tools from MCP servers you register with `codex mcp add`. Pipelock covers two of those paths. It wraps each MCP server with `pipelock mcp proxy`, and it inspects outbound requests from commands that honor proxy settings.
 
-This page is about the Codex CLI at runtime. OpenAI's separate Codex Security product scans connected GitHub repositories, and OpenAI's own [security page](https://learn.chatgpt.com/docs/security) points readers looking for it elsewhere. The full command reference for this integration lives in the [Codex integration guide](https://github.com/pipelab-org/pipelock/blob/v3.8.0/docs/guides/codex.md) on GitHub.
+This page is about the Codex CLI at runtime. OpenAI's separate Codex Security product scans connected GitHub repositories, and OpenAI's own [security page](https://learn.chatgpt.com/docs/security) points readers looking for it elsewhere. The full command reference for this integration lives in the [Codex integration guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/codex.md) on GitHub.
 
 ## What Codex already enforces
 
@@ -189,4 +190,4 @@ The full register is on [known limitations](/learn/known-limitations/).
 - [Claude Code security](/learn/claude-code-security/): hooks, egress inspection and containment for Claude Code
 - [Pipelock contain](/learn/pipelock-contain-guide/): close the direct-egress path on Linux
 
-Sources read 2026-10-28: OpenAI's [Codex security page](https://learn.chatgpt.com/docs/security), [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security), [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) and [MCP page](https://learn.chatgpt.com/docs/extend/mcp?surface=cli). OpenAI changes these pages; check them before relying on a quoted default. Pipelock integration checked 2026-11-10 against the v3.8.0 [Codex guide](https://github.com/pipelab-org/pipelock/blob/v3.8.0/docs/guides/codex.md).
+Sources read 2026-10-28: OpenAI's [Codex security page](https://learn.chatgpt.com/docs/security), [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security), [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) and [MCP page](https://learn.chatgpt.com/docs/extend/mcp?surface=cli). OpenAI changes these pages; check them before relying on a quoted default. Pipelock integration checked 2026-12-24 against the v3.9.0 [Codex guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/codex.md), with the installer and the blocked-credential check run on Linux using the v3.9.0 release and Codex CLI 0.158.0.
