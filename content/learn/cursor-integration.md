@@ -13,7 +13,7 @@ howto_steps:
   - name: Restart Cursor
     text: Restart Cursor so the hooks are loaded for the next agent session.
   - name: Verify protection
-    text: Run pipelock verify-install to check the scanner. It doesn't show that Cursor calls the hooks, so also check that the Pipelock entries are in your Cursor hooks.json.
+    text: Run pipelock verify-install to check the scanner. It doesn't show that Cursor calls the hooks, so also check that the Pipelock entries are in your Cursor hooks.json. Inside a container, verify-install also tries direct connections to public addresses.
 faq:
   - q: "What does Pipelock's Cursor integration do?"
     a: "Pipelock registers hooks with Cursor IDE that intercept shell commands, MCP tool calls, and file reads before they execute. Each action is scanned for credential leaks ({{stat:dlp_patterns}} DLP credential patterns), prompt injection, reverse shells, and dangerous operations like rm -rf or git force push. Blocked actions show a clear explanation in Cursor's UI."

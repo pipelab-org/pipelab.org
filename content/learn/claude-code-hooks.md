@@ -14,7 +14,7 @@ howto_steps:
   - name: Restart Claude Code
     text: Restart Claude Code so the new hook configuration is loaded.
   - name: Verify the install
-    text: Run pipelock verify-install to check the scanner, ask the hook about a sample command, and use /hooks in Claude Code to see that it's registered.
+    text: Run pipelock verify-install to check the scanner, ask the hook about a sample command, and use /hooks in Claude Code to see that it's registered. Inside a container, verify-install also tries direct connections to public addresses.
 faq:
   - q: "What does Pipelock's Claude Code integration do?"
     a: "Pipelock registers a PreToolUse hook that Claude Code calls before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls. Each one is scanned for credential leaks ({{stat:dlp_patterns}} DLP patterns), prompt injection, and dangerous operations. Blocked actions return a clear explanation to both you and the agent."

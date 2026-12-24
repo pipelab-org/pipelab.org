@@ -19,7 +19,7 @@ howto_steps:
   - name: Wrap MCP servers
     text: Run each MCP server through pipelock mcp proxy so server responses are scanned for prompt injection and tool poisoning before they reach the context window.
   - name: Contain direct egress
-    text: On Linux, use sudo pipelock contain install so the agent account can't reach the network except through the proxy. Then run pipelock verify-install with your config for synthetic scanner checks and sudo pipelock contain verify to check the host containment boundary.
+    text: On Linux, use sudo pipelock contain install so the agent account can't reach the network except through the proxy. Then run pipelock verify-install with your config for synthetic scanner checks and sudo pipelock contain verify to check the host containment boundary. Inside a container, verify-install also tries direct connections to public addresses.
 faq:
   - q: "Is this the same as Anthropic's Claude Code security feature?"
     a: "No. Anthropic ships a built-in security review that scans your code for vulnerabilities before you commit. This guide covers runtime hardening: stopping the agent from leaking credentials, following injected instructions, or reaching internal services while it runs. The two are complementary. One reviews the code you write, the other governs what the agent does with shell access, API keys, and MCP servers."
