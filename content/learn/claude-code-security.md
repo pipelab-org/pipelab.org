@@ -15,7 +15,7 @@ howto_steps:
   - name: Install hooks on the agent side
     text: Run pipelock claude setup to register PreToolUse hooks that scan Bash, WebFetch, Write, Edit, and MCP tool calls before they execute.
   - name: Route egress through the proxy
-    text: Set HTTPS_PROXY to the pipelock forward proxy so proxy-aware outbound requests pass the fixed-order scanning pipeline before they leave the machine.
+    text: Set HTTPS_PROXY to the pipelock forward proxy so proxy-aware outbound requests go through it. HTTPS contents are scanned only with TLS interception on.
   - name: Wrap MCP servers
     text: Run each MCP server through pipelock mcp proxy so server responses are scanned for prompt injection and tool poisoning before they reach the context window.
   - name: Contain direct egress
@@ -68,13 +68,13 @@ Permission prompts gate whether an action runs. They do not look at what the act
 
 ### Running the native sandbox alongside Pipelock
 
-Three details on Anthropic's [sandboxing page](https://code.claude.com/docs/en/sandboxing) (read 2026-10-28) decide how the two fit together.
+Three details in Anthropic's [sandbox configuration docs](https://code.claude.com/docs/en/sandbox-admin-config) (read 2026-12-24) decide how the two fit together.
 
-The sandbox allowlist only covers shell commands. Anthropic writes that "allowedDomains doesn't limit WebFetch" and that "Claude's file tools, MCP servers, and hooks run outside it." WebFetch follows permission rules instead, so a `WebFetch(domain:...)` rule is the fetch control and each MCP server needs its own wrapper.
+The sandbox's host limits cover sandboxed shell commands. Claude's file and web tools, command hooks and local MCP servers run outside them. Permission rules control the file and web tools, so a `WebFetch(domain:...)` rule is the fetch control, and each MCP server needs its own wrapper.
 
-The built-in proxy checks hostnames. It "enforces the allowlist based on the requested hostname and, by default, does not terminate or inspect TLS traffic." To route sandbox traffic through a corporate proxy elsewhere on the network, the page says to set `HTTPS_PROXY`, and "That way, Claude Code's allowlist still applies." Pipelock's forward-proxy setup uses the same variable. Before you count on both layers, send a synthetic request from a sandboxed command and confirm it shows up in Pipelock's log.
+The sandbox's network proxy filters by hostname. When `HTTPS_PROXY` points at another proxy, the docs say it checks each host against your allowed and denied domains first, then sends allowed traffic on through that proxy. Pipelock's forward-proxy setup uses the same variable. Before you count on both layers, send a synthetic request from a sandboxed command and confirm it shows up in Pipelock's log.
 
-The page also offers custom proxy ports, `sandbox.network.httpProxyPort` and `socksProxyPort`, for a proxy you run on the same machine. Once either port applies, Anthropic says "your proxy is responsible for filtering everything sent to it," and Claude Code's allowedDomains, deniedDomains, approval prompts and local-address check stop applying to that traffic. Pipelock's [Claude Code guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/claude-code.md) doesn't document running Pipelock in that slot, so this page doesn't recommend it. The documented paths are the hooks, the MCP wrapper and `HTTPS_PROXY` below.
+There are also custom proxy port settings, `sandbox.network.httpProxyPort` and `socksProxyPort`. The docs say traffic a developer sends through their own proxy port skips the managed allowed and denied domains unless `allowManagedDomainsOnly` is `true`. Pipelock's [Claude Code guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/claude-code.md) doesn't document running Pipelock in that slot, so this page doesn't recommend it. The documented paths are the hooks, the MCP wrapper and `HTTPS_PROXY` below.
 
 ## The real risks, mapped to 2026 incidents
 
@@ -137,9 +137,9 @@ The defense is layered. Each layer catches what the one before it misses.
 pipelock claude setup
 ```
 
-`pipelock claude setup` writes PreToolUse hooks into Claude Code's `settings.json`. From then on, Bash commands, WebFetch URLs, Write and Edit operations, and every MCP tool call pass through the scanning pipeline before they execute. A blocked action returns a clear reason to both you and the agent. Full setup detail lives in the [Claude Code hooks guide](/learn/claude-code-hooks/).
+`pipelock claude setup` writes PreToolUse hooks into Claude Code's `settings.json`. After a restart, Claude Code calls that hook before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls. If the hook can't start or times out, [Claude Code lets the call continue](https://code.claude.com/docs/en/hooks), so test it after you install it. A blocked action returns a clear reason to both you and the agent. Full setup detail lives in the [Claude Code hooks guide](/learn/claude-code-hooks/).
 
-Hooks are the fastest path to coverage, but they run inside the agent's own process. A determined bypass that never calls a hooked tool would slip past them. That is why the next two layers exist.
+Hooks are the fastest path to coverage, but Claude Code decides when to call them, and they see only the tool call. What a script does once it's running is out of their view. That is why the next two layers exist.
 
 ### Layer 2: egress inspection and outbound DLP
 
@@ -149,7 +149,7 @@ Point proxy-aware agent traffic at the Pipelock forward proxy:
 export HTTPS_PROXY=http://127.0.0.1:8888
 ```
 
-Traffic that honors that proxy setting passes the fixed-order scanner before it leaves: URL bounds and parsing, scheme and destination-port checks, CRLF and path-traversal checks, domain policy, the core private-IP floor, DLP across {{< stat key="dlp_patterns" >}} secret patterns, entropy checks, SSRF and DNS-rebinding checks, rate limiting, and a data budget. DLP runs **before** DNS resolution on the visible request target, so a secret in a hostname cannot leak through a crafted DNS query. For HTTP, TLS-intercepted traffic, reverse/fetch paths, WebSocket, and MCP surfaces, Pipelock also scans headers and bodies, which is where a base64-wrapped credential in a POST tends to hide. Plain HTTPS CONNECT without TLS interception only exposes the destination host, so use containment or TLS interception when you need full outbound DLP for non-cooperative tools. See [AI agent egress security](/learn/agent-egress-security/).
+Traffic that honors that proxy setting passes the fixed-order scanner before it leaves: URL bounds and parsing, scheme and destination-port checks, CRLF and path-traversal checks, domain policy, the core private-IP floor, DLP across {{< stat key="dlp_patterns" >}} secret patterns, entropy checks, SSRF and DNS-rebinding checks, rate limiting, and a data budget. DLP runs **before** DNS resolution on the visible request target, so a secret in a hostname cannot leak through a crafted DNS query. For HTTP, TLS-intercepted traffic, reverse/fetch paths, WebSocket, and MCP surfaces, Pipelock also scans headers and bodies, which is where a base64-wrapped credential in a POST tends to hide. Plain HTTPS CONNECT without TLS interception only exposes the destination host, so turn on TLS interception when you need request contents scanned. Add containment for tools that ignore the proxy setting. It controls the route and doesn't decrypt anything. See [AI agent egress security](/learn/agent-egress-security/).
 
 ### Layer 3: MCP response scanning and network containment
 
@@ -204,7 +204,7 @@ To test an actual integration, use a disposable directory and synthetic fixtures
 No scanner catches everything, and a security tool that pretends otherwise is the problem. Pipelock covers traffic that passes through it. Known gaps worth naming:
 
 - **Semantic prompt injection.** Injection detection is pattern-based, so it is syntactic. An injection crafted to match no known pattern can pass. Detection is one layer, not the whole defense.
-- **Non-HTTP and process-level egress.** Pipelock mediates network and tool traffic. An agent that writes to a cloud-synced folder or the clipboard, or execs a subprocess that skips the proxy, is outside its view. Host containment closes that path.
+- **Non-HTTP and process-level egress.** Pipelock mediates network and tool traffic. An agent that writes to a cloud-synced folder or the clipboard, or execs a subprocess that skips the proxy, is outside its view. Host containment can close the direct network path. Files and the clipboard need their own controls.
 - **Parser differentials.** A payload nested deeply enough that the JSON parser, the regex engine, and the URL parser disagree about its structure.
 - **Direct egress.** Anything that bypasses the proxy is outside coverage. That is why containment is a deployment requirement, not an afterthought.
 
