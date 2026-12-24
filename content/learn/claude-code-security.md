@@ -30,7 +30,7 @@ faq:
   - q: "Does Pipelock store my Claude Code API keys?"
     a: "Pipelock can handle credentials. Leak detection reads selected values from the proxy process environment and any configured secrets file into memory for matching. Supported MCP setup commands can also save configured authentication headers in private sidecar files. Give the proxy only the access its configured functions need and protect those inputs."
   - q: "What does 'pipelock claude setup' install?"
-    a: "It writes PreToolUse hooks into Claude Code's settings.json. Claude Code calls the hook before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls, and Pipelock answers allow or deny with a reason. If the hook can't start or times out, the call continues through Claude Code's normal permission checks. Run 'pipelock claude remove' to take them back out."
+    a: "It writes PreToolUse hooks into Claude Code's settings.json. Claude Code calls the hook before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls, and Pipelock answers allow or deny with a reason. If the hook can't start or times out, the call continues through Claude Code's normal permission checks. On Windows without Git Bash, a failed hook blocks the call instead. Run 'pipelock claude remove' to take them back out."
   - q: "Can Pipelock catch every exfiltration attempt?"
     a: "Pipelock covers traffic routed through it and the OS restrictions of its configured containment modes. Inspection depends on supported, visible traffic; unmediated channels, novel injection, slow leaks, and parsing limits remain gaps. On supported Linux setups, contain can block direct egress when configured and its live restrictions are verified. It does not automatically protect every process or prove no bypass occurred."
   - q: "How do I verify the controls actually work?"
@@ -137,7 +137,7 @@ The defense is layered. Each layer catches what the one before it misses.
 pipelock claude setup
 ```
 
-`pipelock claude setup` writes PreToolUse hooks into Claude Code's `settings.json`. After a restart, Claude Code calls that hook before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls. If the hook can't start or times out, [the call continues](https://code.claude.com/docs/en/hooks) through Claude Code's normal permission checks, so test it after you install it. A blocked action returns a clear reason to both you and the agent. Full setup detail lives in the [Claude Code hooks guide](/learn/claude-code-hooks/).
+`pipelock claude setup` writes PreToolUse hooks into Claude Code's `settings.json`. After a restart, Claude Code calls that hook before Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls. If the hook can't start or times out, [the call continues](https://code.claude.com/docs/en/hooks) through Claude Code's normal permission checks, so test it after you install it. On Windows without Git Bash, [a failed hook blocks the call instead](https://code.claude.com/docs/en/hooks#failed-hooks-on-windows-without-git-bash). A blocked action returns a clear reason to both you and the agent. Full setup detail lives in the [Claude Code hooks guide](/learn/claude-code-hooks/).
 
 Hooks are the fastest path to coverage, but Claude Code decides when to call them, and they see only the tool call. What a script does once it's running is out of their view. That is why the next two layers exist.
 
