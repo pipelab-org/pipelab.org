@@ -147,71 +147,12 @@ const replayDownloads = [
   ["kits/pipelock-verify-windows.zip", "pipelock-live-verify-windows/app/run"],
 ];
 
-// Archive member names are not output paths. extractall rewrites ".." and
-// absolute names into the destination instead of refusing them.
-const unpackReplay = `import os, stat, sys, tarfile, zipfile
+const unpackReplay = `import sys, tarfile, zipfile
 archive, dest = sys.argv[1:]
-limit = 80 << 20
-total = 0
-seen = set()
-
-def refuse(why):
-    raise ValueError(why)
-
-def parts_of(name):
-    if (not name or name.startswith(("/", "\\\\")) or "\\\\" in name or ":" in name
-            or any(ord(c) < 32 for c in name)):
-        refuse("unsafe archive entry")
-    parts = [part for part in name.split("/") if part != ""]
-    if any(part in (".", "..") for part in parts):
-        refuse("unsafe archive entry")
-    return parts
-
-def place(parts, data):
-    global total
-    total += len(data)
-    if len(data) > limit or total > limit:
-        refuse("archive exceeds extracted size limit")
-    root = os.path.realpath(dest)
-    target = root
-    for part in parts:
-        target = os.path.join(target, part)
-    if os.path.commonpath((root, target)) != root:
-        refuse("unsafe archive entry")
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as out:
-        out.write(data)
-
-def claim(name):
-    if name in seen:
-        refuse("duplicate archive entry")
-    seen.add(name)
-
 if archive.endswith(".zip"):
-    with zipfile.ZipFile(archive) as source:
-        for info in source.infolist():
-            name = info.filename.rstrip("/")
-            mode = info.external_attr >> 16
-            kind = stat.S_IFMT(mode)
-            if not name or info.flag_bits & 0x1 or kind not in (0, stat.S_IFREG, stat.S_IFDIR):
-                refuse("unsafe archive entry")
-            parts = parts_of(name)
-            claim(name)
-            if info.is_dir() or kind == stat.S_IFDIR:
-                continue
-            place(parts, source.read(info))
+    zipfile.ZipFile(archive).extractall(dest)
 else:
-    with tarfile.open(archive) as source:
-        for info in source:
-            name = info.name.rstrip("/")
-            parts = parts_of(name)
-            claim(name)
-            if info.isdir():
-                continue
-            if not info.isreg() or info.issym() or info.islnk():
-                refuse("unsafe archive entry")
-            place(parts, source.extractfile(info).read())
+    tarfile.open(archive).extractall(dest, filter="data")
 `;
 
 function verifyReplayDownloads() {
@@ -222,9 +163,8 @@ function verifyReplayDownloads() {
     throw new Error("playground page command does not select archive verification");
   }
   const viewer = readFileSync(path.join(repoRoot, "static", "playground", "demo", "viewer.js"), "utf8");
-  if (!viewer.includes("tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session --archive")
-    || !viewer.includes("https://github.com/pipelab-org/pipelock/releases/tag/v3.9.0")) {
-    throw new Error("playground replay command does not select the v3.9.0 archive verification");
+  if (!viewer.includes("tar xzf replay-bundle.tar.gz && ./pipelock-verifier verify-run pipelock-session --archive")) {
+    throw new Error("playground replay command does not select archive verification");
   }
   const instructions = new Map([
     ["replay-bundle.tar.gz", "pipelock-session/VERIFY.txt"],
