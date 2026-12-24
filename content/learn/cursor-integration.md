@@ -128,7 +128,7 @@ After installing, check the scanner with your config:
 pipelock verify-install --config /absolute/path/pipelock.yaml
 ```
 
-This runs built-in checks through a temporary proxy. It doesn't show that Cursor calls the hooks, and on a normal computer the containment checks don't apply. A control your config leaves off shows as `OFF`, and the run can still exit `0`, so read each line.
+This runs built-in checks through a temporary proxy. It doesn't show that Cursor calls the hooks, and on a normal computer the containment checks don't apply. Inside a container or pod, it also tries direct connections to public addresses to see whether they get out. A core control that's off fails its check. An optional feature that's off shows as `OFF`, and the run can still exit `0`, so read each line.
 
 To check the hooks, open `~/.cursor/hooks.json`, or `.cursor/hooks.json` in the project if you installed with `--project`. Confirm that the Pipelock entries are there, then restart Cursor.
 
@@ -181,7 +181,7 @@ Cursor hooks return allow or deny decisions per tool call. Recent releases add o
 
 - **`pipelock posture verify` CI gate (v2.2.0).** Verify a signed posture capsule against a named policy (`enterprise` or `strict`). Exit codes are distinct: `0` pass, `1` could not complete, `2` verified but failed. CI knows the difference between "broken" and "over-permissive".
 - **RFC 9421 mediation envelope signing (v2.2.0).** With `mediation_envelope` signing turned on and a key set, HTTP requests sent through Pipelock's proxy carry an RFC 9421 signature with a canonical policy hash. MCP traffic carries the envelope without that signature.
-- **Mediator-signed action receipts on the MCP path (v2.2.0).** This applies to MCP servers you wrap through `pipelock mcp proxy`. With the flight recorder's `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written. Byte-verifiable offline with a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
+- **Mediator-signed action receipts on the MCP path (v2.2.0).** This applies to MCP servers you wrap through `pipelock mcp proxy`. With the flight recorder on, which is the default, and its `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written. Byte-verifiable offline with a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
 - **Class-preserving redaction on `tools/call` arguments (v2.3.0).** When Cursor's MCP servers are wrapped through `pipelock mcp proxy` and the `redaction` section is enabled in the pipelock config, matched secrets inside `params.arguments` are rewritten in place with typed placeholders like `<pl:aws-access-key:1>` before forwarding. Irreversible. Fail-closed on parse errors. Tool responses are not redacted in v1.
 
 See the [action receipt spec](/learn/action-receipt-spec/) for the receipt format and the [AI agent data redaction guide](/learn/ai-agent-data-redaction/) for redaction rollout.

@@ -43,7 +43,7 @@ Hooks are the agent-side layer. For the full runtime picture, including egress i
 
 Recent releases extend the Claude Code integration with verifiable runtime evidence:
 
-- **Mediator-signed action receipts on the MCP path (v2.2.0).** This applies to MCP servers you wrap through `pipelock mcp proxy`, on stdio and HTTP/SSE. With the flight recorder's `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written.
+- **Mediator-signed action receipts on the MCP path (v2.2.0).** This applies to MCP servers you wrap through `pipelock mcp proxy`, on stdio and HTTP/SSE. With the flight recorder on, which is the default, and its `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written.
 - **Cross-implementation verifier (v2.2.0).** Receipts verify byte-for-byte against a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python) using a conformance suite. The receipt format is open.
 - **Posture verify CI gate (v2.2.0).** `pipelock posture verify` reads a signed posture capsule and exits `0` pass, `1` could not complete, `2` verified but failed. Gate Claude Code rollouts on that exit code in CI.
 - **RFC 9421 mediation envelope signing (v2.2.0).** With `mediation_envelope` signing turned on and a key set, HTTP requests sent through Pipelock's proxy carry an RFC 9421 signature with a canonical policy hash. MCP traffic carries the envelope without that signature. It can sit next to an upstream Web Bot Auth signature on the same request.
@@ -111,7 +111,7 @@ Claude Code blocks the action and shows the reason. The agent sees the block and
 
 ## Proof: a real signed block receipt
 
-When Claude Code's MCP servers are wrapped through `pipelock mcp proxy` and the flight recorder has a directory and signing key, Pipelock writes chain-linked, Ed25519-signed receipts for blocked calls, on a best-effort basis. Below is a real receipt from a blocked prompt-injection response, captured by the `examples/tool-response-injection/demo.py` harness in the Pipelock repo:
+When Claude Code's MCP servers are wrapped through `pipelock mcp proxy` and the flight recorder is on with a directory and signing key set, Pipelock writes chain-linked, Ed25519-signed receipts for blocked calls, on a best-effort basis. Below is a real receipt from a blocked prompt-injection response, captured by the `examples/tool-response-injection/demo.py` harness in the Pipelock repo:
 
 ```json
 {
@@ -187,7 +187,7 @@ First, check the scanner:
 pipelock verify-install
 ```
 
-This runs built-in checks with a temporary proxy. Checks marked N/A didn't apply to your machine. It doesn't show that Claude Code calls the hook.
+This runs built-in checks with a temporary proxy. Checks marked N/A didn't apply to your machine. Inside a container or pod, it also tries direct connections to public addresses to see whether they get out. It doesn't show that Claude Code calls the hook.
 
 Next, ask the hook about a command directly. Nothing runs and nothing is sent. The key is the sample from Amazon's documentation:
 

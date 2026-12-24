@@ -106,7 +106,7 @@ Upload the SARIF file using the `github/codeql-action/upload-sarif` action. Find
 |-----------|-------------|
 | `simulate` | Runs 30 built-in attack scenarios (DLP exfiltration, prompt injection, tool poisoning, SSRF, URL evasion) plus 6 per canary token. Verifies the correct scanner layer detected each attack |
 | `audit-score` | Scores your config across 23 security categories (0-100, A-F grade) with tool policy overpermission audit |
-| `verify-install` | 15 built-in checks of the scanner and direct network access, run through a temporary proxy. It doesn't show that a client is routed through Pipelock |
+| `verify-install` | 12 built-in scanner and local checks through a temporary proxy, plus 3 that try direct connections to public addresses and run only inside a container or pod. It doesn't show that a client is routed through Pipelock |
 | `discover` | Scans MCP server configs across IDEs and reports which servers lack Pipelock wrapping |
 
 ## Licensing
