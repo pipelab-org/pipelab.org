@@ -13,6 +13,7 @@ import { checkProofFrameworkLinks } from "./compliance-claims.mjs";
 import { inlineScriptFindings } from "./inline-script-audit.mjs";
 
 import { auditInstallContract } from "./install-contract.mjs";
+import { auditHeaderOnlyMirrors, auditInstallMirror } from "./mirror-parity.mjs";
 import { isBlockedExternalLink } from "./external-link-policy.mjs";
 import { auditDemoVersions } from "./historical-artifacts.mjs";
 import { probeHugoVersion, readPinnedVersion } from "./hugo-pin.mjs";
@@ -1131,6 +1132,20 @@ for (const [route, file] of contentPageByRoute.entries()) {
   if (missingSegment) {
     issues.push(`${path.relative(repoRoot, file)}: markdown mirror does not preserve the page body (missing text near "${missingSegment.slice(0, 60).replace(/\s+/g, " ")}")`);
   }
+}
+
+const mirrorByRoute = new Map(
+  [...contentPageByRoute.keys()]
+    .map((route) => [route, markdownFileForRoute(route)])
+    .filter(([, file]) => existsSync(file))
+    .map(([route, file]) => [route, readFileSync(file, "utf8")]),
+);
+issues.push(...auditHeaderOnlyMirrors(mirrorByRoute));
+const installPage = pageByRoute.get("/install/");
+if (!installPage || !mirrorByRoute.has("/install/")) {
+  issues.push("/install/: page or markdown mirror is missing from the build");
+} else {
+  issues.push(...auditInstallMirror(installPage.html, mirrorByRoute.get("/install/")));
 }
 
 const privacy = readFileSync(path.join(repoRoot, "content", "privacy.md"), "utf8");
