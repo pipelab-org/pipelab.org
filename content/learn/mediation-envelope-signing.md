@@ -27,7 +27,7 @@ faq:
 
 Pipelock `v2.2.0` extends the proof story from logs and receipts onto the request path itself.
 
-When `mediation_envelope.sign` is enabled, Pipelock can attach a signed mediation envelope to proxied HTTP and MCP traffic so downstream systems can verify what policy mediated the request.
+When `mediation_envelope.sign` is enabled, Pipelock signs the mediation envelope on proxied HTTP requests, so downstream systems can verify what policy mediated the request. MCP traffic carries the envelope too, but without a signature.
 
 ## What the envelope carries
 
@@ -86,7 +86,7 @@ The exact envelope and signing fields live in the upstream configuration referen
 
 For HTTP traffic, the envelope is attached as a `Pipelock-Mediation` header.
 
-For MCP traffic, the envelope is attached in `_meta["com.pipelock/mediation"]`.
+For MCP traffic, the envelope is attached in `_meta["com.pipelock/mediation"]`. It isn't signed there, over stdio or HTTP, so treat it as information and not proof.
 
 In both cases, Pipelock strips forged inbound envelope and signature members before adding its own. That keeps caller-supplied mediation claims from bleeding through as if they were trusted.
 

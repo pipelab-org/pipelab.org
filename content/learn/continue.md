@@ -192,7 +192,7 @@ Start with `balanced.yaml` to see what gets flagged. Switch to `claude-code.yaml
 
 ## Action receipts
 
-For Continue workflows that touch production source code, enable the flight recorder so each tool call produces a verifiable receipt:
+For Continue workflows that touch production source code, enable the flight recorder so blocked tool calls produce verifiable receipts. Add `require_receipts: true` if you want them for allowed calls too:
 
 ```yaml
 flight_recorder:

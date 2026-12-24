@@ -13,7 +13,7 @@ howto_steps:
   - name: Restart VS Code
     text: Restart VS Code so the rewritten MCP configuration is loaded.
   - name: Verify the install
-    text: Run pipelock verify-install to confirm the MCP proxy path is active.
+    text: Run pipelock verify-install to check the scanner. Then open .vscode/mcp.json and confirm each server you wrapped starts through pipelock.
 faq:
   - q: "What does Pipelock's VS Code integration do?"
     a: "Pipelock rewrites your .vscode/mcp.json to route all MCP servers through its scanning proxy. Tool arguments are scanned for credential leaks ({{stat:dlp_patterns}} DLP patterns), tool responses are scanned for prompt injection, and tool descriptions are checked for poisoned instructions. All traffic is scanned bidirectionally before it reaches or leaves the MCP server."
@@ -38,8 +38,8 @@ Pipelock wraps your VS Code MCP servers through a scanning proxy. Every tool cal
 
 VS Code integration is pure MCP proxy wrapping, which gives you the current signed-evidence surface when receipt signing is configured:
 
-- **Mediator-signed action receipts for MCP decisions (v2.2.0).** With `flight_recorder.signing_key_path` set in the pipelock config, each proxied MCP decision emits a chained Ed25519 receipt on the `mcp_stdio` transport for stdio-wrapped servers, and on `mcp_http_upstream` / `mcp_http_listener` for HTTP-backed servers.
-- **RFC 9421 mediation envelope signing (v2.2.0).** With `mediation_envelope` signing turned on and a key set, HTTP/SSE servers get a signed `Pipelock-Mediation` header on proxied requests, with a canonical policy hash that downstream services can verify before trusting.
+- **Mediator-signed action receipts for MCP decisions (v2.2.0).** With the flight recorder's `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written. Receipts name the transport: `mcp_stdio` for stdio-wrapped servers, and `mcp_http_upstream` or `mcp_http_listener` for HTTP-backed ones.
+- **RFC 9421 mediation envelope signing (v2.2.0).** With `mediation_envelope` signing turned on and a key set, HTTP requests sent through Pipelock's proxy carry an RFC 9421 signature with a canonical policy hash. MCP traffic carries the envelope without that signature.
 - **Cross-implementation conformance (v2.2.0).** Receipts verify byte-for-byte against the published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python). The format is open.
 - **Posture verify CI gate (v2.2.0).** `pipelock posture verify` gates deploys with distinct exit codes: `0` pass, `1` could not complete, `2` verified but failed.
 - **Class-preserving redaction on `tools/call` arguments (v2.3.0).** With the `redaction` section enabled in the pipelock config, matched secrets in `params.arguments` get rewritten in place with typed placeholders like `<pl:aws-access-key:1>` before forwarding to the MCP server. Runs on Pipelock's MCP proxy transports: `mcp_stdio`, `mcp_http_upstream`, `mcp_http_listener`, and `mcp_ws`. Irreversible. Fail-closed on parse errors. Tool responses are not redacted in v1.

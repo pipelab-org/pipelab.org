@@ -14,18 +14,18 @@ howto_steps:
   - name: Generate a config
     text: Run pipelock generate config with a preset, keep the file at an absolute path, and set forward_proxy.enabled to true if you will route commands through pipelock run.
   - name: Preview the wrap
-    text: Run pipelock codex install with the config and --dry-run. Read every skip line, because a skipped server stays unwrapped.
+    text: Run pipelock codex install with the config and --dry-run. Read every skip line, because a server skipped for its settings stays unwrapped.
   - name: Wrap the servers
     text: Run pipelock codex install with the same config, restart Codex, and confirm each server's command in codex mcp list is pipelock.
-  - name: Prove the wrapper is in the path
-    text: Call one tool per server with a synthetic test credential in an argument. With the balanced preset, a wrapped server returns a Pipelock block instead of running the call.
+  - name: Check the wrapper
+    text: Confirm that codex mcp list shows pipelock as the command for each server you wrapped. To see a block, use a throwaway test server and never one connected to a real account.
 faq:
   - q: "Is this the same as OpenAI's Codex Security?"
     a: "No. OpenAI's Codex Security scans connected GitHub repositories for vulnerabilities. This guide covers the Codex CLI at runtime: what its MCP servers send back into the session and what its commands send out over the network."
   - q: "Does Pipelock ship a Codex installer?"
-    a: "Yes. pipelock codex install reads the servers that codex mcp list reports and rewrites the ones it can preserve to launch through pipelock mcp proxy. It skips servers that are already wrapped, and it also skips servers whose settings codex mcp add can't carry over, such as custom timeouts, a working directory, env_vars passthrough, or a URL server with auth headers. A skipped server keeps talking to Codex directly. Run it with --dry-run first and read every skip line."
+    a: "Yes. pipelock codex install reads the servers that codex mcp list reports and rewrites the ones it can preserve to launch through pipelock mcp proxy. It skips servers that are already wrapped, and it also skips servers whose settings codex mcp add can't carry over, such as custom timeouts, a working directory, env_vars passthrough, or a URL server with auth headers. A server skipped for its settings keeps talking to Codex directly. Run it with --dry-run first and read every skip line."
   - q: "Codex already has a sandbox. What does Pipelock add?"
-    a: "OpenAI documents that Codex runs with network access off by default and confines commands to the workspace. Its optional network proxy for sandboxed commands filters destinations and does not filter web search, apps, MCP or other hosted tools. Pipelock adds content inspection on the paths routed through it: secrets in MCP tool arguments, injection and poisoned descriptions in MCP responses, and DLP on proxy-aware outbound requests."
+    a: "OpenAI documents that Codex runs with network access off by default and limits writes to the workspace. Its optional network proxy for sandboxed commands filters destinations and does not filter web search, apps, MCP or other hosted tools. Pipelock adds content inspection on the paths routed through it: secrets in MCP tool arguments, injection and poisoned descriptions in MCP responses, and DLP on proxy-aware outbound requests."
   - q: "Does wrapping change remote MCP servers registered by URL?"
     a: "Yes. pipelock codex install converts a Streamable HTTP server to a stdio wrapper that reaches the original URL through --upstream. Test each converted server with a harmless call after the install, especially one that signs in with OAuth."
 tags:
@@ -96,7 +96,9 @@ Restart Codex, then check:
 codex mcp list
 ```
 
-Confirm that each server's command is `pipelock`. Then prove the wrapper is in the path: call one tool per server with a synthetic test credential in an argument, such as the example access key AWS publishes in its documentation. A wrapped server answers with `pipelock: request blocked by MCP input scanning` instead of running the call. If the call succeeds, that server may not be wrapped, or your config may be set to warn. Check its command in `codex mcp list` and the wrapper's log. An ordinary tool call works the same with or without Pipelock, so it proves nothing.
+Confirm that `pipelock` is the command for each server you wrapped.
+
+Don't test this by sending a fake key to your real servers. If a server isn't wrapped, or your config only warns, the tool runs for real with whatever access it has. To see a block safely, use a throwaway server. [This walkthrough](/learn/block-poisoned-mcp-tool/) sets one up with a small script and shows a blocked tool list. An ordinary tool call works the same with or without Pipelock, so it proves nothing.
 
 ### 3. Or wrap one server by hand
 
@@ -121,7 +123,7 @@ args = [
 
 ### 4. Route proxy-aware commands through Pipelock
 
-The `balanced` and `strict` presets ship with the forward proxy off, and `pipelock run` refuses CONNECT requests until you turn it on. Edit the config first:
+`pipelock run` refuses CONNECT requests when the forward proxy is off. The presets that ship with v3.9.0 turn it on, so check that your config has it:
 
 ```yaml
 forward_proxy:
@@ -134,6 +136,7 @@ Then start the proxy and point commands at it:
 pipelock run --config "$PWD/pipelock.yaml" &
 export HTTPS_PROXY=http://127.0.0.1:8888
 export HTTP_PROXY=http://127.0.0.1:8888
+export http_proxy=http://127.0.0.1:8888   # curl reads only the lowercase name for plain HTTP
 export NO_PROXY=127.0.0.1,localhost
 ```
 
@@ -172,7 +175,7 @@ pipelock check --config "$PWD/pipelock.yaml"
 pipelock verify-install --config "$PWD/pipelock.yaml"
 ```
 
-`check` validates the config. `verify-install` runs synthetic scanner checks against it with a temporary proxy, so a pass shows the scanner works with that config. It reads the file as written. A generated preset leaves the MCP scanning sections unset, and `pipelock mcp proxy` turns them on when it starts, so `verify-install` reports those checks as failed until you enable them in the file. Neither command proves Codex is using your running proxy or your wrapped servers. The blocked synthetic-credential call in step 2 shows an MCP server is wrapped. It says nothing about the forward proxy. For that, run a proxy-aware command from a Codex session and confirm the request appears in Pipelock's log.
+`check` validates the config. `verify-install` runs synthetic scanner checks against it with a temporary proxy, so a pass shows the scanner works with that config. It reads the file as written. A generated preset leaves the MCP scanning sections unset, and `pipelock mcp proxy` turns them on when it starts, so `verify-install` reports those checks as failed until you enable them in the file. Neither command proves Codex is using your running proxy or your wrapped servers. `codex mcp list` shows which servers are wrapped. It says nothing about the forward proxy. For that, run a proxy-aware command from a Codex session and confirm the request appears in Pipelock's log.
 
 ## Honest limits
 
