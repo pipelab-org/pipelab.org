@@ -101,7 +101,7 @@ Scanning can execute configured stdio server commands or contact remote MCP serv
 
 ### Ramparts
 
-[Ramparts](https://github.com/highflame-ai/ramparts) scans MCP servers and agent skill files. The README (checked November 14, 2026) describes YARA rules, an LLM analysis pass, SARIF 2.1.0 output, and findings tagged to the OWASP MCP Top 10. It also fingerprints server configs, tool definitions, and skill files against a stored baseline and flags a change after approval. Supply-chain checks query OSV.dev. The same README says Ramparts analyzes static metadata, configurations, and skill files. Live blocking of a tool call is not documented in public docs. License: Apache-2.0.
+[Ramparts](https://github.com/highflame-ai/ramparts) scans MCP servers and agent skill files. The README (checked November 14, 2026) describes YARA rules, an LLM analysis pass, SARIF 2.1.0 output, and findings tagged to the [OWASP MCP Top 10](/learn/owasp-mcp-top10/). It also fingerprints server configs, tool definitions, and skill files against a stored baseline and flags a change after approval. Supply-chain checks query OSV.dev. The same README says Ramparts analyzes static metadata, configurations, and skill files. Live blocking of a tool call is not documented in public docs. License: Apache-2.0.
 
 ### MCP-Shield
 

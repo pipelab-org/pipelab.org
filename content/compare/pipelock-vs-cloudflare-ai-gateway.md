@@ -101,6 +101,7 @@ The difference is where the evidentiary anchor sits, not which product is better
 
 ## Further reading
 
+- [Cloudflare AI Gateway guide](/learn/cloudflare-ai-gateway/): pricing, limits, and what the gateway covers
 - [Pipelock](/pipelock/): the product page
 - [What is an agent firewall?](/agent-firewall/): category definition and evaluation checklist
 - [Agent egress security](/learn/agent-egress-security/): why egress is the control point for agents

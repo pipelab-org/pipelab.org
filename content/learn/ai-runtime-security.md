@@ -42,7 +42,7 @@ The category has expanded as vendors entered the space, and different publicatio
 - **Behavioral detection.** Scoring sessions by cumulative risk signals and escalating enforcement when thresholds are crossed. Flagging anomalous patterns that do not match any single rule.
 - **Audit and forensics.** Capturing every decision in a structured, tamper-evident log that can be reviewed after an incident.
 
-Not every product covers every category. Model-layer guardrails typically focus on inputs and outputs but not network traffic. Egress proxies typically focus on network traffic but not model behavior. The picture is mosaic, and defense in depth means combining layers that catch different things.
+Not every product covers every category. Model-layer guardrails typically focus on inputs and outputs but not network traffic. [Egress proxies](/learn/ai-egress-proxy/) typically focus on network traffic but not model behavior. The picture is mosaic, and defense in depth means combining layers that catch different things.
 
 ## The runtime threat surface
 
@@ -70,7 +70,7 @@ These attacks target what the agent does with its tools and permissions:
 
 **MCP rug-pull.** A server passes initial review with clean tool descriptions, then modifies them later. The agent only sees the current description and has no reference to the baseline. Detection requires session-to-session comparison.
 
-**Shadow MCP.** Agents connect to MCP servers the security team does not know exist. The servers can be added by a developer, by a malicious package, or by the agent itself if it can install tools. Without inventory, there is nothing to review.
+**[Shadow MCP](/learn/shadow-mcp/).** Agents connect to MCP servers the security team does not know exist. The servers can be added by a developer, by a malicious package, or by the agent itself if it can install tools. Without inventory, there is nothing to review.
 
 ### Infrastructure-layer threats
 
