@@ -111,6 +111,12 @@ pre {
   margin: 1.5rem 0;
 }
 
+// Hugo writes its default highlight colors inline. The comment color is 3:1 on
+// the code background, and comments carry setup steps, so lift it past 4.5:1.
+pre code span[style*="#75715e"] {
+  color: #a8a38f !important;
+}
+
 code {
   font-size: 0.9em;
   color: var(--accent);

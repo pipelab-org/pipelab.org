@@ -174,10 +174,10 @@ Open source AI firewalls should be easy to deploy wherever your agents run. Pipe
 
 **Single binary.** Download, run. No Python, no Node, no container runtime required. Works on Linux, macOS, and Windows.
 
-**Docker.** Pull and run with two environment variables.
+**Docker.** Pull and run the release image.
 
 ```bash
-docker run -p 8888:8888 ghcr.io/pipelab-org/pipelock:3.8.0
+docker run -p 8888:8888 ghcr.io/pipelab-org/pipelock:{{< param "pipelock_version" >}}
 ```
 
 **Kubernetes companion proxy.** In `v2.2.0`, `pipelock init sidecar --inject-spec` generates an enforced companion proxy topology with a separate proxy Deployment, Service, NetworkPolicies, and bound workload identity. Use this when you want the cluster to enforce that the agent pod can only reach Pipelock. The full guide is [Pipelock Kubernetes companion proxy](/learn/pipelock-kubernetes-companion-proxy/).

@@ -264,7 +264,14 @@
     if (!total) return;
     target.dataset.fxDecrypted = '1';
 
-    const restore = () => nodes.forEach((x) => { x.node.nodeValue = x.text; });
+    // Cipher glyphs can wrap onto an extra line. Hold the heading's height while
+    // they run so the text below it doesn't jump.
+    const heldHeight = el.style.height;
+    el.style.height = window.getComputedStyle(el).height;
+    const restore = () => {
+      nodes.forEach((x) => { x.node.nodeValue = x.text; });
+      el.style.height = heldHeight;
+    };
     const dur = 700;
     const t0 = performance.now();
     const step = (now) => {
