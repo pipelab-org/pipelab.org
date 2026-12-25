@@ -247,6 +247,7 @@
   // Plaintext emerging out of cipher glyphs. Skipped under reduced motion.
   const GLYPHS = '!<>-_\\/[]{}=+*^?#________';
   const decrypt = (el) => {
+    if (!motionAllowed() || document.hidden) return;
     const target = el.querySelector('a') || el;
     if (target.dataset.fxDecrypted) return;
 
@@ -264,7 +265,26 @@
     if (!total) return;
     target.dataset.fxDecrypted = '1';
 
-    const restore = () => nodes.forEach((x) => { x.node.nodeValue = x.text; });
+    // Cipher glyphs can wrap onto an extra line. Hold the heading's height while
+    // they run so the text below it doesn't jump.
+    const heldHeight = el.style.height;
+    el.style.height = window.getComputedStyle(el).height;
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    let frame;
+    const restore = () => {
+      cancelAnimationFrame(frame);
+      events.abort();
+      nodes.forEach((x) => { x.node.nodeValue = x.text; });
+      el.style.height = heldHeight;
+    };
+    // A hidden page can pause frames. A resize makes the reserved height stale.
+    window.addEventListener('pagehide', restore, options);
+    window.addEventListener('resize', restore, options);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) restore();
+    }, options);
+    if (reduceMotion) reduceMotion.addEventListener('change', restore, options);
     const dur = 700;
     const t0 = performance.now();
     const step = (now) => {
@@ -283,10 +303,10 @@
         }
         x.node.nodeValue = out;
       });
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) frame = requestAnimationFrame(step);
       else restore();
     };
-    requestAnimationFrame(step);
+    frame = requestAnimationFrame(step);
   };
 
   if (motionAllowed()) onceVisible(select('decrypt'), 0.7, '0px', decrypt);

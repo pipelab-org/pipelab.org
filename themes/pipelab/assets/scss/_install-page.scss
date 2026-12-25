@@ -196,8 +196,11 @@
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--text);
-  overflow-x: auto;
-  white-space: pre;
+  // The install command is the point of this page. Wrap it at every width so
+  // none of it hides behind a sideways scroll. Copy still yields the whole
+  // command; only the display breaks across lines.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 
   .prompt { color: var(--text-dim); }
 
@@ -209,6 +212,13 @@
     color: var(--text-muted);
     white-space: normal;
   }
+}
+
+// The shared copy-row rule resets buttons to the page font.
+button.inst-term-body {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .inst-term-body[hidden] {
@@ -228,6 +238,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     margin: 0.8rem 0;
+    text-align: left;
   }
 
   p + p { margin-top: 0.8rem; }
@@ -385,17 +396,6 @@
 
 @media (max-width: $bp-mobile) {
   .inst-hero { padding: 3rem 1.25rem 3rem; }
-
-  // The install command is the point of this page, and at 390 the single-line
-  // form hid 194px of a 542px command behind a sideways scroll inside a button,
-  // so a phone visitor read "$ go install github.com/luckyPipewrench/pipel" and
-  // had to discover the scroll to see what to run. Wrap it instead. Copy still
-  // yields the whole command; only the display breaks across lines.
-  .inst-term-body {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    overflow-x: visible;
-  }
 
   .inst-term-binary {
     align-items: flex-start;
