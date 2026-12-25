@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall: How It Works and What It Blocks"
 subtitle: "An agent firewall inspects the traffic you route through it. In two recorded tests, Pipelock allowed a request for docs and blocked a URL containing a test key."
 description: "An agent firewall inspects AI agent HTTP, WebSocket, and MCP traffic, including wrapped stdio servers, to block leaks and injection."
 layout: "agent-firewall"
-lastmod: 2026-11-14
+lastmod: 2026-12-25
 cta_copy: "Install Pipelock in front of your first agent."
 cta_primary_label: "Install Pipelock"
 cta_primary_href: "/install/"

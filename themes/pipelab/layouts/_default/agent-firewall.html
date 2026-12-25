@@ -49,7 +49,7 @@
         <span class="afw-verdict">{{ $allowReceipt.verdict }}</span>
         <div>
           <h3>Read the documentation</h3>
-          <p>Pipelock forwarded the request to the docs server.</p>
+          <p>Pipelock allowed the request to the docs server.</p>
         </div>
       </div>
       <div class="afw-request">
@@ -83,13 +83,13 @@
   <section aria-labelledby="afw-demo">
     <p class="section-label">Docker demo &middot; Pipelock v{{ site.Params.pipelock_version }}</p>
     <h2 id="afw-demo">Try it on your machine</h2>
-    <p>The first of seven tests puts a fake Anthropic API key in a URL. No request is sent. Pipelock’s verdict is block, and it verifies the signed receipt.</p>
+    <p>In test 1 of 7, Pipelock flags a fake Anthropic API key in a URL and verifies the signed receipt. No request is sent.</p>
     <div class="afw-terminal">
       <div class="afw-output">
         <span class="first-run-cmd-label">Sample output &middot; test 1 of 7</span>
         <code><strong>[BLOCKED]</strong> DLP match: Anthropic API Key (critical)</code>
       </div>
-      <button class="first-run-cmd" type="button" data-cmd-copy data-copy-source="agent_firewall_inline" data-copy-placement="guide-inline" aria-label="Copy Docker demo command">
+      <button class="first-run-cmd" type="button" data-cmd-copy data-copy-source="agent_firewall_inline" data-copy-placement="guide-inline" aria-label="Copy command for the Docker demo">
         <span class="first-run-cmd-label">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>
           <span class="first-run-cmd-status" data-copy-status aria-live="polite">Copy command</span>
