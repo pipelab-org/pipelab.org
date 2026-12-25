@@ -13,7 +13,9 @@ howto_steps:
   - name: Restart VS Code
     text: Restart VS Code so the rewritten MCP configuration is loaded.
   - name: Check the MCP launch
-    text: Open .vscode/mcp.json to confirm each wrapped server starts through pipelock mcp proxy, and confirm VS Code launches the intended servers through it. Discovery skips the workspace MCP file.
+    text: Check .vscode/mcp.json for the intended wrappers and confirm VS Code launches those servers through pipelock mcp proxy. Discovery skips the workspace MCP file.
+  - name: Check the scanner
+    text: Run pipelock verify-install to check the scanner. Inside a container it also tries direct connections to public addresses. This diagnostic cannot confirm the VS Code launch.
 faq:
   - q: "What does Pipelock's VS Code integration do?"
     a: "Pipelock wraps supported entries in your .vscode/mcp.json. For wrapped servers, the proxy scans tool arguments for credential leaks, tool responses for prompt injection, and tool descriptions for poisoned instructions."
@@ -58,9 +60,9 @@ Wrap your MCP servers:
 pipelock vscode install
 ```
 
-Read any skip warnings, then restart VS Code and confirm it launches the intended servers through `pipelock mcp proxy`. Discovery skips the workspace MCP file.
+Read any skip warnings, then restart VS Code. Check `.vscode/mcp.json` for the intended wrappers and confirm VS Code launches those servers through `pipelock mcp proxy`. Discovery skips the workspace MCP file.
 
-The command wraps supported entries in your project's `.vscode/mcp.json`. It creates a `.bak` backup before making changes and skips entries that already use the wrapper.
+The command wraps supported entries in your project's `.vscode/mcp.json`. It backs up the existing file to `.bak` before rewriting it. A rerun skips entries with the current wrapper format and can update older wrappers.
 
 ## How it works
 
@@ -92,7 +94,7 @@ Pipelock rewrites supported MCP entries so those servers' traffic routes through
 }
 ```
 
-HTTP/SSE servers are automatically converted to stdio wrapping with `--upstream`. Non-server fields like `inputs` and `sandbox` are preserved.
+Supported HTTP/SSE entries become stdio wrappers that connect to the original URL with `--upstream`. Non-server fields like `inputs` and `sandbox` are preserved.
 
 ## What it scans
 
@@ -166,7 +168,7 @@ To restore your original MCP server configs:
 pipelock vscode remove
 ```
 
-This unwraps all servers and restores the original commands from stored metadata. Use `--global` to remove global-level wrapping.
+This restores the original settings for wrapped entries from stored metadata. Use `--global` to remove global-level wrapping.
 
 ## Scan your repo first
 

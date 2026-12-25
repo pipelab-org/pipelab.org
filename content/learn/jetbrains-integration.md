@@ -57,7 +57,7 @@ pipelock jetbrains install
 # Restart your JetBrains IDE
 ```
 
-Read any skip warnings. `pipelock discover` can read the user config and reports a matched wrapper as `unconfirmed` with exit 1. It skips the project config and can't confirm what Junie launched. Check that Junie launches the intended servers through `pipelock mcp proxy`.
+Read any skip warnings. `pipelock discover` checks the user config and skips the project config. In the user config, a wrapper that points at the running Pipelock binary shows as `unconfirmed` and makes discovery exit `1`. A relative path, a missing executable, or a different Pipelock binary shows as `unprotected`. See the [v3.9.0 discover reference](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/cli/discover.md) for details. Check that Junie launches the intended servers through `pipelock mcp proxy`.
 
 ## What Gets Scanned
 
