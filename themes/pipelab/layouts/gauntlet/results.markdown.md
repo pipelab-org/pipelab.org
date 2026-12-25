@@ -8,9 +8,9 @@ Canonical URL: {{ .Permalink }}
 Description: {{ . }}
 {{- end }}
 
-{{ partial "bench-published-result.html" . }}
+{{ partial "bench-published-result.html" (dict "showDetailsLink" true) }}
 
-The web page also lists every failed case and the score for each category. Those come from the record linked above.
+With JavaScript, the results page lists failed cases and category scores from the published record.
 
 - [About the benchmark and how to run it](/gauntlet/)
 - [Publish your own result](/gauntlet/submit/)

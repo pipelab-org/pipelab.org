@@ -10,7 +10,7 @@
   </div>
 </header>
 <section class="page-content gauntlet-page-content">
-  <noscript><style>#results-loading,#results-list-loading,#gauntlet-latest-run{display:none!important}#results-landing{display:block!important}</style></noscript>
+  <noscript><style>#results-loading,#gauntlet-latest-run,#gauntlet-latest-verified,#gauntlet-run-history,#gauntlet-historical-measurement{display:none!important}#results-landing{display:block!important}</style></noscript>
   <div id="results-loading" class="results-state">
     <div class="results-spinner"></div>
     <p>Fetching results...</p>
@@ -23,7 +23,7 @@
 
   <div id="results-landing" class="showpiece-page" style="display:none;">
     {{/* The script below shows the full record. Readers without it get the summary. */}}
-    <noscript>{{ partial "bench-published-result.html" . }}</noscript>
+    <noscript>{{ partial "bench-published-result.html" (dict "showDetailsLink" false) }}</noscript>
     {{ range site.Data.historical_artifacts.artifacts }}
       {{ if eq .path "static/gauntlet/evidence/latest-verified.json" }}
         <p id="gauntlet-historical-measurement" class="gr-chapter-sub">Historical measurement: Pipelock v{{ .pipelock_version }}. This result does not measure Pipelock v{{ site.Params.pipelock_version }}.</p>
@@ -141,7 +141,7 @@
     </section>
 
     {{/* ── 03 · Published run history ────────────────────────── */}}
-    <section class="gr-chapter showpiece-chapter gl-chapter" data-chapter="03" aria-labelledby="gl-history-h">
+    <section class="gr-chapter showpiece-chapter gl-chapter" id="gauntlet-run-history" data-chapter="03" aria-labelledby="gl-history-h">
       <div class="gr-chapter-inner">
         <div class="gr-chapter-head showpiece-chapter-head gl-list-header gl-history-header">
           <div>
