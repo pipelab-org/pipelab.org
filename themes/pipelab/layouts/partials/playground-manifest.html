@@ -1,0 +1,10 @@
+{{- /* Reads one replay manifest at build time. The page's script fetches the same file. */ -}}
+{{- $path := printf "static/playground-replay/%s/manifest.json" . -}}
+{{- if not (fileExists $path) -}}
+  {{- errorf "playground replay %q has no manifest at %s" . $path -}}
+{{- end -}}
+{{- $manifest := transform.Unmarshal (readFile $path) -}}
+{{- if ne $manifest.scenario_id . -}}
+  {{- errorf "playground replay %q: manifest names scenario %q" . $manifest.scenario_id -}}
+{{- end -}}
+{{- return $manifest -}}
