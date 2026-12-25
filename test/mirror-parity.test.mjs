@@ -50,15 +50,7 @@ test("changed page markup fails instead of passing with nothing to compare", () 
 test("the exception roster matches the reviewed debt", () => {
   const reviewed = [
     "/account/",
-    "/agent-evidence/",
     "/buildhop/",
-    ...[
-      "allowed-safe-read", "amber-warning-observed", "hostile-page-session-keys",
-      "mcp-poisoned-tool-description", "multi-step-policy-chain", "operation-aware-policy",
-      "poisoned-readme-key-paste", "poisoned-ticket-webhook-exfil",
-      "prompt-injection-response-blocked", "secret-exfil-url-blocked",
-      "ssrf-internal-target-blocked", "websocket-fragmented-secret",
-    ].map((id) => `/playground/replay/${id}/`),
   ];
   assert.deepEqual(knownHeaderOnlyMirrors, reviewed);
 });

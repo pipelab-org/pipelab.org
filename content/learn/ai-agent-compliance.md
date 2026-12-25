@@ -11,7 +11,7 @@ faq:
   - q: "Which frameworks apply to AI agents?"
     a: "SOC 2 Trust Services Criteria apply when agents process customer data. Regulation (EU) 2026/1744 defers stand-alone Annex III high-risk obligations under the EU AI Act to 2 December 2027 and Annex I embedded-in-product safety-component obligations to 2 August 2028. NIST SP 800-53 Rev. 5 covers federal and regulated environments. The OWASP Top 10 for Agentic Applications (2026) defines the 10 most common agent-specific security risks. Each framework has different evidence requirements, but all of them require audit logging and runtime controls."
   - q: "How do you prove an AI agent followed policy?"
-    a: "You need three things: records for mediated actions, evidence that policy controls were active during those actions, and tamper-evidence showing the records were not altered. Pipelock's flight recorder writes hash-chained JSONL logs with Ed25519 signed checkpoints. The pipelock assess command generates signed evidence bundles that map controls to specific framework requirements."
+    a: "You need three things: records for mediated actions, evidence that policy controls were active during those actions, and tamper-evidence showing the records were not altered. Pipelock's flight recorder writes hash-chained JSONL logs with Ed25519 signed checkpoints. The pipelock assess workflow generates signed evidence bundles that map controls to specific framework requirements."
 learn_cat: compliance
 level: deep
 tags:
@@ -103,7 +103,7 @@ Pipelock is an open-source AI agent firewall that sits between agents and the ne
 
 **Flight recorder.** Hash-chained, tamper-evident JSONL audit log with Ed25519 signed checkpoints and DLP redaction. Every scan decision, policy action, and session event is recorded. See [Flight Recorder](/learn/flight-recorder/) for the full format.
 
-**Signed assessment reports.** `pipelock assess` runs attack simulations, scores your config, verifies your installation, and discovers unprotected MCP servers. The output is a signed evidence bundle with framework-specific control mappings. Generate reports for auditors with a single command. See [Assess](/assess/).
+**Signed assessment reports.** The `pipelock assess` workflow runs simulations and checks your config, installation, and known MCP config files. Start with `pipelock assess init`. See [Assess](/assess/) for the run and finalize steps.
 
 **OWASP coverage.** The shipped [OWASP Agentic Top 10 mapping](/learn/owasp-agentic-top10/) marks four categories covered, five partial, and one not covered. The mapping names the evidence and limits for each entry.
 

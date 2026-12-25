@@ -8,20 +8,7 @@ import { parse } from "parse5";
 // Header-only text versions that predate this check. This list may only shrink.
 export const knownHeaderOnlyMirrors = [
   "/account/",
-  "/agent-evidence/",
   "/buildhop/",
-  "/playground/replay/allowed-safe-read/",
-  "/playground/replay/amber-warning-observed/",
-  "/playground/replay/hostile-page-session-keys/",
-  "/playground/replay/mcp-poisoned-tool-description/",
-  "/playground/replay/multi-step-policy-chain/",
-  "/playground/replay/operation-aware-policy/",
-  "/playground/replay/poisoned-readme-key-paste/",
-  "/playground/replay/poisoned-ticket-webhook-exfil/",
-  "/playground/replay/prompt-injection-response-blocked/",
-  "/playground/replay/secret-exfil-url-blocked/",
-  "/playground/replay/ssrf-internal-target-blocked/",
-  "/playground/replay/websocket-fragmented-secret/",
 ];
 
 const headerLine = /^(?:# .*|(?:Canonical URL|Description|Subtitle|Published|Updated): .*|\s*)$/;

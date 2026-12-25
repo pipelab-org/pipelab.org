@@ -158,7 +158,7 @@ Set `HTTPS_PROXY=http://127.0.0.1:8888`, `HTTP_PROXY=http://127.0.0.1:8888` and 
 
 For the full compliance mapping with NIST crosswalk, see the [source document on GitHub](https://github.com/pipelab-org/pipelock/blob/main/docs/compliance/eu-ai-act-mapping.md).
 
-Generate signed compliance evidence for your deployment with [`pipelock assess`](/assess/).
+Generate signed compliance evidence for your deployment with the [`pipelock assess` workflow](/assess/).
 
 ## Further reading
 

@@ -39,7 +39,7 @@ test("sitemap preserves editorial dates across link edits and depth-two clones",
   writeFileSync(path.join(source, "content/other.md"), '---\ntitle: Other\ndate: 2026-10-17\n---\n');
   commit("2026-10-17T12:00:00Z");
   function sitemap(cwd) {
-    run(cwd, "hugo", ["--quiet"]);
+    run(cwd, process.env.HUGO_BIN || "hugo", ["--quiet"]);
     return readFileSync(path.join(cwd, "public/sitemap.xml"), "utf8");
   }
   const full = sitemap(source);

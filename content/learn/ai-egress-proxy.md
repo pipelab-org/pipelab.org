@@ -120,7 +120,7 @@ For Pipelock `v2.2.0`, `pipelock init sidecar --inject-spec` generates the enfor
 
 ### Hook-based
 
-Some agent frameworks support hooks that intercept tool calls before execution. The hook sends the request through the proxy for scanning. This works for MCP traffic and agent-specific actions (file writes, shell commands) that never touch the network directly.
+Some agent frameworks support hooks that intercept tool calls before execution. The hook checks what the call asks for. That covers actions such as file writes and shell commands that never touch the network directly. It doesn't route traffic, and it doesn't see what comes back.
 
 ```bash
 # Claude Code: one-command setup
@@ -157,7 +157,7 @@ export HTTPS_PROXY=http://127.0.0.1:8888
 export HTTP_PROXY=http://127.0.0.1:8888
 export http_proxy=http://127.0.0.1:8888
 
-# Or set up Claude Code with hooks + MCP proxy
+# Also add Claude Code hooks (they check tool calls, they don't route traffic)
 pipelock claude setup
 ```
 

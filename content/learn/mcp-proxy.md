@@ -2,7 +2,7 @@
 title: "MCP Proxy: How It Scans MCP Traffic Bidirectionally"
 linkTitle: "MCP Proxy"
 seoTitle: "What Is an MCP Proxy? Traffic and Security"
-subtitle: "A scanning proxy between your agent and every MCP server."
+subtitle: "A scanning proxy between your agent and the MCP servers you wrap."
 description: "Learn how an MCP proxy works, what it inspects in tool calls and responses, and how it differs from an MCP gateway and other security layers."
 date: 2026-04-07
 lastmod: 2026-11-14
@@ -55,7 +55,7 @@ These two terms get used interchangeably and the industry has not settled on def
 | Primary job | Routing, auth, access control, policy | Content inspection, DLP, injection scanning |
 | Multi-server | Routes to multiple backends | Usually wraps a single server (one per launch) |
 | Where it lives | Often an infra component in front of a fleet | Often a local wrapper around one server |
-| Examples | Docker MCP Gateway, agentgateway, Runlayer | Pipelock MCP proxy, Promptfoo MCP proxy |
+| Examples | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock MCP proxy, Promptfoo MCP proxy |
 
 Pipelock spans both. It wraps individual MCP servers through the `mcp proxy` subcommand, and it also routes all traffic through a single config that enforces domain allowlists, DLP sensitivity, injection rules, and audit policy. The MCP scanning behavior described here is exercised by a public attack corpus, and the [methodology and documented limitations](/proof/) are published alongside it. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
 
@@ -169,16 +169,33 @@ pipelock mcp proxy --listen :8889 --upstream http://mcp.internal:3000/mcp --conf
 pipelock mcp proxy --env API_KEY --env WORKSPACE_DIR -- node my_server.js
 ```
 
-For common agents, setup commands handle everything automatically:
+For some editors, an install command wraps the servers for you:
 
 ```bash
-pipelock claude setup         # Claude Code
-pipelock cursor install       # Cursor
 pipelock vscode install       # VS Code
 pipelock jetbrains install    # JetBrains IDEs
+pipelock codex install        # Codex; read its skip lines
 ```
 
-These read the agent's existing MCP config and rewrite each server entry to route through `pipelock mcp proxy` while preserving arguments and environment variables. See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/learn/cursor-integration/), [VS Code integration](/learn/vscode-integration/), and [JetBrains integration](/learn/jetbrains-integration/) pages for the per-tool details.
+These commands wrap supported entries in the config they edit. Read the skip messages. JetBrains skips HTTP/SSE servers with custom headers, and Codex skips entries whose settings it can't preserve.
+
+`pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They leave MCP configs alone. The hooks don't scan MCP tool descriptions or responses. To wrap an existing Claude Code stdio server, edit its entry in the config where you registered it. This example uses a project `.mcp.json`. Replace the sample paths with full paths to Pipelock, your config, your existing server executable, and the directory it should serve. Keep the original server arguments after `--`.
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "/usr/local/bin/pipelock",
+      "args": ["mcp", "proxy", "--config", "/home/you/pipelock.yaml", "--",
+               "/path/to/filesystem-server", "/path/to/dir"]
+    }
+  }
+}
+```
+
+Keep the server's existing `env` field if it has one. Pipelock filters the child environment, so add `--env VAR_NAME` before `--` for each required variable outside its default allowlist. Restart Claude Code and approve the project server if prompted.
+
+See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/learn/cursor-integration/), [VS Code integration](/learn/vscode-integration/), and [JetBrains integration](/learn/jetbrains-integration/) pages for the per-tool details.
 
 ## Latency and performance considerations
 
@@ -226,7 +243,7 @@ Several MCP proxies and proxy-adjacent tools exist in 2026. Different projects o
 
 **agentgateway.** Linux Foundation project (contributed by Solo.io). Rust-based MCP and A2A gateway. Focus is routing, JWT auth, tool-level RBAC, OpenTelemetry. Infrastructure-oriented rather than content-scanning-oriented.
 
-**Docker MCP Gateway.** Container-isolation approach: runs MCP servers in isolated containers with network restrictions, call tracing, and a `--block-secrets` control. Strong at isolation, some content-level controls.
+**Docker MCP Gateway.** Container-isolation approach: runs MCP servers in isolated containers with network restrictions, call tracing, and a `--block-secrets` control. Strong at isolation, some content-level controls. Docker archived the repository on December 17, 2026.
 
 For the detailed comparison see [Pipelock vs Docker MCP Gateway](/compare/pipelock-vs-docker-mcp-gateway/) and the [MCP security tools comparison](/learn/mcp-security-tools/).
 
@@ -246,28 +263,26 @@ Wrap a single MCP server by hand:
 pipelock mcp proxy --config pipelock.yaml -- npx @modelcontextprotocol/server-filesystem /tmp
 ```
 
-Or let the setup command rewrite your agent's existing config:
+Or let an install command rewrite the config, where there is one:
 
 ```bash
-pipelock claude setup     # rewrites ~/.config/claude/claude_desktop_config.json and project MCPs
-pipelock cursor install   # rewrites ~/.cursor/mcp.json
 pipelock vscode install   # rewrites .vscode/mcp.json
 pipelock codex install    # wraps the Codex servers it can preserve; read its skip lines
 ```
 
 For Continue.dev, use the manual [Continue.dev MCP Security](/learn/continue/) recipe until a dedicated installer ships. For Grok Build, there is also no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
 
-Verify the wrap worked:
+Inspect the MCP config files Pipelock knows about:
 
 ```bash
-pipelock assess
+pipelock discover
 ```
 
-This runs Pipelock's built-in posture check, lists each MCP server you have configured, and reports whether it is currently wrapped.
+Inspect the status and its explanation for each entry. Discovery reports a wrapper it can identify as `unconfirmed` and exits 1. It only reads files, so it can't confirm what the client launched. It skips Claude Code project `.mcp.json`, Cursor project `.cursor/mcp.json`, and VS Code workspace `.vscode/mcp.json`. An empty inventory can exit 0. Check the effective server config in the client and confirm the running server was launched through `pipelock mcp proxy`. A harmless tool call can check that the server works after the change.
 
 ## Common MCP proxy pitfalls
 
-**Not wrapping every server.** A proxy that covers one MCP server in a config of ten leaves nine unmonitored paths. Use the IDE install command shown above to wrap every server (`pipelock claude setup` for Claude Code, `pipelock cursor install` / `pipelock vscode install` / `pipelock jetbrains install` for the others).
+**Not wrapping every server.** A proxy that covers one MCP server in a config of ten leaves nine unmonitored paths. Use the install command where there is one, wrap the rest by hand, and use the checks above to see what's left. The Claude Code and Cursor hook commands don't wrap servers.
 
 **Environment variable stripping.** Pipelock strips the parent environment when it spawns a child server and only passes a safe allowlist. If your server needs a specific env var, pass it explicitly with `--env VAR_NAME`.
 

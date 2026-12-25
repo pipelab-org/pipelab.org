@@ -141,10 +141,10 @@ Install Pipelock and set up your agent in under a minute:
 {{< install-cmd go >}}
 # Homebrew alternative on macOS/Linux: {{< install-cmd homebrew >}}
 
-# Set up Claude Code (hooks + MCP proxy in one command)
+# Add Claude Code hooks (MCP servers still need wrapping)
 pipelock claude setup
 
-# Or set up Cursor
+# Or add Cursor hooks
 pipelock cursor install
 ```
 

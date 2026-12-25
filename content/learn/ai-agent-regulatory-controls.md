@@ -182,7 +182,7 @@ OWASP frameworks are community-driven, not regulatory. They are widely cited ins
 
 1. **Identify your jurisdiction and applicable framework.** Procurement, legal, and compliance will know; this page is not a substitute for that work.
 2. **Review the shipped mapping entries above.** For frameworks outside that catalog, design and validate any control mapping within your own program.
-3. **Generate the bundle.** Run [`pipelock assess`](/assess/) to produce a signed evidence bundle covering the configuration hash (a SHA-256 of the active config) and the run's scanner verdicts. Cite the bundle as evidence for the specific framework obligations you map to it; the bundle itself is framework-neutral. Provide the bundle and the public key to the auditor. They verify offline with the [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
+3. **Generate the bundle.** Use the [`pipelock assess` workflow](/assess/), starting with `pipelock assess init`, to produce a signed evidence bundle covering the configuration hash (a SHA-256 of the active config) and the run's scanner verdicts. Cite the bundle as evidence for the specific framework obligations you map to it; the bundle itself is framework-neutral. Provide the bundle and the public key to the auditor. They verify offline with the [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
 4. **Walk through a single decision end-to-end.** The [What did my agent do?](/learn/what-did-my-agent-do/) demo page shows the full chain, request, verdict, signed receipt, verifier output, so the reviewer can see exactly what one row of the bundle looks like in operation.
 
 ## Further reading

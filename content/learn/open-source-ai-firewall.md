@@ -195,7 +195,7 @@ docker run -p 8888:8888 ghcr.io/pipelab-org/pipelock:{{< param "pipelock_version
 {{< install-cmd go >}}
 # Homebrew alternative on macOS/Linux: {{< install-cmd homebrew >}}
 
-# Set up Claude Code with hooks and MCP proxy
+# Add Claude Code hooks (MCP servers still need wrapping)
 pipelock claude setup
 
 # Or proxy any agent's HTTP traffic
