@@ -1,10 +1,11 @@
 ---
 title: "Codex CLI Security: Wrap MCP Servers and Route Egress"
 linkTitle: "Codex CLI Security"
+seoTitle: "Codex CLI Proxy and MCP Security Guide"
 subtitle: "Put Pipelock in front of Codex's MCP servers and proxy-aware commands. One installer wraps the servers it can rewrite safely."
-description: "Codex CLI security guide. Wrap Codex MCP servers with pipelock codex install, route proxy-aware commands through Pipelock, and see what each layer covers."
+description: "Set up a proxy for Codex CLI. Wrap MCP servers with pipelock codex install, route commands through HTTPS_PROXY, and see what each layer covers."
 date: 2026-10-28
-lastmod: 2026-11-09
+lastmod: 2026-12-24
 learn_cat: operator
 level: intro
 howto_steps:
@@ -13,18 +14,18 @@ howto_steps:
   - name: Generate a config
     text: Run pipelock generate config with a preset, keep the file at an absolute path, and set forward_proxy.enabled to true if you will route commands through pipelock run.
   - name: Preview the wrap
-    text: Run pipelock codex install with the config and --dry-run. Read every skip line, because a skipped server stays unwrapped.
+    text: Run pipelock codex install with the config and --dry-run. Read every skip line, because a server skipped for its settings stays unwrapped.
   - name: Wrap the servers
     text: Run pipelock codex install with the same config, restart Codex, and confirm each server's command in codex mcp list is pipelock.
-  - name: Prove the wrapper is in the path
-    text: Call one tool per server with a synthetic test credential in an argument. A wrapped server returns a Pipelock block instead of running the call.
+  - name: Check the wrapper
+    text: Confirm that codex mcp list shows pipelock as the command for each server you wrapped. To see a block, use a throwaway test server and never one connected to a real account.
 faq:
   - q: "Is this the same as OpenAI's Codex Security?"
     a: "No. OpenAI's Codex Security scans connected GitHub repositories for vulnerabilities. This guide covers the Codex CLI at runtime: what its MCP servers send back into the session and what its commands send out over the network."
   - q: "Does Pipelock ship a Codex installer?"
-    a: "Yes. pipelock codex install reads the servers that codex mcp list reports and rewrites the ones it can preserve to launch through pipelock mcp proxy. It skips servers that are already wrapped, and it also skips servers whose settings codex mcp add can't carry over, such as custom timeouts, a working directory, env_vars passthrough, or a URL server with auth headers. A skipped server keeps talking to Codex directly. Run it with --dry-run first and read every skip line."
+    a: "Yes. pipelock codex install reads the servers that codex mcp list reports and rewrites the ones it can preserve to launch through pipelock mcp proxy. It skips servers that are already wrapped, and it also skips servers whose settings codex mcp add can't carry over, such as custom timeouts, a working directory, an env_vars entry that isn't a plain name or a local source, or a URL server with auth headers. An enabled server skipped for its settings keeps talking to Codex directly. Run it with --dry-run first and read every skip line."
   - q: "Codex already has a sandbox. What does Pipelock add?"
-    a: "OpenAI documents that Codex runs with network access off by default and confines commands to the workspace. Its optional network proxy for sandboxed commands filters destinations and does not filter web search, apps, MCP or other hosted tools. Pipelock adds content inspection on the paths routed through it: secrets in MCP tool arguments, injection and poisoned descriptions in MCP responses, and DLP on proxy-aware outbound requests."
+    a: "OpenAI documents that Codex runs with network access off by default and limits writes to the workspace. Its optional network proxy for sandboxed commands filters destinations and does not filter web search, apps, MCP or other hosted tools. Pipelock adds content inspection on the paths routed through it: secrets in MCP tool arguments, injection and poisoned descriptions in MCP responses, and DLP on requests the forward proxy can read. Inspecting HTTPS contents requires TLS interception."
   - q: "Does wrapping change remote MCP servers registered by URL?"
     a: "Yes. pipelock codex install converts a Streamable HTTP server to a stdio wrapper that reaches the original URL through --upstream. Test each converted server with a harmless call after the install, especially one that signs in with OAuth."
 tags:
@@ -36,16 +37,16 @@ related:
   - grok
   - known-limitations
 ---
-[Codex](https://learn.chatgpt.com/docs/security) is OpenAI's coding agent. The `codex` CLI reads a real repository, runs commands, and calls tools from MCP servers you register with `codex mcp add`. Pipelock covers two of those paths. It wraps each MCP server with `pipelock mcp proxy`, and it inspects outbound requests from commands that honor proxy settings.
+Codex is OpenAI's coding agent. The `codex` CLI reads a real repository, runs commands, and calls tools from MCP servers you register with `codex mcp add`. Pipelock covers two of those paths. It can wrap MCP servers with `pipelock mcp proxy`, and it checks outbound requests from commands that honor proxy settings. For HTTPS, that's the destination until TLS interception is on.
 
-This page is about the Codex CLI at runtime. OpenAI's separate Codex Security product scans connected GitHub repositories, and OpenAI's own [security page](https://learn.chatgpt.com/docs/security) points readers looking for it elsewhere. The full command reference for this integration lives in the [Codex integration guide](https://github.com/pipelab-org/pipelock/blob/v3.8.0/docs/guides/codex.md) on GitHub.
+This page is about the Codex CLI at runtime. OpenAI's separate [Codex Security](https://learn.chatgpt.com/docs/security) product scans connected GitHub repositories. The full command reference for this integration lives in the [Codex integration guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/codex.md) on GitHub.
 
 ## What Codex already enforces
 
-Codex ships real controls, and they're worth knowing before adding anything. On its [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security) (read 2026-10-28), OpenAI says:
+Codex ships real controls, and they're worth knowing before adding anything. On its [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security) (read 2026-12-24), OpenAI says:
 
 - "By default, the agent runs with network access turned off."
-- Locally, Codex "uses an OS-enforced sandbox that limits what it can touch (typically to the current workspace), plus an approval policy that controls when it must stop and ask you before acting."
+- By default, writes are limited to the active workspace, and edits outside it need approval. Don't read that as a limit on what it can read.
 - Codex's automatic approval reviewer "checks for data exfiltration, credential probing, persistent security weakening, and destructive actions."
 
 When you turn on network access for sandboxed commands, Codex offers an optional network proxy with domain rules. Its [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) (read 2026-10-28) lists `features.network_proxy` as "experimental; off by default" and says it "Does not filter web search, apps, MCP, or other hosted tools." The same page says "App and connector traffic is not controlled by the sandboxed-command network proxy or its domain allowlist."
@@ -87,7 +88,7 @@ The installer reads the servers that `codex mcp list` reports and rewrites each 
 
 For stdio servers, the installer records each environment variable by name in the server's `env_vars` list in `config.toml` and forwards it with Pipelock's `--env`. Export those variables in the shell that runs the installer and Codex. If a server has a literal `env` value, the exported value has to match it, or the install stops with an error naming the server and variable before it changes anything.
 
-It also skips any server whose settings `codex mcp add` can't carry over: a disabled server, custom timeouts, a custom working directory, an `env_vars` entry that isn't a plain variable name or a local source, or a URL server with auth or header settings. The dry run prints `skip <name> (<reason>)` for each one and ends with a `Plan:` line counting the servers it wraps and skips. The install still succeeds when it skips servers, and every skipped server keeps talking to Codex without Pipelock in between. Wrap those by hand (step 3) once you've moved the setting the installer can't keep, or accept that they're unprotected.
+It also skips any server whose settings `codex mcp add` can't carry over: a disabled server, custom timeouts, a custom working directory, an `env_vars` entry that isn't a plain variable name or a local source, or a URL server with auth or header settings. The dry run prints `skip <name> (<reason>)` for each one and ends with a `Plan:` line counting the servers it wraps and skips. The install still succeeds when it skips servers. A disabled server stays disabled, and an enabled one skipped for its settings keeps talking to Codex without Pipelock in between. Wrap those by hand (step 3) once you've moved the setting the installer can't keep, or accept that they're unprotected.
 
 Restart Codex, then check:
 
@@ -95,7 +96,9 @@ Restart Codex, then check:
 codex mcp list
 ```
 
-Confirm that each server's command is `pipelock`. Then prove the wrapper is in the path: call one tool per server with a synthetic test credential in an argument, such as the example access key AWS publishes in its documentation. A wrapped server answers with `pipelock: request blocked by MCP input scanning` instead of running the call. A successful call means that server isn't wrapped, because an ordinary tool call works the same with or without Pipelock.
+Confirm that `pipelock` is the command for each server you wrapped.
+
+Don't test this by sending a fake key to your real servers. If a server isn't wrapped, or your config only warns, the tool runs for real with whatever access it has. To see a block safely, use a throwaway server. [This walkthrough](/learn/block-poisoned-mcp-tool/) sets one up with a small script and shows a blocked tool list. An ordinary tool call works the same with or without Pipelock, so it proves nothing.
 
 ### 3. Or wrap one server by hand
 
@@ -120,7 +123,7 @@ args = [
 
 ### 4. Route proxy-aware commands through Pipelock
 
-The `balanced` and `strict` presets ship with the forward proxy off, and `pipelock run` refuses CONNECT requests until you turn it on. Edit the config first:
+`pipelock run` refuses CONNECT requests when the forward proxy is off. The presets that ship with v3.9.0 turn it on, so check that your config has it:
 
 ```yaml
 forward_proxy:
@@ -133,6 +136,7 @@ Then start the proxy and point commands at it:
 pipelock run --config "$PWD/pipelock.yaml" &
 export HTTPS_PROXY=http://127.0.0.1:8888
 export HTTP_PROXY=http://127.0.0.1:8888
+export http_proxy=http://127.0.0.1:8888   # curl reads only the lowercase name for plain HTTP
 export NO_PROXY=127.0.0.1,localhost
 ```
 
@@ -171,7 +175,7 @@ pipelock check --config "$PWD/pipelock.yaml"
 pipelock verify-install --config "$PWD/pipelock.yaml"
 ```
 
-`check` validates the config. `verify-install` runs synthetic scanner checks against it with a temporary proxy, so a pass shows the scanner works with that config. It reads the file as written. A generated preset leaves the MCP scanning sections unset, and `pipelock mcp proxy` turns them on when it starts, so `verify-install` reports those checks as failed until you enable them in the file. Neither command proves Codex is using your running proxy or your wrapped servers. The blocked synthetic-credential call in step 2 shows an MCP server is wrapped. It says nothing about the forward proxy. For that, run a proxy-aware command from a Codex session and confirm the request appears in Pipelock's log.
+`check` validates the config. `verify-install` runs synthetic scanner checks against it with a temporary proxy, so a passed check shows that one control works with that config. A core control that's off fails its check. An optional feature that's off shows as `OFF`, and the run can still exit `0`, so read each line. Inside a container or pod, it also tries direct connections to public addresses to see whether they get out. It reads the file as written. With the balanced preset on v3.9.0, the MCP secret check passes and the injection check shows `OFF`, because the file sets that scanner to warn. `pipelock mcp proxy` raises it to block when it starts. Neither command proves Codex is using your running proxy or your wrapped servers. `codex mcp list` shows which servers are wrapped. It says nothing about the forward proxy. For that, look in Pipelock's log for requests your Codex commands already made. One entry shows that request was routed. No entry proves nothing, because logging of allowed requests can be turned off.
 
 ## Honest limits
 
@@ -189,4 +193,4 @@ The full register is on [known limitations](/learn/known-limitations/).
 - [Claude Code security](/learn/claude-code-security/): hooks, egress inspection and containment for Claude Code
 - [Pipelock contain](/learn/pipelock-contain-guide/): close the direct-egress path on Linux
 
-Sources read 2026-10-28: OpenAI's [Codex security page](https://learn.chatgpt.com/docs/security), [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security), [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) and [MCP page](https://learn.chatgpt.com/docs/extend/mcp?surface=cli). OpenAI changes these pages; check them before relying on a quoted default. Pipelock integration checked 2026-11-10 against the v3.8.0 [Codex guide](https://github.com/pipelab-org/pipelock/blob/v3.8.0/docs/guides/codex.md).
+Sources read 2026-10-28: OpenAI's [Codex security page](https://learn.chatgpt.com/docs/security), [approvals and security page](https://learn.chatgpt.com/docs/agent-approvals-security), [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) and [MCP page](https://learn.chatgpt.com/docs/extend/mcp?surface=cli). OpenAI changes these pages; check them before relying on a quoted default. Pipelock integration checked 2026-12-24 against the v3.9.0 [Codex guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/codex.md), with the installer and the blocked-credential check run on Linux using the v3.9.0 release and Codex CLI 0.158.0.

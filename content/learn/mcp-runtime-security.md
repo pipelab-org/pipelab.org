@@ -117,7 +117,7 @@ pipelock mcp proxy --config pipelock.yaml -- npx @modelcontextprotocol/server-fi
 pipelock mcp proxy --config pipelock.yaml --listen 0.0.0.0:9000 --upstream https://your-mcp-server.example
 ```
 
-Every `tools/list`, `tools/call`, and response flows through the scanner. Every decision lands in the [flight recorder](/learn/flight-recorder/) audit log. Enabling a signing key adds Ed25519-signed action receipts on each emitted decision so a third party can verify what happened later.
+Every `tools/list`, `tools/call`, and response flows through the scanner. With the [flight recorder](/learn/flight-recorder/) on and its directory set, decisions are written to its audit log. With the recorder on and its directory and signing key set, Pipelock also writes Ed25519-signed receipts for blocked calls, on a best-effort basis, that a third party can verify later. Allowed calls get one only with `flight_recorder.require_receipts: true`.
 
 ## What runtime does not cover
 

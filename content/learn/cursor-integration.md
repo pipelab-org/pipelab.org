@@ -13,7 +13,7 @@ howto_steps:
   - name: Restart Cursor
     text: Restart Cursor so the hooks are loaded for the next agent session.
   - name: Verify protection
-    text: Run pipelock verify-install to confirm the integration is wired correctly.
+    text: Run pipelock verify-install to check the scanner. It doesn't show that Cursor calls the hooks, so also check that the Pipelock entries are in your Cursor hooks.json. Inside a container, verify-install also tries direct connections to public addresses.
 faq:
   - q: "What does Pipelock's Cursor integration do?"
     a: "Pipelock registers hooks with Cursor IDE that intercept shell commands, MCP tool calls, and file reads before they execute. Each action is scanned for credential leaks ({{stat:dlp_patterns}} DLP credential patterns), prompt injection, reverse shells, and dangerous operations like rm -rf or git force push. Blocked actions show a clear explanation in Cursor's UI."
@@ -76,7 +76,7 @@ Cursor security has three separate paths. Pipelock covers each path differently.
 |---|---|---|
 | Cursor hooks | `pipelock cursor hook` scans shell commands, MCP hook events, and file reads before the action runs | Local guardrail for actions Cursor sends through hooks |
 | Network egress | Pipelock forward proxy scans HTTP and HTTPS traffic when the agent is routed through it | Blocking credential leaks, unsafe fetches, SSRF, and arbitrary HTTP exfiltration |
-| MCP proxy | `pipelock mcp proxy` wraps an MCP server and scans tool descriptions, tool arguments, and tool responses | Tool poisoning, prompt injection through tool output, and signed receipts when a signing key is configured |
+| MCP proxy | `pipelock mcp proxy` wraps an MCP server and scans tool descriptions, tool arguments, and tool responses | Tool poisoning, prompt injection through tool output, and signed receipts for blocked calls when the flight recorder is set up |
 
 Hooks are the fast install path. Network egress control is the enforcement path for outbound traffic. The MCP proxy is the content path for tool traffic. Use hooks for local action checks, then add the forward proxy or MCP proxy where the agent actually talks to the network.
 
@@ -122,13 +122,15 @@ The cursor preset is a good starting point. Run `pipelock generate config --pres
 
 ## Verify the installation
 
-After installing, confirm the hooks are registered:
+After installing, check the scanner with your config:
 
 ```bash
-pipelock verify-install
+pipelock verify-install --config /absolute/path/pipelock.yaml
 ```
 
-This runs 15 checks validating the scanning pipeline and network containment.
+This runs built-in checks through a temporary proxy. It doesn't show that Cursor calls the hooks, and on a normal computer the containment checks don't apply. Inside a container or pod, it also tries direct connections to public addresses to see whether they get out. A core control that's off fails its check. An optional feature that's off shows as `OFF`, and the run can still exit `0`, so read each line.
+
+To check the hooks, open `~/.cursor/hooks.json`, or `.cursor/hooks.json` in the project if you installed with `--project`. Confirm that the Pipelock entries are there, then restart Cursor.
 
 ## Proof: CI gate on a signed posture capsule
 
@@ -178,8 +180,8 @@ This detects poisoned `.cursor/hooks.json`, `.cursor/mcp.json`, `.mcp.json`, and
 Cursor hooks return allow or deny decisions per tool call. Recent releases add operator-grade evidence around them:
 
 - **`pipelock posture verify` CI gate (v2.2.0).** Verify a signed posture capsule against a named policy (`enterprise` or `strict`). Exit codes are distinct: `0` pass, `1` could not complete, `2` verified but failed. CI knows the difference between "broken" and "over-permissive".
-- **RFC 9421 mediation envelope signing (v2.2.0).** If Cursor's MCP servers are also wrapped through `pipelock mcp proxy`, every proxied request carries an Ed25519 `Pipelock-Mediation` signature with a canonical policy hash. Coexists with Web Bot Auth `sig1` on the same request.
-- **Mediator-signed action receipts on the MCP path (v2.2.0).** When receipt signing is configured (`flight_recorder.signing_key_path` in the pipelock config), every wrapped MCP proxy decision emits a chained Ed25519 receipt. Byte-verifiable offline with a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
+- **RFC 9421 mediation envelope signing (v2.2.0).** With `mediation_envelope` signing turned on and a key set, HTTP requests sent through Pipelock's proxy carry an RFC 9421 signature with a canonical policy hash. MCP traffic carries the envelope without that signature.
+- **Mediator-signed action receipts on the MCP path (v2.2.0).** This applies to MCP servers you wrap through `pipelock mcp proxy`. With the flight recorder on, which is the default, and its `dir` and `signing_key_path` set, Pipelock writes chained Ed25519 receipts for blocked MCP calls, on a best-effort basis. Allowed calls get one only with `flight_recorder.require_receipts: true`, which also refuses a call when its receipt can't be written. Byte-verifiable offline with a published [Python verifier](https://github.com/pipelab-org/pipelock-verify-python).
 - **Class-preserving redaction on `tools/call` arguments (v2.3.0).** When Cursor's MCP servers are wrapped through `pipelock mcp proxy` and the `redaction` section is enabled in the pipelock config, matched secrets inside `params.arguments` are rewritten in place with typed placeholders like `<pl:aws-access-key:1>` before forwarding. Irreversible. Fail-closed on parse errors. Tool responses are not redacted in v1.
 
 See the [action receipt spec](/learn/action-receipt-spec/) for the receipt format and the [AI agent data redaction guide](/learn/ai-agent-data-redaction/) for redaction rollout.
