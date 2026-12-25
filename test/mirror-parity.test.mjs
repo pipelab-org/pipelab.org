@@ -50,7 +50,6 @@ test("changed page markup fails instead of passing with nothing to compare", () 
 test("the exception roster matches the reviewed debt", () => {
   const reviewed = [
     "/account/",
-    "/agent-evidence/",
     "/buildhop/",
   ];
   assert.deepEqual(knownHeaderOnlyMirrors, reviewed);

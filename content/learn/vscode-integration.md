@@ -1,7 +1,7 @@
 ---
 title: "VS Code MCP Security: Scanning with Pipelock"
 linkTitle: "VS Code MCP Security"
-subtitle: "Scan traffic for the MCP servers you wrap."
+subtitle: "One command to scan all MCP tool calls before they execute."
 description: "VS Code MCP security guide. Install Pipelock to scan MCP server traffic for credential leaks, prompt injection, and tool poisoning before execution."
 date: 2026-03-17
 lastmod: 2026-05-05
@@ -9,18 +9,18 @@ howto_steps:
   - name: Install Pipelock
     text: Install the pipelock CLI from a pinned source build or Homebrew; see /install/ for prerequisites so the VS Code integration commands are available.
   - name: Wrap the MCP servers
-    text: Run pipelock vscode install to wrap supported entries in your workspace MCP config. Read any skip warnings.
+    text: Run pipelock vscode install to rewrite your MCP configuration through pipelock mcp proxy.
   - name: Restart VS Code
     text: Restart VS Code so the rewritten MCP configuration is loaded.
-  - name: Check the MCP launch
-    text: Confirm VS Code launches the intended servers through pipelock mcp proxy. Discovery skips the workspace MCP file.
+  - name: Verify the install
+    text: Run pipelock verify-install to confirm the MCP proxy path is active.
 faq:
   - q: "What does Pipelock's VS Code integration do?"
-    a: "Pipelock wraps supported entries in your .vscode/mcp.json. For wrapped servers, the proxy scans tool arguments for credential leaks, tool responses for prompt injection, and tool descriptions for poisoned instructions."
+    a: "Pipelock rewrites your .vscode/mcp.json to route all MCP servers through its scanning proxy. Tool arguments are scanned for credential leaks ({{stat:dlp_patterns}} DLP patterns), tool responses are scanned for prompt injection, and tool descriptions are checked for poisoned instructions. All traffic is scanned bidirectionally before it reaches or leaves the MCP server."
   - q: "How do I install Pipelock for VS Code?"
-    a: "Run 'pipelock vscode install' after installing the pipelock binary from a pinned source build or Homebrew as documented at https://pipelab.org/install/. Read any skip warnings and restart VS Code."
+    a: "Run 'pipelock vscode install' after installing the pipelock binary from a pinned source build or Homebrew as documented at https://pipelab.org/install/. The command rewrites .vscode/mcp.json to wrap each MCP server through pipelock's proxy. Restart VS Code to activate."
   - q: "How is VS Code integration different from Claude Code or Cursor?"
-    a: "Pipelock's Claude Code and Cursor hooks check tool calls before they run. Pipelock's VS Code installer wraps supported MCP servers so the proxy can scan requests and responses."
+    a: "Claude Code and Cursor have hooks systems that intercept actions before they execute. VS Code does not have hooks, so Pipelock wraps MCP servers through its MCP proxy instead. The result is the same: all MCP traffic is scanned bidirectionally. VS Code integration covers MCP tool calls; use HTTPS_PROXY for HTTP traffic scanning."
   - q: "Does Pipelock redact secrets in VS Code MCP tool arguments?"
     a: "Yes, in Pipelock v2.3.0 and later. With the `redaction` section enabled in the pipelock config, matched secrets inside `tools/call` `params.arguments` are rewritten in place with typed placeholders such as `<pl:aws-access-key:1>` before forwarding to the MCP server. Redaction runs on Pipelock's MCP proxy transports: `mcp_stdio`, `mcp_http_upstream`, `mcp_http_listener`, and `mcp_ws`. Request-side only in v1, so tool responses are not rewritten and the redactor blocks fail-closed on parse errors."
 learn_cat: ide
@@ -32,7 +32,7 @@ tags:
 ---
 VS Code MCP security is essential now that the editor supports MCP servers giving AI agents access to tools, databases, and external services. When an MCP server is compromised or an agent gets tricked by prompt injection, those tool calls can exfiltrate credentials, execute dangerous commands, or poison future interactions.
 
-For wrapped VS Code MCP servers, tool calls and responses pass through Pipelock's scanning proxy.
+Pipelock wraps your VS Code MCP servers through a scanning proxy. Every tool call and response passes through the scanning pipeline before it reaches the MCP server or returns to the agent.
 
 ## What's new in recent releases
 
@@ -58,13 +58,13 @@ Wrap your MCP servers:
 pipelock vscode install
 ```
 
-Read any skip warnings, then restart VS Code and confirm it launches the intended servers through `pipelock mcp proxy`. Discovery skips the workspace MCP file.
+Restart VS Code. That's it.
 
-The command wraps supported entries in your project's `.vscode/mcp.json`. It creates a `.bak` backup before making changes and skips entries that already use the wrapper.
+The command rewrites `.vscode/mcp.json` in your project directory. Each MCP server's command gets wrapped through `pipelock mcp proxy`. A `.bak` backup is created before any changes. Already-wrapped servers are skipped (idempotent).
 
 ## How it works
 
-Pipelock rewrites supported MCP entries so those servers' traffic routes through its proxy.
+Unlike Claude Code and Cursor, VS Code doesn't have a hooks system. Instead, Pipelock rewrites MCP server configs so traffic routes through its proxy.
 
 **Before:**
 

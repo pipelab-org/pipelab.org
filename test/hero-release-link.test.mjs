@@ -12,7 +12,7 @@ const repo = new URL("../", import.meta.url).pathname;
 function build(t, version) {
   const out = mkdtempSync(path.join(tmpdir(), "hero-release-link-"));
   t.after(() => rmSync(out, { recursive: true, force: true }));
-  const result = spawnSync("hugo", ["--source", repo, "--destination", out], {
+  const result = spawnSync(process.env.HUGO_BIN || "hugo", ["--source", repo, "--destination", out], {
     encoding: "utf8",
     timeout: 120000,
     env: { ...process.env, HUGOxPARAMSxPIPELOCK_VERSION: version },

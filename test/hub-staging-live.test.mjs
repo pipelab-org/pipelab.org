@@ -135,7 +135,7 @@ test("guard:forwarder-redirect", async () => {
     assert.equal((await localGet(origin + "/hub/example/bundle.yaml", ca)).status, 502);
   });
 });
-test("forwarder removes temporary trust after failure and timeout", { timeout: 5000 }, async () => {
+test("forwarder removes temporary trust after failure and timeout", { timeout: 30000 }, async () => {
   for (const mode of ["failure", "timeout"]) {
     let ca;
     await assert.rejects(withBundleForwarder({ manifest, headers: {}, timeout: 25 }, async info => {

@@ -25,7 +25,7 @@ function render(t, entry, surface = "guide", { frontMatter = "", data } = {}) {
   writeFileSync(path.join(root, "layouts/index.html"), surface === "guide" ? "" : '{{ partial "works-with.html" . }}');
   writeFileSync(path.join(root, "content/learn/fixture.md"), `---\ntitle: Fixture\n${frontMatter}---\n`);
   writeFileSync(path.join(root, "data/integrations.json"), JSON.stringify(data ?? (surface === "rows" ? { orbit: [], rows: [{ label: "Fixture", items: [entry] }] } : { orbit: [{ x: 20, ypct: 30, ...entry, href: "/learn/fixture/" }], rows: [] })));
-  const result = spawnSync("hugo", ["--source", root, "--disableKinds", "taxonomy,term,RSS,sitemap"], { encoding: "utf8", timeout: 30000 });
+  const result = spawnSync(process.env.HUGO_BIN || "hugo", ["--source", root, "--disableKinds", "taxonomy,term,RSS,sitemap"], { encoding: "utf8", timeout: 30000 });
   assert.ifError(result.error);
   return { ...result, html: result.status === 0 ? readFileSync(path.join(root, surface === "guide" ? "public/learn/fixture/index.html" : "public/index.html"), "utf8") : "" };
 }
