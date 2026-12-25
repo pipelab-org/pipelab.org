@@ -122,7 +122,7 @@
             {{ $sourceInstall := index (partial "install/methods.html" (dict "only" (slice "go"))) 0 }}
             {{ range (split $sourceInstall.command "\n") }}<div class="hp-term-row"><span class="prompt">$ </span>{{ . }}</div>{{ end }}
             <p class="comment">{{ $sourceInstall.note }}</p>
-            <div style="margin-top: 0.6rem;"><span class="comment"># Wire <span id="hp-ide-name-comment">Claude Code</span> through Pipelock</span></div>
+            <div style="margin-top: 0.6rem;"><span class="comment"># Set up Pipelock for <span id="hp-ide-name-comment">Claude Code</span></span></div>
             <div class="hp-term-row"><span class="prompt">$ </span><span id="hp-ide-cmd">pipelock claude setup</span></div>
             <div style="margin-top: 0.6rem;"><span class="out">✓ setup complete · restart your editor</span></div>
           </div>
