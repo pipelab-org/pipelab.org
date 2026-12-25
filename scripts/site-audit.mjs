@@ -10,6 +10,7 @@ import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
 
 import { checkProofFrameworkLinks } from "./compliance-claims.mjs";
+import { auditCrawlSurface } from "./crawl-surface-audit.mjs";
 import { inlineScriptFindings } from "./inline-script-audit.mjs";
 
 import { auditInstallContract } from "./install-contract.mjs";
@@ -1587,6 +1588,7 @@ if (/^\s*X-Frame-Options:/m.test(demoHeaders)) {
 }
 
 issues.push(...auditHubTemplates(repoRoot));
+issues.push(...auditCrawlSurface(publicDir));
 
 if (issues.length > 0) {
   if (notices.length > 0) {

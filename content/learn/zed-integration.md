@@ -100,7 +100,7 @@ pipelock zed install --config ~/.config/pipelock/pipelock.yaml
 
 ## How It Works
 
-`zed install` reads each settings.json, wraps every context_servers entry through `pipelock mcp proxy`, and atomically writes the modified file back. The original command, args, and env are preserved in a _pipelock metadata block. Non-server top-level fields (theme, ui_font_size, agent settings, key bindings) are preserved across the rewrite.
+`zed install` reads each settings.json, wraps supported context_servers entries through `pipelock mcp proxy` (warning and skipping entries it cannot rewrite safely), and atomically writes the modified file back. The original command, args, and env are preserved in a _pipelock metadata block. Non-server top-level fields (theme, ui_font_size, agent settings, key bindings) are preserved across the rewrite.
 
 **Stdio servers** get their command wrapped:
 
