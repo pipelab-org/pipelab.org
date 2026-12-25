@@ -11,7 +11,7 @@
     <div class="inst-copy fx-exhibit-claims">
       <p class="inst-eyebrow">Install</p>
       <h1 class="inst-h1">{{ .Title }}</h1>
-      <p class="inst-lead">{{ replace .Params.subtitle "choose Binary" `choose <a href="#binary">Binary</a>` | safeHTML }}</p>
+      <p class="inst-lead">{{ replace (.Params.subtitle | htmlEscape) "choose Binary" `choose <a href="#binary">Binary</a>` | safeHTML }}</p>
       <ul class="inst-facts" role="list">
         <li><span class="inst-fact-dot" aria-hidden="true"></span> Apache-2.0 core; Enterprise features under ELv2</li>
         <li><span class="inst-fact-dot" aria-hidden="true"></span> Signed releases with checksums and provenance</li>

@@ -69,6 +69,13 @@
         });
       }
       window.addEventListener('hashchange', openFromHash);
+      var binaryLink = document.querySelector('.inst-lead a[href="#binary"]');
+      if (binaryLink) {
+        binaryLink.addEventListener('click', function () {
+          // Clicking the same fragment again does not fire hashchange.
+          if (window.location.hash === '#binary') openFromHash();
+        });
+      }
       openFromHash();
     });
   })();
