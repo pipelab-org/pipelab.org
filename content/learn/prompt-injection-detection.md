@@ -127,9 +127,7 @@ Custom code in your application scans inputs before passing them to the model.
 
 The strongest prompt injection detection stacks independent layers:
 
-```
-External content → Network-layer scan → Model-layer scan → Agent processes content
-```
+**External content → Network-layer scan → Model-layer scan → Agent processes content**
 
 These layers fail differently. A novel phrasing bypasses pattern matching but gets caught by the classifier. An adversarial input crafted to fool the classifier gets caught by pattern matching if it uses known phrases. Two independent detection systems with different techniques and different failure modes.
 
