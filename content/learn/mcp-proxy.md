@@ -169,16 +169,31 @@ pipelock mcp proxy --listen :8889 --upstream http://mcp.internal:3000/mcp --conf
 pipelock mcp proxy --env API_KEY --env WORKSPACE_DIR -- node my_server.js
 ```
 
-For common agents, setup commands handle everything automatically:
+For some editors, an install command wraps the servers for you:
 
 ```bash
-pipelock claude setup         # Claude Code
-pipelock cursor install       # Cursor
 pipelock vscode install       # VS Code
 pipelock jetbrains install    # JetBrains IDEs
+pipelock codex install        # Codex; read its skip lines
 ```
 
-These read the agent's existing MCP config and rewrite each server entry to route through `pipelock mcp proxy` while preserving arguments and environment variables. See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/learn/cursor-integration/), [VS Code integration](/learn/vscode-integration/), and [JetBrains integration](/learn/jetbrains-integration/) pages for the per-tool details.
+These read the existing MCP config and rewrite the server entries they can to route through `pipelock mcp proxy`.
+
+**Claude Code and Cursor are different.** `pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They don't wrap your MCP servers, so tool descriptions and responses aren't scanned. For Claude Code, change each server entry in `.mcp.json` yourself. Use full paths (`command -v pipelock` prints Pipelock's), then restart Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "/usr/local/bin/pipelock",
+      "args": ["mcp", "proxy", "--config", "/home/you/pipelock.yaml", "--",
+               "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+    }
+  }
+}
+```
+
+See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/learn/cursor-integration/), [VS Code integration](/learn/vscode-integration/), and [JetBrains integration](/learn/jetbrains-integration/) pages for the per-tool details.
 
 ## Latency and performance considerations
 
@@ -246,28 +261,26 @@ Wrap a single MCP server by hand:
 pipelock mcp proxy --config pipelock.yaml -- npx @modelcontextprotocol/server-filesystem /tmp
 ```
 
-Or let the setup command rewrite your agent's existing config:
+Or let an install command rewrite the config, where there is one:
 
 ```bash
-pipelock claude setup     # rewrites ~/.config/claude/claude_desktop_config.json and project MCPs
-pipelock cursor install   # rewrites ~/.cursor/mcp.json
 pipelock vscode install   # rewrites .vscode/mcp.json
 pipelock codex install    # wraps the Codex servers it can preserve; read its skip lines
 ```
 
 For Continue.dev, use the manual [Continue.dev MCP Security](/learn/continue/) recipe until a dedicated installer ships. For Grok Build, there is also no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
 
-Verify the wrap worked:
+Check which servers are wrapped:
 
 ```bash
-pipelock assess
+pipelock discover
 ```
 
-This runs Pipelock's built-in posture check, lists each MCP server you have configured, and reports whether it is currently wrapped.
+This lists the MCP servers it finds in your agent configs. "Unprotected" means the entry doesn't start a Pipelock it can identify, so wrap it, using Pipelock's full path. A wrapped entry can still say "unconfirmed", because a config file can't prove what the agent launched. It doesn't read a project's `.mcp.json`, so "No AI agent configs found" isn't an all-clear. For those servers, check the server's command in Claude Code's own MCP view, then try one harmless tool call.
 
 ## Common MCP proxy pitfalls
 
-**Not wrapping every server.** A proxy that covers one MCP server in a config of ten leaves nine unmonitored paths. Use the IDE install command shown above to wrap every server (`pipelock claude setup` for Claude Code, `pipelock cursor install` / `pipelock vscode install` / `pipelock jetbrains install` for the others).
+**Not wrapping every server.** A proxy that covers one MCP server in a config of ten leaves nine unmonitored paths. Use the install command where there is one, wrap the rest by hand, and use the checks above to see what's left. The Claude Code and Cursor hook commands don't wrap servers.
 
 **Environment variable stripping.** Pipelock strips the parent environment when it spawns a child server and only passes a safe allowlist. If your server needs a specific env var, pass it explicitly with `--env VAR_NAME`.
 

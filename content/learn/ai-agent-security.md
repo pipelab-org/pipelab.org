@@ -326,7 +326,7 @@ If you have zero layers today, start with egress inspection. It covers the wides
 {{< install-cmd go >}}
 # Homebrew alternative on macOS/Linux: {{< install-cmd homebrew >}}
 
-# Set up Claude Code (hooks + MCP proxy)
+# Add Claude Code hooks (MCP servers still need wrapping)
 pipelock claude setup
 
 # Or just proxy HTTP traffic for any agent
