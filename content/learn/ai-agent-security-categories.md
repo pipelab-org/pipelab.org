@@ -88,7 +88,7 @@ Each section names the category by the boundary it controls, not the marketing l
 
 **The boundary it controls:** the execution environment the agent runs inside. Filesystem confinement, syscall restrictions, network namespaces, sandbox isolation.
 
-**Vendors who own this:** Coder (#1 for "agent firewall" via their workspace Agent Firewall feature), GitHub Codespaces, GitHub Copilot's sandboxed coding runner, Cloudflare Sandbox Auth, Apple sandbox-exec, Linux Landlock and seccomp at the OS layer.
+**Vendors who own this:** Coder (whose docs say its Agent Firewall is being phased out), GitHub Codespaces, GitHub Copilot's sandboxed coding runner, Cloudflare Sandbox Auth, Apple sandbox-exec, Linux Landlock and seccomp at the OS layer.
 
 **What it catches:** the agent cannot escape the box. It cannot reach outside what the workspace permits. It cannot write outside permitted filesystem paths. Containment defeats whole classes of post-compromise lateral movement.
 

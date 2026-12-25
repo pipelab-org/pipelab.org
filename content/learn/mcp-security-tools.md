@@ -20,7 +20,7 @@ faq:
   - q: "Are MCP vulnerability scanners free?"
     a: "Some are. Snyk Agent Scan (formerly MCP-Scan), Cisco MCP Scanner, and Proximity are open source. The SlowMist MCP Security Checklist is a free static reference, not a scanner. Pipelock is open source (Apache-2.0 core; Enterprise features under ELv2). It ships both a pre-deploy `pipelock mcp scan` subcommand and a runtime proxy. Hosted and commercial offerings include mcpscan.ai, NeuralTrust, Enkrypt MCP Scan, and Akto. Check each vendor for current pricing and team features."
   - q: "What open-source MCP security tools should I run?"
-    a: "Match the tool to the job. MCP Inspector is the official way to look at one server you already run. Snyk Agent Scan, Cisco MCP Scanner, Ramparts, MCP-Shield, and Proximity scan configs or tool definitions before you connect. Docker MCP Gateway and ToolHive run servers in containers. ContextForge and agentgateway are gateways you host. mcp-proxy only bridges stdio and HTTP. Pipelock inspects live tool arguments and responses, and Lasso's MCP Gateway can mask listed token shapes with its basic plugin. mcp-context-protector pins a server configuration at runtime, and GitHub lists that repository as archived. One tool doesn't cover every job."
+    a: "Match the tool to the job. MCP Inspector is the official way to look at one server you already run. Snyk Agent Scan, Cisco MCP Scanner, Ramparts, MCP-Shield, and Proximity scan configs or tool definitions before you connect. ToolHive runs servers in containers. Docker still documents container isolation in MCP Gateway, whose standalone repository is archived. ContextForge and agentgateway are gateways you host. mcp-proxy only bridges stdio and HTTP. Pipelock inspects live tool arguments and responses, and Lasso's MCP Gateway can mask listed token shapes with its basic plugin. mcp-context-protector pins a server configuration at runtime, and GitHub lists that repository as archived. One tool doesn't cover every job."
   - q: "Is the MCP Inspector a vulnerability scanner?"
     a: "The MCP Inspector README describes a developer tool for inspecting an MCP server, with a web UI, a CLI, and a terminal UI. Vulnerability scanning and blocking a tool call are not documented in public docs for that repository. It stores OAuth tokens and stdio environment values in the OS keychain when one is available. Without a keychain, the README says those secrets are saved to ~/.mcp-inspector/secrets.json, unencrypted unless you supply a key."
   - q: "Can an MCP gateway see a stdio server on my laptop?"
@@ -47,7 +47,7 @@ Pick the row that matches the failure you're trying to stop. A tool listed in on
 | Look at one server you already run | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) |
 | Scan configs and tool definitions before you connect | [Snyk Agent Scan](https://github.com/snyk/agent-scan), [Cisco MCP Scanner](https://github.com/cisco-ai-defense/mcp-scanner), [Ramparts](https://github.com/highflame-ai/ramparts), [MCP-Shield](https://github.com/riseandignite/mcp-shield), [Proximity](https://github.com/Nova-Hunting/nova-proximity) |
 | Pin the server configuration during the session | [mcp-context-protector](https://github.com/trailofbits/mcp-context-protector) (GitHub lists the repo as archived) |
-| Run the server in its own container | [Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/), [ToolHive](https://github.com/stacklok/toolhive) |
+| Run the server in its own container | [ToolHive](https://github.com/stacklok/toolhive) |
 | Bridge a stdio client to a remote HTTP server | [mcp-proxy](https://github.com/sparfenyuk/mcp-proxy) |
 | Route many servers, with auth and policy where the docs describe it | [ContextForge](https://github.com/IBM/mcp-context-forge), [agentgateway](https://agentgateway.dev/), [Obot](https://github.com/obot-platform/obot), [Runlayer](https://www.runlayer.com/) |
 | Inspect live tool arguments and responses | [Pipelock](/pipelock/), [Lasso MCP Gateway](https://github.com/lasso-security/mcp-gateway) |
@@ -133,7 +133,7 @@ Gateways manage routing, access control, and policy for MCP connections. Some in
 
 ### Docker MCP Gateway
 
-[Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/) runs MCP servers in isolated Docker containers with restricted networking. Each server gets its own container with limited filesystem and network access. Includes call tracing, logging, and a `--block-secrets` flag for basic secret filtering. The primary security model is container isolation, with some content-level controls.
+[Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/) runs MCP servers in isolated Docker containers with restricted networking. Each server gets its own container with limited filesystem and network access. Includes call tracing, logging, and a `--block-secrets` flag for basic secret filtering. The primary security model is container isolation, with some content-level controls. Docker archived the repository on December 17, 2026. Docker's docs still describe the gateway.
 
 ### Docker MCP Toolkit
 
