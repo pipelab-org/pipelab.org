@@ -11,7 +11,7 @@
     <div class="inst-copy fx-exhibit-claims">
       <p class="inst-eyebrow">Install</p>
       <h1 class="inst-h1">{{ .Title }}</h1>
-      <p class="inst-lead">{{ .Params.subtitle }}</p>
+      <p class="inst-lead">{{ replace .Params.subtitle "choose Binary" `choose <a href="#binary">Binary</a>` | safeHTML }}</p>
       <ul class="inst-facts" role="list">
         <li><span class="inst-fact-dot" aria-hidden="true"></span> Apache-2.0 core; Enterprise features under ELv2</li>
         <li><span class="inst-fact-dot" aria-hidden="true"></span> Signed releases with checksums and provenance</li>
@@ -21,6 +21,7 @@
     </div>
 
     <div class="inst-panel fx-exhibit" id="inst-panel-root" data-fx="scan">
+      <span class="inst-anchor" id="binary"></span>
       <div class="inst-tabs" role="tablist" aria-label="Install method">
         {{ range $i, $m := $methods }}
         <button class="inst-tab{{ if eq $i 0 }} is-active{{ end }}" type="button" id="inst-tab-{{ $m.id }}"
@@ -40,14 +41,14 @@
         </div>
         <button type="button" class="inst-term-body" id="inst-term-cmdrow" data-cmd-copy data-copy-kind="install" data-copy-source="install_hero" data-copy-placement="install-hero" data-copy-value="{{ $first.id }}" aria-label="Copy the install command"><span class="prompt">$ </span><span class="cmd-text" id="inst-cmd">{{ $first.command }}</span></button>
         <div class="inst-term-body inst-term-binary" id="inst-term-binary" hidden>
+          <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
+             data-event="install_releases_click" data-event-placement="install-hero">Download v{{ $version }} &rarr;</a>
           <div>
             <p>{{ replace $copy.binary_assets "VERSION" $version | safeHTML }}</p>
             <p>{{ $copy.binary_instructions | safeHTML }}</p>
-            <pre><code>{{ replace $copy.binary_command "VERSION" $version | htmlEscape | replaceRE "&#34;" "\"" | safeHTML }}</code></pre>
+            <pre><code class="language-bash">{{ replace $copy.binary_command "VERSION" $version | htmlEscape | replaceRE "&#34;" "\"" | safeHTML }}</code></pre>
             <p>{{ replace $copy.binary_check "VERSION" $version | safeHTML }}</p>
           </div>
-          <a class="inst-binary-link" href="https://github.com/pipelab-org/pipelock/releases/tag/v{{ $version }}" rel="noopener"
-             data-event="install_releases_click" data-event-placement="install-hero">Download v{{ $version }} &rarr;</a>
         </div>
         <div class="inst-term-body" id="inst-method-note"><p>{{ $first.note }}</p></div>
         <div class="inst-term-foot" id="inst-term-foot"{{ if not $first.local_binary }} hidden{{ end }}>
