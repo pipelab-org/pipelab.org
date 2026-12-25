@@ -2,7 +2,7 @@
 title: "Pipelock vs Open Source MCP Gateways"
 linkTitle: "Pipelock vs Open Source MCP Gateways"
 subtitle: "Routing gateways centralize auth and multi-server policy, and several now add guardrails. Pipelock adds payload inspection on routed traffic and optional signed receipts."
-description: "Open source MCP gateway comparison: Docker MCP Gateway, agentgateway, Lasso, and Obot versus Pipelock's scanning proxy and agent firewall."
+description: "Compare agentgateway, Lasso, Obot, and Docker's archived MCP Gateway repository with Pipelock's scanning proxy and agent firewall."
 date: 2026-04-18
 lastmod: 2026-09-01
 reviewed: "September 2026"
@@ -59,7 +59,7 @@ For the category definitions, see the [MCP gateway](/learn/mcp-gateway/) and [MC
 
 | Product | Primary job | Content inspection | Auth and access control | Suited for |
 |---|---|---|---|---|
-| **[Docker MCP Gateway](https://github.com/docker/mcp-gateway)** | Containerized MCP gateway with catalog and profiles; repository archived December 17, 2026 | Secret blocking on by default; no injection or drift scanning documented | OAuth handling, gateway policy | Teams standardizing on Docker for MCP |
+| **[Docker MCP Gateway](https://github.com/docker/mcp-gateway)** | Containerized MCP gateway with catalog and profiles; repository archived December 17, 2026 | Secret blocking on by default; no injection or drift scanning documented | OAuth handling, gateway policy | Existing Docker MCP Toolkit setups |
 | **[agentgateway](https://github.com/agentgateway/agentgateway)** | Routing and policy for LLM, MCP, and A2A traffic; Linux Foundation project | Prompt guards (regex, PII, moderation services); MCP guardrails via an external policy server | JWT, API keys, OAuth; CEL-based RBAC and MCP authorization | Teams that want Envoy-style routing and telemetry |
 | **[Lasso MCP Gateway](https://github.com/lasso-security/mcp-gateway)** | Security-first Python gateway | Guardrail plugins: PII masking, token masking, prompt injection, harmful content; server reputation and tool-description scanner | Simpler than infrastructure gateways | Teams focused on masking and injection with light setup |
 | **[Obot](https://docs.obot.ai/)** | MCP and LLM gateways inside a governance platform | Inspect, reject, or modify MCP requests and responses with MCP or webhook filters | Identity-provider groups, scoped credentials, audit logs | Teams that want routing, auth, and a broader internal platform |
@@ -111,7 +111,7 @@ If your main problem is "how do I stop poisoned tools, leaked credentials, and i
 
 **Production with sensitive data.** Run both. Gateway in front for routing and access control; Pipelock on the traffic path for inspection and receipts.
 
-**Developer laptops on Docker Desktop.** Docker's docs say its MCP gateway runs in the background in Docker Desktop with MCP Toolkit enabled, which gives you a local way to centralize servers. The open source repository is archived, so check Docker's plans before you build on it. Add Pipelock when you need inspection as well as isolation.
+**Developer laptops on Docker Desktop.** Docker's docs say the gateway runs in the background in Docker Desktop with MCP Toolkit enabled. The standalone repository is archived.
 
 ## When to use both
 

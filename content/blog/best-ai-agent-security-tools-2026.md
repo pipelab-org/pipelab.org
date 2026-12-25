@@ -155,8 +155,6 @@ Open source gateway from Docker that manages containerized MCP servers. Agents c
 - Gateway focus. Content inspection beyond the secret-blocking flag is narrow. For full DLP coverage, pair it with a runtime firewall.
 - Docker-native workflow works best if the rest of your stack is already Docker-shaped.
 
-**Best for:** teams running MCP servers in containers who want Docker-managed isolation and basic secret filtering out of the box.
-
 Link: [github.com/docker/mcp-gateway](https://github.com/docker/mcp-gateway).
 
 ### 7. Runlayer
@@ -344,8 +342,6 @@ Coder shipped Agent Firewall as a feature inside its workspace product. The mech
 **Trade-offs**
 - Allowlist-only. Content inside permitted egress is not inspected. An agent allowed to reach github.com can still exfil to github.com/attacker/repo.
 - Tied to Coder workspaces. Standalone agents on a developer laptop are out of scope.
-
-**Best for:** Coder workspace customers who want network policy that follows their agents without a separate firewall product.
 
 Link: [coder.com](https://coder.com/).
 

@@ -124,13 +124,14 @@ Treat these as layers, not alternatives. An allowlist tells you which servers ar
 These projects take different approaches to MCP routing and access. The maintainers' descriptions were checked 2026-11-13.
 
 - [agentgateway](https://github.com/agentgateway/agentgateway) is a proxy for MCP and agent communication.
-- [Docker MCP Gateway](https://github.com/docker/mcp-gateway) runs MCP servers in containers and exposes them through one gateway. Docker archived the repository on December 17, 2026.
 - [IBM ContextForge](https://github.com/IBM/mcp-context-forge) is a registry and proxy for MCP, agents, and APIs.
 - [Microsoft MCP Gateway](https://github.com/microsoft/mcp-gateway) routes and manages MCP servers in Kubernetes.
 - [Obot](https://github.com/obot-platform/obot) provides an MCP gateway with access controls and a server catalog.
 - [Lasso MCP Security Gateway](https://www.lasso.security/resources/lasso-releases-first-open-source-security-gateway-for-mcp) focuses on security for MCP interactions.
 
 Pipelock inspects egress and MCP traffic routed through it. With its flight recorder and signing key configured, it can also write signed receipts for mediated decisions.
+
+Docker's [archived MCP Gateway repository](https://github.com/docker/mcp-gateway) remains public. Docker still documents the gateway in MCP Toolkit.
 
 For more detail, see [Pipelock vs Docker MCP Gateway](/compare/pipelock-vs-docker-mcp-gateway/) and [Pipelock vs Open Source MCP Gateways](/compare/pipelock-vs-open-source-mcp-gateways/).
 

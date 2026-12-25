@@ -10,7 +10,7 @@ reviewed: "September 2026"
 compare_cat: "concept"
 compare:
   subject: "Agent sandbox"
-  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and allow only listed egress. NVIDIA OpenShell, Cloudflare Sandbox, E2B, and ToolHive are current examples. Docker MCP Gateway worked this way too, but its repository is archived."
+  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and allow only listed egress. NVIDIA OpenShell, Cloudflare Sandbox, E2B, and ToolHive are current examples. Docker still documents MCP Gateway's server containers. The standalone repository is archived."
   subject_boundary: "Around the process: the execution environment and its egress allowlist"
   subject_source: "Mixed: OpenShell, E2B, ToolHive, and Docker MCP Gateway (archived December 17, 2026) are open source; Cloudflare Sandbox is a hosted service"
   subject_pricing: "Free open-source runtimes; hosted sandboxes bill by usage"
@@ -50,7 +50,7 @@ faq:
 
 ## The short version
 
-A **sandbox** puts a hard boundary around execution. NVIDIA OpenShell isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in isolated containers at the edge. E2B provides cloud sandboxes through an SDK. ToolHive and Docker MCP Gateway containerize each MCP server. Docker's gateway repository was archived December 17, 2026. All of them decide where the agent may run and what it may reach.
+A **sandbox** puts a hard boundary around execution. NVIDIA OpenShell isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in isolated containers at the edge. E2B provides cloud sandboxes through an SDK. ToolHive containerizes MCP servers. Docker MCP Gateway also isolates MCP servers. Its standalone repository was archived December 17, 2026.
 
 An **[agent firewall](/agent-firewall/)** reads what the agent sends through the connections that boundary allows. Pipelock inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured.
 
