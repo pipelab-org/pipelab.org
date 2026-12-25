@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -9,107 +10,129 @@ const REQUIRED_SEARCH_BOTS = [
   "PerplexityBot",
 ];
 
-const OBSOLETE_BOT_TOKENS = new Set(["anthropic-ai"]);
-
 export function auditRobotsText(text) {
   const issues = [];
   const groups = new Map();
-  const sitemaps = [];
+  let hasSitemap = false;
   let currentAgents = [];
   let seenRuleInGroup = false;
 
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.split("#", 1)[0].trim();
-    if (!line || !line.includes(":")) continue;
-    const idx = line.indexOf(":");
-    const key = line.slice(0, idx).trim().toLowerCase();
-    const val = line.slice(idx + 1).trim();
+  for (const rawLine of text.split(/\r\n?|\n/)) {
+    const line = rawLine.split("#", 1)[0];
+    const colon = line.indexOf(":");
+    if (colon < 0) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
 
     if (key === "user-agent") {
+      let agent = value.toLowerCase();
+      // Google also recognizes its token followed by a wildcard or version.
+      if (/^googlebot(?:\*|\/\S+)$/.test(agent)) agent = "googlebot";
+      if (!/^(?:[a-z_-]+|\*)$/.test(agent)) continue;
       if (seenRuleInGroup) {
         currentAgents = [];
         seenRuleInGroup = false;
       }
-      if (val) currentAgents.push(val.toLowerCase());
-    } else if (key === "allow" || key === "disallow") {
+      currentAgents.push(agent);
+      if (!groups.has(agent)) groups.set(agent, []);
+    } else if ((key === "allow" || key === "disallow") && currentAgents.length > 0) {
+      if (value && !/^\/[^\s]*$/.test(value)) continue;
       seenRuleInGroup = true;
       for (const agent of currentAgents) {
-        if (!groups.has(agent)) groups.set(agent, []);
-        groups.get(agent).push({ kind: key, path: val });
+        groups.get(agent).push({ kind: key, path: value });
       }
-    } else if (key === "sitemap" && val) {
-      sitemaps.push(val);
+    } else if (key === "sitemap" && /^https?:\/\/\S+$/i.test(value) && URL.canParse(value)) {
+      hasSitemap = true;
     }
   }
 
-  if (sitemaps.length === 0) {
-    issues.push("robots.txt: missing Sitemap directive");
-  }
+  if (!hasSitemap) issues.push("robots.txt: missing Sitemap directive with an absolute HTTP(S) URL");
 
-  for (const agent of groups.keys()) {
-    if (OBSOLETE_BOT_TOKENS.has(agent)) {
-      issues.push(`robots.txt: active rule uses obsolete bot token "${agent}"`);
-    }
+  if (groups.has("anthropic-ai")) {
+    issues.push('robots.txt: active directive uses obsolete bot token "anthropic-ai"');
   }
 
   for (const bot of REQUIRED_SEARCH_BOTS) {
     const rules = groups.get(bot.toLowerCase()) ?? groups.get("*") ?? [];
-    let bestLen = -1;
-    let bestAllow = true;
-    for (const { kind, path: rulePath } of rules) {
-      if (!rulePath) {
-        if (kind === "disallow" && bestLen < 0) bestAllow = true;
-        continue;
-      }
-      if ("/".startsWith(rulePath) || rulePath === "/") {
-        const len = rulePath.length;
-        if (len > bestLen || (len === bestLen && kind === "allow")) {
-          bestLen = len;
-          bestAllow = kind === "allow";
-        }
-      }
-    }
-    if (!bestAllow) {
-      issues.push(`robots.txt: disallows search/citation crawler "${bot}" at /`);
-    }
-  }
+    let bestLength = 0;
+    let allowed = true;
 
+    for (const { kind, path: rulePath } of rules) {
+      // For the single-octet target "/", only the slash, zero-width
+      // wildcard matches, and an optional terminal anchor can match.
+      if (!/^\/\**\$?$/.test(rulePath)) continue;
+      const length = rulePath.length;
+      if (length > bestLength || (length === bestLength && kind === "allow")) {
+        bestLength = length;
+        allowed = kind === "allow";
+      }
+    }
+    if (!allowed) issues.push(`robots.txt: disallows search/citation crawler "${bot}" at /`);
+  }
   return issues;
 }
 
+// Python 3 is already a site preflight prerequisite. Use its standard XML
+// parser so comments, namespaces, and escaped text are handled structurally.
+const readSitemapEntries = `
+import json
+import sys
+from xml.etree import ElementTree as ET
+
+namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+try:
+    root = ET.parse(sys.stdin.buffer).getroot()
+except ET.ParseError as error:
+    sys.exit(f"malformed XML ({error})")
+if root.tag != namespace + "urlset":
+    sys.exit("missing sitemap <urlset> root element")
+urls = root.findall(namespace + "url")
+if not urls:
+    sys.exit("contains zero <url> entries")
+
+entries = []
+for url in urls:
+    locations = url.findall(namespace + "loc")
+    location = locations[0].text if len(locations) == 1 and not len(locations[0]) else None
+    dates = [None if len(node) else (node.text or "").strip()
+             for node in url.findall(namespace + "lastmod")]
+    entries.append(((location or "").strip(), dates))
+print(json.dumps(entries))
+`;
+
+const lastmodFormat = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.(\d+))?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
+
 export function auditSitemapXml(xmlText, nowUtc = new Date()) {
+  const parsed = spawnSync("python3", ["-I", "-c", readSitemapEntries], {
+    input: xmlText,
+    encoding: "utf8",
+    timeout: 10000,
+  });
+  if (parsed.error || parsed.status !== 0) {
+    const detail = parsed.error?.message || parsed.stderr?.trim() || "XML parser exited unexpectedly";
+    return [`sitemap.xml: ${detail}`];
+  }
+
   const issues = [];
-  if (!/<urlset\b/i.test(xmlText)) {
-    issues.push("sitemap.xml: missing <urlset> root element");
-    return issues;
-  }
+  const now = nowUtc.getTime();
+  if (!Number.isFinite(now)) return ["sitemap.xml: invalid audit clock"];
 
-  const urlBlocks = [...xmlText.matchAll(/<url>([\s\S]*?)<\/url>/gi)];
-  if (urlBlocks.length === 0) {
-    issues.push("sitemap.xml: contains zero <url> entries");
-    return issues;
-  }
+  for (const [loc, dates] of JSON.parse(parsed.stdout)) {
+    if (!loc) issues.push("sitemap.xml: <url> entry needs one nonempty <loc>");
+    const label = loc || "(unknown location)";
+    if (dates.length > 1) issues.push(`sitemap.xml: ${label} has multiple lastmod elements`);
 
-  // Allow up to +1 day for UTC vs local-offset build timestamps.
-  const maxDateMs = nowUtc.getTime() + 24 * 60 * 60 * 1000;
-
-  for (const [, block] of urlBlocks) {
-    const loc = block.match(/<loc>([^<]+)<\/loc>/i)?.[1]?.trim() || "(unknown)";
-    const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/i)?.[1]?.trim();
-    if (!lastmod) continue;
-
-    if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(lastmod)) {
-      issues.push(`sitemap.xml: ${loc} has non-ISO lastmod "${lastmod}"`);
-      continue;
-    }
-    const parsed = Date.parse(lastmod);
-    if (Number.isNaN(parsed)) {
-      issues.push(`sitemap.xml: ${loc} has unparseable lastmod "${lastmod}"`);
-    } else if (parsed > maxDateMs) {
-      issues.push(`sitemap.xml: ${loc} has future lastmod "${lastmod}"`);
+    for (const lastmod of dates) {
+      const match = lastmod?.match(lastmodFormat);
+      const calendarDate = match && new Date(`${match[1]}T00:00:00Z`);
+      const instant = match ? Date.parse(lastmod) : NaN;
+      if (!Number.isFinite(instant) || calendarDate.toISOString().slice(0, 10) !== match[1]) {
+        issues.push(`sitemap.xml: ${label} has invalid ISO lastmod ${JSON.stringify(lastmod)}`);
+      } else if (instant > now || (instant === now && /[1-9]/.test(match[2]?.slice(3) ?? ""))) {
+        issues.push(`sitemap.xml: ${label} has future lastmod "${lastmod}"`);
+      }
     }
   }
-
   return issues;
 }
 
