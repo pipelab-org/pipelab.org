@@ -35,7 +35,7 @@ Claude Code has shell access, can fetch URLs, edit your files, and call MCP tool
 
 Pipelock hooks for Claude Code add a security layer between the agent and those actions. When hooks are installed, Claude Code asks Pipelock to check Bash commands, WebFetch URLs, Write and Edit operations, and MCP tool calls before they run.
 
-A hook answers allow or deny before the call runs. In an ordinary session, if the installed hook can't start or times out, [the call continues](https://code.claude.com/docs/en/hooks) through Claude Code's normal permission checks. There are two exceptions. On Windows without Git Bash, [a failed hook can block the call](https://code.claude.com/docs/en/hooks#failed-hooks-on-windows-without-git-bash). In Code Mode, [a hook that times out blocks it](https://code.claude.com/docs/en/code-mode#tool-call-ran-after-a-hook-failed). Hooks don't route Claude Code's network traffic through Pipelock, so an installed hook isn't proof that traffic is covered. To route it, start `pipelock run` and launch Claude Code with `HTTPS_PROXY` pointing at it. HTTPS content is scanned only with TLS interception on, and a program that ignores the proxy setting isn't covered. The [v3.9.0 Claude Code guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/claude-code.md) has the details.
+A hook answers allow or deny before the call runs. By default in an ordinary session, if the hook can't start or times out, [the call continues](https://code.claude.com/docs/en/hooks) through Claude Code's normal permission checks. On Windows without Git Bash, [a failed hook can block the call](https://code.claude.com/docs/en/hooks#failed-hooks-on-windows-without-git-bash). In Code Mode, [the default is to block the call on timeout](https://code.claude.com/docs/en/code-mode#tool-call-ran-after-a-hook-failed). Hooks don't route Claude Code's network traffic through Pipelock, so an installed hook isn't proof that traffic is covered. To route it, start `pipelock run` and launch Claude Code with `HTTPS_PROXY` pointing at it. HTTPS content is scanned only with TLS interception on, and a program that ignores the proxy setting isn't covered. The [v3.9.0 Claude Code guide](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/claude-code.md) has the details.
 
 Hooks are the agent-side layer. For the full runtime picture, including egress inspection, MCP response scanning, and containment, see [Claude Code security](/learn/claude-code-security/). For the threat-model companion to this setup guide, see [Securing Claude Code against secret exfiltration](/learn/securing-claude-code-against-secret-exfiltration/).
 
@@ -102,7 +102,7 @@ Pipelock evaluates the event against its scanning pipeline and responds:
   "hookSpecificOutput": {
     "hookEventName": "PreToolUse",
     "permissionDecision": "deny",
-    "permissionDecisionReason": "pipelock: blocked (DLP: AWS Access Key ID)"
+    "permissionDecisionReason": "pipelock: blocked (AWS Access ID, core DLP match: AWS Access ID (critical))"
   }
 }
 ```
