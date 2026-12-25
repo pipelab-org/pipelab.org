@@ -187,7 +187,7 @@
         <div class="ev-head">
           <p class="ev-eyebrow" data-fx="reveal">Run the check</p>
           <h2 class="ev-h2" data-fx="decrypt">Verify it yourself, in your browser</h2>
-          <p class="ev-sub" data-fx="reveal">This capture came from the shipped release binary and was frozen after shutdown sealed the chain. The verifier runs as WebAssembly in your browser. Nothing is uploaded. To check a receipt of your own, use the <a href="/verify/">receipt verifier</a>.</p>
+          <p class="ev-sub" data-fx="reveal">This capture came from a shipped Pipelock release. The check verifies the supplied records and leaves the chain end unproven. The verifier runs as WebAssembly in your browser. Nothing is uploaded. To check a receipt of your own, use the <a href="/verify/">receipt verifier</a>.</p>
         </div>
         <div class="ev-console" data-fx="reveal"
              data-wasm="{{ $va.wasm.url }}" data-wasm-exec="{{ $va.wasmExec.url }}"
@@ -209,7 +209,7 @@
               <span>stdout</span>
             </div>
             <pre class="ev-console-out" aria-live="polite" data-state="idle"><code>Ready. Click verify to run the check in your browser.</code></pre>
-            <p class="ev-console-note">Or unzip the download into a folder named <code>capture</code> and run this from the folder above it: <code>pipelock verify-receipt --key ./capture/receipt-key.pub.txt ./capture/evidence-proxy-0.jsonl</code>. The command line also reports <code>VALID PREFIX, END UNPROVEN</code>, because this recording has no proof of where it ends.</p>
+            <p class="ev-console-note">Or unzip the download into a folder named <code>capture</code> and run this from the folder above it: <code>pipelock verify-receipt --key ./capture/receipt-key.pub.txt ./capture/evidence-proxy-0.jsonl</code>. The command line reports <code>VALID PREFIX, END UNPROVEN</code>. The supplied records verify, but this check cannot establish where the chain ends.</p>
           </div>
         </div>
         <div class="ev-cta" data-fx="reveal">
