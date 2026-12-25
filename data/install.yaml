@@ -43,6 +43,9 @@ methods:
     short_label: Homebrew (macOS)
     command: brew install luckyPipewrench/tap/pipelock
 
+# A disposable demonstration, separate from installation.
+demo_command: docker run --rm --network none ghcr.io/pipelab-org/pipelock:VERSION demo
+
 # Install page runbook shared by the HTML and Markdown templates.
 page:
   version_command: pipelock --version

@@ -1,8 +1,8 @@
 ---
-title: "Agent Firewall: How It Works, What It Blocks, and Why It's Not a Network Firewall"
+title: "How an agent firewall works"
 linkTitle: "Agent Firewall Guide"
 seoTitle: "Agent Firewall: How It Works and What It Blocks"
-subtitle: "A proxy or MCP wrapper between your agent and the systems it reaches. Scans mediated traffic. Blocks the bad stuff."
+subtitle: "An agent firewall inspects the traffic you route through it. In two recorded tests, Pipelock allowed a request for docs and blocked a URL containing a test key."
 description: "An agent firewall inspects AI agent HTTP, WebSocket, and MCP traffic, including wrapped stdio servers, to block leaks and injection."
 layout: "agent-firewall"
 lastmod: 2026-11-14
@@ -73,8 +73,6 @@ The category is new enough that the name still maps to three different things de
 The 2026 agent firewall market splits into three camps. Network-allowlist firewalls decide where the agent can connect. MCP gateways decide which tools and servers the agent can reach. Content-inspection agent firewalls read the actual request and response payloads for credential leaks, prompt injection, SSRF, and tool poisoning.
 
 Pipelock sits in the content-inspection camp. It still needs network isolation around it, and it pairs cleanly with allowlists and MCP gateways when a deployment needs routing or identity controls too.
-
-{{< first-run-strip mode="guide" source="agent_firewall_inline" >}}
 
 ## The three camps of agent firewall
 

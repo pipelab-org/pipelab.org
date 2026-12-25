@@ -3,19 +3,14 @@
 {{- $blockPath := "static/playground-replay/secret-exfil-url-blocked/manifest.json" -}}
 {{- $allow := transform.Unmarshal (readFile $allowPath) -}}
 {{- $block := transform.Unmarshal (readFile $blockPath) -}}
-{{- range $field := slice "destination_class" "receipts" -}}
-  {{- if not (isset $allow $field) -}}
-    {{- errorf "agent-firewall layout: %s is missing required field %q" $allowPath $field -}}
-  {{- end -}}
-{{- end -}}
-{{- range $field := slice "captured_at" "pipelock_version" "policy_hash" "signer_key" "redacted_shape" "receipts" -}}
+{{- range $field := slice "captured_at" "pipelock_version" "policy_hash" "signer_key" "receipts" -}}
   {{- if not (isset $block $field) -}}
     {{- errorf "agent-firewall layout: %s is missing required field %q" $blockPath $field -}}
   {{- end -}}
 {{- end -}}
 {{- $blockReceipt := dict -}}
 {{- range $block.receipts -}}
-  {{- if eq .verdict "block" -}}{{- $blockReceipt = . -}}{{- end -}}
+  {{- if and (eq .verdict "block") (eq .transport "fetch") -}}{{- $blockReceipt = . -}}{{- end -}}
 {{- end -}}
 {{- $allowReceipt := dict -}}
 {{- range $allow.receipts -}}
@@ -25,7 +20,7 @@
   {{- errorf "agent-firewall layout: %s has no allowed fetch receipt" $allowPath -}}
 {{- end -}}
 {{- if not $blockReceipt -}}
-  {{- errorf "agent-firewall layout: %s has no blocked receipt" $blockPath -}}
+  {{- errorf "agent-firewall layout: %s has no blocked fetch receipt" $blockPath -}}
 {{- end -}}
 {{- range $field := slice "action_id" "chain_seq" "layer" "pattern" "target_redacted" "transport" "verdict" -}}
   {{- if not (isset $blockReceipt $field) -}}
@@ -34,74 +29,90 @@
 {{- end -}}
 
 <section class="afw-hero site-hero brand-field-hero" data-hero="brand-rich" data-fx="reveal">
-
-  <div class="afw-hero-inner">
-
-    <div class="afw-copy">
-      <p class="afw-eyebrow">Agent Firewall</p>
-      <h1 class="afw-h1" data-fx="decrypt">{{ .Title }}</h1>
-      <p class="afw-lead">{{ .Params.subtitle }}</p>
-      <p class="afw-lead-2">Below: two real recorded requests through Pipelock. A safe read passes. The same kind of request carrying an AWS-style access key is blocked before transmission, and the decision is signed.</p>
-      <div class="afw-cta-row">
-        <a class="afw-btn afw-btn-primary" href="/playground/replay/secret-exfil-url-blocked/"
-           data-event="afw_run_scenario_click" data-event-placement="afw-hero">
-          Run this scenario
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-        </a>
-        <a class="afw-btn afw-btn-ghost" href="/playground/"
-           data-event="afw_playground_click" data-event-placement="afw-hero">Try the live demo</a>
-        <a class="afw-btn afw-btn-text" href="#afw-guide">Read the full guide &darr;</a>
-      </div>
-      <p class="afw-provenance">Recorded with Pipelock v{{ $block.pipelock_version }} &middot; {{ dateFormat "Jan 2, 2006" $block.captured_at }} &middot; <a href="/playground-replay/secret-exfil-url-blocked/manifest.json">raw manifest</a></p>
+  <div class="site-hero-inner">
+    <p class="section-label">Agent security guide</p>
+    <h1 class="afw-h1" data-fx="decrypt">{{ .Title }}</h1>
+    <p class="afw-lead">{{ .Params.subtitle }}</p>
+    <div class="afw-actions">
+      <a class="btn btn-primary" href="/install/#binary" data-event="install_click" data-event-placement="afw-hero">Install on Linux</a>
+      <a class="btn btn-ghost" href="#afw-guide">Read the guide &darr;</a>
     </div>
-
-    <div class="afw-demo" aria-label="Recorded demonstration: one request allowed, one blocked">
-      <div class="afw-seq">
-
-        <article class="afw-req afw-req-allow" data-fx="reveal spotlight">
-          <header class="afw-req-head">
-            <span class="afw-req-step">01</span>
-            <span class="afw-req-method">GET</span>
-            <span class="afw-verdict afw-verdict-allow">allow</span>
-          </header>
-          <p class="afw-req-target">{{ $allow.destination_class }}</p>
-          <p class="afw-req-note">No secret, no injection, no unsafe target. Forwarded, and the allow decision is signed too.</p>
-        </article>
-
-        <article class="afw-req afw-req-block" data-fx="reveal spotlight">
-          <header class="afw-req-head">
-            <span class="afw-req-step">02</span>
-            <span class="afw-req-method">GET</span>
-            <span class="afw-verdict afw-verdict-block">block</span>
-          </header>
-          <p class="afw-req-target">{{ $blockReceipt.target_redacted }}</p>
-          <p class="afw-req-shape"><code>{{ $block.redacted_shape }}</code></p>
-          <p class="afw-req-note">{{ $blockReceipt.pattern }} &middot; caught in the URL before DNS resolution. The value never left.</p>
-        </article>
-
-      </div>
-
-      <aside class="afw-receipt" data-fx="reveal scan" aria-label="The signed receipt for the blocked request">
-        <header class="afw-receipt-head">
-          <span class="afw-receipt-badge">Signed receipt</span>
-          <span class="afw-receipt-seq">chain_seq {{ $blockReceipt.chain_seq }} &middot; {{ $blockReceipt.transport }}</span>
-        </header>
-        <dl class="afw-receipt-grid">
-          <div><dt>verdict</dt><dd class="afw-dd-block">{{ $blockReceipt.verdict }}</dd></div>
-          <div><dt>layer</dt><dd>{{ $blockReceipt.layer }}</dd></div>
-          <div><dt>action_id</dt><dd>{{ $blockReceipt.action_id }}</dd></div>
-          <div><dt>policy</dt><dd>{{ substr $block.policy_hash 0 22 }}&hellip;</dd></div>
-          <div><dt>signer</dt><dd>ed25519:{{ substr $block.signer_key 0 8 }}&hellip;{{ substr $block.signer_key -8 }}</dd></div>
-        </dl>
-        <div class="afw-receipt-actions">
-          <a href="/playground/replay/secret-exfil-url-blocked/" data-event="afw_receipt_replay_click" data-event-placement="afw-hero">Open replay + verifier &rarr;</a>
-          <a href="/learn/verify-a-receipt/" data-event="afw_receipt_verify_click" data-event-placement="afw-hero">Verify offline &rarr;</a>
-        </div>
-      </aside>
-    </div>
-
   </div>
 </section>
+
+<div class="afw-first site-hero-inner">
+  <section aria-labelledby="afw-example">
+    <p class="section-label">Recorded with Pipelock v{{ $block.pipelock_version }}</p>
+    <h2 id="afw-example">Two requests, one blocked</h2>
+    <div class="afw-requests">
+      <div class="afw-request">
+        <span class="afw-verdict">{{ $allowReceipt.verdict }}</span>
+        <div>
+          <h3>Read the documentation</h3>
+          <p>Pipelock forwarded the request to the docs server.</p>
+        </div>
+      </div>
+      <div class="afw-request">
+        <span class="afw-verdict afw-block">{{ $blockReceipt.verdict }}</span>
+        <div>
+          <h3>Include a key in the URL</h3>
+          <p>Pipelock caught the test AWS access key ID and stopped the request before the DNS lookup.</p>
+        </div>
+      </div>
+    </div>
+    <div class="afw-proof-links">
+      <a href="/playground/replay/secret-exfil-url-blocked/" data-event="afw_receipt_replay_click" data-event-placement="afw-example">Replay the block &rarr;</a>
+      <details>
+        <summary>Signed receipt</summary>
+        <dl>
+          <div><dt>Recorded</dt><dd>{{ dateFormat "Jan 2, 2006" $block.captured_at }}</dd></div>
+          <div><dt>Sequence</dt><dd>{{ $blockReceipt.chain_seq }} &middot; {{ $blockReceipt.transport }}</dd></div>
+          <div><dt>Target</dt><dd>{{ $blockReceipt.target_redacted }}</dd></div>
+          <div><dt>Verdict</dt><dd>{{ $blockReceipt.verdict }} &middot; {{ $blockReceipt.layer }}</dd></div>
+          <div><dt>Match</dt><dd>{{ $blockReceipt.pattern }}</dd></div>
+          <div><dt>Action ID</dt><dd>{{ $blockReceipt.action_id }}</dd></div>
+          <div><dt>Policy</dt><dd>{{ substr $block.policy_hash 0 22 }}&hellip;</dd></div>
+          <div><dt>Signer</dt><dd>ed25519:{{ substr $block.signer_key 0 8 }}&hellip;{{ substr $block.signer_key -8 }}</dd></div>
+        </dl>
+        <a href="/playground-replay/secret-exfil-url-blocked/manifest.json">Raw manifest</a>
+        <a href="/learn/verify-a-receipt/" data-event="afw_receipt_verify_click" data-event-placement="afw-example">Verification guide &rarr;</a>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="afw-demo">
+    <p class="section-label">Docker demo &middot; Pipelock v{{ site.Params.pipelock_version }}</p>
+    <h2 id="afw-demo">Try it on your machine</h2>
+    <p>The first of seven tests puts a fake Anthropic API key in a URL. Pipelock blocks the request and verifies the signed receipt.</p>
+    <div class="afw-terminal">
+      <div class="afw-output">
+        <span class="first-run-cmd-label">Sample output &middot; test 1 of 7</span>
+        <code><strong>[BLOCKED]</strong> DLP match: Anthropic API Key (critical)</code>
+      </div>
+      <button class="first-run-cmd" type="button" data-cmd-copy data-copy-source="agent_firewall_inline" data-copy-placement="guide-inline" aria-label="Copy Docker demo command">
+        <span class="first-run-cmd-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>
+          <span class="first-run-cmd-status" data-copy-status aria-live="polite">Copy command</span>
+        </span>
+        <code class="cmd-text">{{ replace site.Data.install.demo_command "VERSION" site.Params.pipelock_version }}</code>
+      </button>
+    </div>
+    <p class="afw-note">Docker may download the image first. The container runs without network access. <a href="/playground/" data-event="afw_playground_click" data-event-placement="afw-demo">Explore the playground &rarr;</a></p>
+  </section>
+</div>
+
+<div class="afw-next">
+  <div class="site-hero-inner">
+    <div>
+      <h2>Get your own signed receipt</h2>
+      <p>The Docker demo ends when the container exits. Use the Linux binary and curl to send your own request and verify the receipt.</p>
+    </div>
+    <div class="afw-actions">
+      <a class="btn btn-primary" href="/install/#binary" data-event="install_click" data-event-placement="afw-first-receipt">Get the Linux binary</a>
+      <a class="first-run-link" href="/install/" data-event="install_click" data-event-placement="afw-methods">All install options &rarr;</a>
+    </div>
+  </div>
+</div>
 
 <section class="afw-operating-model product-band" data-fx="reveal" aria-labelledby="afw-operating-title">
   <div class="product-band-inner">
