@@ -86,7 +86,7 @@ faq:
         <span class="product-runbook-index" aria-hidden="true">02</span>
         <div class="product-runbook-copy">
           <h3>Route Claude Code</h3>
-          <p>Wire one real agent through Pipelock. MCP servers and other agents have their own documented paths.</p>
+          <p>Add Claude Code hooks to check tool calls before they run. For MCP response scanning and receipts, <a href="/learn/mcp-proxy/#integration-with-existing-mcp-servers">wrap an MCP server</a> before you verify a receipt.</p>
         </div>
         <div class="product-runbook-artifact pipelock-command"><button type="button" data-cmd-copy data-copy-source="pipelock_claude" data-copy-placement="pipelock-runbook" aria-label="Copy: pipelock claude setup"><span class="prompt">$ </span><span class="cmd-text">pipelock claude setup</span></button></div>
       </li>

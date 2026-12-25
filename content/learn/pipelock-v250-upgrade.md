@@ -155,7 +155,7 @@ Roll this out in two steps:
 
 ## Update IDE and MCP wrappers
 
-v2.5 adds installer coverage for more agent surfaces. Re-run setup for the agents you use so their MCP server launches route through Pipelock:
+v2.5 adds installer coverage for more agent surfaces. Re-run setup for the agents you use. The Claude Code command adds hooks and doesn't wrap MCP servers, so [wrap each server by hand](/learn/mcp-proxy/#integration-with-existing-mcp-servers):
 
 ```bash
 pipelock claude setup
@@ -165,7 +165,7 @@ pipelock codex install
 pipelock zed install
 ```
 
-Then inspect the agent's MCP config and confirm the command now launches through `pipelock mcp proxy`.
+Read any skip messages. Check the effective MCP config and confirm the client launches the intended servers through `pipelock mcp proxy`.
 
 ## Verify Audit Packets
 
