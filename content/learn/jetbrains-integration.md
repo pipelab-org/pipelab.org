@@ -9,16 +9,16 @@ howto_steps:
   - name: Install Pipelock
     text: Install the pipelock CLI from a pinned source build or Homebrew; see /install/ for prerequisites so the JetBrains integration commands are available.
   - name: Wrap the Junie MCP servers
-    text: Run pipelock jetbrains install to rewrite Junie MCP server entries through pipelock mcp proxy.
+    text: Run pipelock jetbrains install to wrap supported Junie MCP servers. Read any skip warnings.
   - name: Restart the IDE
     text: Restart IntelliJ IDEA, PyCharm, WebStorm, GoLand, or the JetBrains IDE you use so the updated MCP config loads.
-  - name: Verify coverage
-    text: Run pipelock discover. A wrapper that points at this Pipelock binary shows as unconfirmed, while a wrapper that uses a relative path, a missing file or a different Pipelock binary shows as unprotected, so check the details in the report for anything else. discover exits 1 while any server is unconfirmed, because a config file shows what is configured, not what the IDE actually launched. See the pipelock discover reference (https://github.com/pipelab-org/pipelock/blob/main/docs/cli/discover.md) for details.
+  - name: Check the MCP launch
+    text: Confirm Junie launches the intended servers through pipelock mcp proxy. Discovery can inspect the user config and reports a matched wrapper as unconfirmed. It skips the project config.
 faq:
   - q: "What does Pipelock's JetBrains integration do?"
-    a: "Pipelock wraps Junie MCP server configurations in ~/.junie/mcp/mcp.json through its MCP proxy. Every tool call, tool response, and tool description is scanned bidirectionally for credential leaks ({{stat:dlp_patterns}} DLP patterns), prompt injection (response-scanning patterns with 6-pass normalization), and tool poisoning (full-schema inspection). Works with IntelliJ IDEA, PyCharm, WebStorm, GoLand, and any JetBrains IDE that uses Junie."
+    a: "Pipelock wraps supported entries in ~/.junie/mcp/mcp.json. For wrapped servers, it scans tool traffic for credential leaks, prompt injection, and tool poisoning. Works with JetBrains IDEs that use Junie."
   - q: "How do I install Pipelock for JetBrains IDEs?"
-    a: "Run 'pipelock jetbrains install' after installing the pipelock binary from a pinned source build or Homebrew as documented at https://pipelab.org/install/. The command rewrites Junie's mcp.json to route each server through pipelock's MCP proxy. Restart the IDE to activate. Use 'pipelock jetbrains remove' to restore the original configuration from the preserved _pipelock metadata."
+    a: "Run 'pipelock jetbrains install' after installing the pipelock binary from a pinned source build or Homebrew as documented at https://pipelab.org/install/. Read any skip warnings. The installer skips HTTP/SSE servers with custom headers. Restart the IDE to activate. Use 'pipelock jetbrains remove' to restore the original configuration from the preserved _pipelock metadata."
   - q: "Does Pipelock emit signed evidence for JetBrains MCP traffic?"
     a: "Yes, for blocked calls on the wrapped MCP path, on a best-effort basis, once the flight recorder is on with a directory and signing key set. Allowed calls get a receipt only with flight_recorder.require_receipts set to true. Receipts verify offline against a published Python verifier and a cross-implementation conformance suite. The receipt format is open, documented, and reproducible from another implementation."
   - q: "Does Pipelock redact secrets in Junie MCP tool arguments?"
@@ -30,7 +30,7 @@ tags:
   - junie
   - setup
 ---
-JetBrains MCP security starts with scanning what flows between your IDE and MCP servers. Pipelock wraps Junie MCP server configurations through its MCP proxy, scanning all tool calls and responses bidirectionally. Works with IntelliJ IDEA, PyCharm, WebStorm, GoLand, and any JetBrains IDE that uses Junie.
+Pipelock scans tool calls and responses for the Junie MCP servers you wrap. This works with IntelliJ IDEA, PyCharm, WebStorm, GoLand, and any JetBrains IDE that uses Junie.
 
 ## What's new in recent releases
 
@@ -51,17 +51,17 @@ See the [action receipt spec](/learn/action-receipt-spec/) for the receipt forma
 {{< install-cmd go >}}
 # Homebrew alternative on macOS/Linux: {{< install-cmd homebrew >}}
 
-# Wrap all Junie MCP servers
+# Wrap supported Junie MCP servers
 pipelock jetbrains install
 
 # Restart your JetBrains IDE
 ```
 
-Verify with `pipelock discover`. A wrapper that points at this Pipelock binary shows as `unconfirmed`, while a wrapper that uses a relative path, a missing file or a different Pipelock binary shows as `unprotected`, so check the details in the report for anything else. `discover` exits `1` while any server is unconfirmed. Since Pipelock v3.8, a wrapper found in a config file is not counted as protected, because a config file shows what is configured, not what the IDE actually launched. See the [discover reference](https://github.com/pipelab-org/pipelock/blob/main/docs/cli/discover.md) for details.
+Read any skip warnings. `pipelock discover` checks the user config and skips the project config. In the user config, a wrapper that points at the running Pipelock binary shows as `unconfirmed` and makes discovery exit `1`. A relative path, a missing executable, or a different Pipelock binary shows as `unprotected`. See the [v3.9.0 discover reference](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/cli/discover.md) for details. Check that Junie launches the intended servers through `pipelock mcp proxy`.
 
 ## What Gets Scanned
 
-Once installed, pipelock sits between your IDE and every MCP server:
+Pipelock sits between your IDE and each server you wrap:
 
 ```
 JetBrains IDE  <-->  pipelock mcp proxy  <-->  MCP Server
@@ -88,7 +88,7 @@ pipelock jetbrains install --config ~/.config/pipelock/pipelock.yaml
 
 ## How It Works
 
-`jetbrains install` reads `~/.junie/mcp/mcp.json`, wraps each MCP server through `pipelock mcp proxy`, and writes the modified config back. Original configs are stored in a `_pipelock` metadata field for clean removal.
+`jetbrains install` reads `~/.junie/mcp/mcp.json`, wraps supported entries, and saves the modified config. It stores original configs in `_pipelock` metadata so removal can restore them.
 
 **Stdio servers** get their command wrapped:
 ```json
