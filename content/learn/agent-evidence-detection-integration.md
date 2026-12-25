@@ -92,9 +92,9 @@ Pipelock also has a separate real-time emit pipeline (webhook, syslog, OTLP) for
 
 ### Analyst review
 
-When a SIEM rule fires or a session looks suspicious, an analyst pulls the receipt stream for that `session_id` and goes through the recorded decisions in order. Allowed actions are there only if `flight_recorder.require_receipts` was on. The hash chain shows whether the records you have were changed or reordered. It can't show that later records were cut off, so check the end of the chain separately. The `policy_hash` names the policy that was in force when each receipt was written. The signature confirms the record came from Pipelock and not from a tampered agent log.
+When a SIEM rule fires or a session looks suspicious, an analyst pulls the receipt stream for that `session_id` and goes through the recorded decisions in order. Unless `flight_recorder.require_receipts` was on, don't expect a record of every allowed action. The hash chain shows whether the records you have were changed or reordered. It can't show that later records were cut off, so check the end of the chain separately. The `policy_hash` names the policy that was in force when each receipt was written. The signature shows the record came from your Pipelock only when you check it against the public key you expect, and you got that key somewhere other than the records.
 
-This is the audit-trail use case. Receipts are designed to be presentable to a third party (auditor, incident responder, internal review) without requiring trust in Pipelock itself. The signature and the chain are the trust anchors.
+This is the audit-trail use case. Receipts are designed to be presentable to a third party (auditor, incident responder, internal review) without requiring trust in Pipelock itself. They do need your public key, so give it to them separately from the records.
 
 ### Long-window LLM detection
 
