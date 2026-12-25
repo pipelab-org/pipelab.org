@@ -3,14 +3,14 @@
 <header class="page-header gauntlet-hero site-hero brand-field-hero brand-field-hero-standard" data-hero="brand-standard" data-fx="reveal">
   <p class="gauntlet-record-eyebrow" id="results-eyebrow" hidden></p>
   <h1 id="results-title">Agent Egress Bench Results</h1>
-  <p class="subtitle" id="results-subtitle">Loading...</p>
+  <p class="subtitle" id="results-subtitle">Self-run results published against the public method. Not a ranking.</p>
   <div class="gauntlet-record-meta" id="gr-meta" hidden></div>
   <div class="gauntlet-record-actions gr-actions" id="results-actions" hidden>
     <button class="btn btn-primary btn-sm" id="copy-link-btn">Copy Share Link</button>
   </div>
 </header>
 <section class="page-content gauntlet-page-content">
-  <noscript><style>#results-loading{display:none!important}#results-landing{display:block!important}</style></noscript>
+  <noscript><style>#results-loading,#results-list-loading,#gauntlet-latest-run{display:none!important}#results-landing{display:block!important}</style></noscript>
   <div id="results-loading" class="results-state">
     <div class="results-spinner"></div>
     <p>Fetching results...</p>
@@ -22,6 +22,8 @@
   </div>
 
   <div id="results-landing" class="showpiece-page" style="display:none;">
+    {{/* The script below shows the full record. Readers without it get the summary. */}}
+    <noscript>{{ partial "bench-published-result.html" . }}</noscript>
     {{ range site.Data.historical_artifacts.artifacts }}
       {{ if eq .path "static/gauntlet/evidence/latest-verified.json" }}
         <p id="gauntlet-historical-measurement" class="gr-chapter-sub">Historical measurement: Pipelock v{{ .pipelock_version }}. This result does not measure Pipelock v{{ site.Params.pipelock_version }}.</p>

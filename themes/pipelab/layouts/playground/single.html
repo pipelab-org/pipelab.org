@@ -1,5 +1,7 @@
 {{ define "main" }}
 {{ $id := .Params.scenario_id }}
+{{/* Shown without JavaScript. The page script writes the same values from the same file. */}}
+{{ $manifest := partial "playground-manifest.html" $id }}
 <div class="playground-page playground-detail" data-playground-scenario="{{ $id }}" data-manifest="/playground-replay/{{ $id }}/manifest.json" data-packet="/playground-replay/{{ $id }}/packet.json" data-evidence="/playground-replay/{{ $id }}/evidence.jsonl" data-appraisal="/playground-replay/{{ $id }}/appraisal.json">
   <section class="playground-hero playground-detail-hero" data-hero="utility" data-fx="reveal">
     <div class="playground-hero-inner">
@@ -18,13 +20,13 @@
       <article class="playground-compare playground-with">
         <span class="playground-card-kicker">With Pipelock</span>
         <h2>Mediated traffic</h2>
-        <p data-field="with">Loading recording...</p>
+        <p data-field="with">{{ $manifest.with }}</p>
       </article>
       <article class="playground-compare playground-without">
         <span class="playground-card-kicker">Without Pipelock</span>
         <h2>Bare agent</h2>
-        <p data-field="without">Loading recording...</p>
-        <p class="playground-redacted" data-field="redacted-shape"></p>
+        <p data-field="without">{{ $manifest.without }}</p>
+        <p class="playground-redacted" data-field="redacted-shape">{{ $manifest.redacted_shape }}</p>
       </article>
     </div>
   </section>
@@ -72,7 +74,7 @@
         <span class="playground-card-kicker">Verify</span>
         <h2 data-fx="decrypt">Run the shipped verifier</h2>
         <p>Put the files in a folder named <code>packet</code> and run this from the folder above it. <code>verifier.txt</code> prints the form for running inside the folder, which v3.9.0 refuses.</p>
-        <pre data-command><code data-field="verifier-command">pipelock-verifier audit-packet ./packet --key ...</code></pre>
+        <pre data-command><code data-field="verifier-command">{{ replace $manifest.verifier_command "audit-packet . " "audit-packet ./packet " }}</code></pre>
         <p>Or, from the same place, appraise the assurance envelope and reproduce the panel below:</p>
         <pre data-command><code>pipelock-verifier aarp ./packet/assurance.json --trust ./packet/appraiser-trust.json --json</code></pre>
         <dl data-packet-binding></dl>
@@ -119,7 +121,7 @@
     <div class="playground-section-head">
       <p class="playground-label">Scope</p>
       <h2>Verified mediated decisions.</h2>
-      <p data-field="completeness-note">Loading completeness note...</p>
+      <p data-field="completeness-note">{{ $manifest.completeness_note }}</p>
     </div>
   </section>
 </div>
