@@ -330,7 +330,9 @@ test("an input change during the sample load does not leave the console running"
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   releaseSample();
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  while (ui.consoleBox.dataset.consoleState === "running" && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
   assert.notEqual(ui.consoleBox.dataset.consoleState, "running");
   assert.equal(ui.keyText.value, "ab".repeat(32));
   assert.equal(ui.sampleButton.disabled, false);

@@ -15,7 +15,7 @@
         <span>{{ with .Params.headline }}{{ . }}{{ else }}{{ .Title }}{{ end }}</span>
         {{ with .Params.headline_accent }}<span class="proof-headline-accent">{{ . }}</span>{{ end }}
       </h1>
-      <p class="proof-lead">Pipelock records what an AI agent's traffic did as signed, hash-linked receipts, from a boundary outside the agent process. Verify a real capture in your browser below. No account, no vendor service, and the verifier prints its own limits with the verdict.</p>
+      <p class="proof-lead">{{ .Params.lead }}</p>
       <div class="hero-buttons proof-hero-actions">
         <a href="#verify" class="btn btn-primary" data-event="agent_evidence_verify_click" data-event-placement="agent-evidence-hero">Verify the capture</a>
         <a href="#coverage" class="btn btn-ghost">See AIUC-1 control coverage</a>
@@ -54,11 +54,11 @@
         <div class="ev-split" data-fx="reveal">
           <div class="ev-split-col is-proves" data-fx="spotlight">
             <h3>Proves</h3>
-            <p>Every allow and deny decision on routed HTTP, WebSocket, MCP, and agent-to-agent traffic becomes an Ed25519-signed receipt in a hash-linked chain with signed checkpoints. Anyone with the operator's public key verifies the signature, integrity, and ordering offline. The deployer holds the signing key. We never see it.</p>
+            <p>{{ .Params.proves }}</p>
           </div>
           <div class="ev-split-col is-limit" data-fx="spotlight">
             <h3>Does not prove</h3>
-            <p>A valid chain covers the records supplied. An operator who holds the key could omit records before signing. Receipt scope ends at the mediation boundary, and without the containment step the verifier reports containment as UNKNOWN rather than implying it. Pipelock emits evidence a SIEM consumes; it does not run the alerting or incident process.</p>
+            <p>{{ .Params.limits }}</p>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@
           </div>
           <p class="ev-plate-foot">
             <span class="ev-plate-foot-label">Evidence output</span>
-            <span>Every decision becomes a signed receipt in a <strong>hash-linked chain</strong>, verified offline with the operator public key, no vendor service.</span>
+            <span>Signed receipts in a <strong>hash-linked chain</strong>, verified offline with the operator public key, no vendor service.</span>
           </p>
         </div>
       </div>

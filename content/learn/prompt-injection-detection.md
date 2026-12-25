@@ -119,7 +119,7 @@ Custom code in your application scans inputs before passing them to the model.
 |---|---|---|
 | HTTP response bodies | Network proxy | Injection hidden in web pages, API responses |
 | MCP tool responses | [MCP proxy](/learn/mcp-proxy/) | Injection in tool output, split across content blocks |
-| MCP tool descriptions | MCP proxy | [Tool poisoning](/blog/tool-poisoning-mcp-attack-surface/) with hidden instructions |
+| MCP tool descriptions | MCP proxy | [Tool poisoning](/learn/mcp-tool-poisoning/) with hidden instructions |
 | WebSocket frames | Network proxy | Injection in streaming data, fragmented across frames |
 | Shared workspace files | File integrity monitoring | Poisoned files from compromised agents |
 
