@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash, webcrypto } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { test } from "node:test";
 import vm from "node:vm";
@@ -197,15 +198,10 @@ function sha256(file) {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-// Every .wasm file in the repository, skipping generated and dependency trees.
-function wasmFiles(dir, found = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if ([".git", "node_modules", "public", "resources"].includes(entry.name)) continue;
-    const target = path.join(dir, entry.name);
-    if (entry.isDirectory()) wasmFiles(target, found);
-    else if (entry.name.endsWith(".wasm")) found.push(path.relative(root, target));
-  }
-  return found;
+// Every .wasm file Git tracks. Walking the folder instead can fail when another
+// test removes its temporary copy of the site during the walk.
+function wasmFiles() {
+  return execFileSync("git", ["ls-files", "-z", "--", "*.wasm"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
 }
 
 let shipped;
@@ -225,7 +221,7 @@ test("the verifier files match provenance.json and there is one wasm copy", () =
     assert.equal(sha256(file), provenance[part].sha256, `${provenance[part].file} does not match provenance.json`);
   }
   assert.match(provenance.wasm.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(wasmFiles(root), ["themes/pipelab/assets/verifier/pipelock-verifier.wasm"]);
+  assert.deepEqual(wasmFiles(), ["themes/pipelab/assets/verifier/pipelock-verifier.wasm"]);
 });
 
 test("legacy chain still verifies when the receipt filesystem helper is absent", async () => {

@@ -58,5 +58,24 @@
           tabs[nextIndex].focus();
         });
       });
+      // /install/#binary opens that tab, so the page's own advice and other
+      // pages can link straight to a method.
+      function openFromHash() {
+        var id = window.location.hash.slice(1);
+        tabs.forEach(function (tab) {
+          if (!id || tab.getAttribute('data-inst-id') !== id) return;
+          activate(tab);
+          root.scrollIntoView({ block: 'start' });
+        });
+      }
+      window.addEventListener('hashchange', openFromHash);
+      var binaryLink = document.querySelector('.inst-lead a[href="#binary"]');
+      if (binaryLink) {
+        binaryLink.addEventListener('click', function () {
+          // Clicking the same fragment again does not fire hashchange.
+          if (window.location.hash === '#binary') openFromHash();
+        });
+      }
+      openFromHash();
     });
   })();
