@@ -55,7 +55,7 @@ These two terms get used interchangeably and the industry has not settled on def
 | Primary job | Routing, auth, access control, policy | Content inspection, DLP, injection scanning |
 | Multi-server | Routes to multiple backends | Usually wraps a single server (one per launch) |
 | Where it lives | Often an infra component in front of a fleet | Often a local wrapper around one server |
-| Examples | Docker MCP Gateway, agentgateway, Runlayer | Pipelock MCP proxy, Promptfoo MCP proxy |
+| Examples | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock MCP proxy, Promptfoo MCP proxy |
 
 Pipelock spans both. It wraps individual MCP servers through the `mcp proxy` subcommand, and it also routes all traffic through a single config that enforces domain allowlists, DLP sensitivity, injection rules, and audit policy. The MCP scanning behavior described here is exercised by a public attack corpus, and the [methodology and documented limitations](/proof/) are published alongside it. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
 
@@ -226,7 +226,7 @@ Several MCP proxies and proxy-adjacent tools exist in 2026. Different projects o
 
 **agentgateway.** Linux Foundation project (contributed by Solo.io). Rust-based MCP and A2A gateway. Focus is routing, JWT auth, tool-level RBAC, OpenTelemetry. Infrastructure-oriented rather than content-scanning-oriented.
 
-**Docker MCP Gateway.** Container-isolation approach: runs MCP servers in isolated containers with network restrictions, call tracing, and a `--block-secrets` control. Strong at isolation, some content-level controls.
+**Docker MCP Gateway.** Container-isolation approach: runs MCP servers in isolated containers with network restrictions, call tracing, and a `--block-secrets` control. Strong at isolation, some content-level controls. Docker archived the repository on December 17, 2026.
 
 For the detailed comparison see [Pipelock vs Docker MCP Gateway](/compare/pipelock-vs-docker-mcp-gateway/) and the [MCP security tools comparison](/learn/mcp-security-tools/).
 
