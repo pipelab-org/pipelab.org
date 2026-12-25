@@ -13,6 +13,7 @@ import { checkProofFrameworkLinks } from "./compliance-claims.mjs";
 import { inlineScriptFindings } from "./inline-script-audit.mjs";
 
 import { auditInstallContract } from "./install-contract.mjs";
+import { auditHeaderOnlyMirrors, auditInstallMirror } from "./mirror-parity.mjs";
 import { isBlockedExternalLink } from "./external-link-policy.mjs";
 import { auditDemoVersions } from "./historical-artifacts.mjs";
 import { probeHugoVersion, readPinnedVersion } from "./hugo-pin.mjs";
@@ -1131,6 +1132,21 @@ for (const [route, file] of contentPageByRoute.entries()) {
   if (missingSegment) {
     issues.push(`${path.relative(repoRoot, file)}: markdown mirror does not preserve the page body (missing text near "${missingSegment.slice(0, 60).replace(/\s+/g, " ")}")`);
   }
+}
+
+// Check built routes as well as the source-based body checks above. Hugo can
+// publish pages at routes that don't follow their source filenames.
+const mirrorByRoute = new Map();
+for (const route of pageByRoute.keys()) {
+  const file = markdownFileForRoute(route);
+  if (existsSync(file)) mirrorByRoute.set(route, readFileSync(file, "utf8"));
+}
+issues.push(...auditHeaderOnlyMirrors(mirrorByRoute));
+const installPage = pageByRoute.get("/install/");
+if (!installPage || !mirrorByRoute.has("/install/")) {
+  issues.push("/install/: page or markdown mirror is missing from the build");
+} else {
+  issues.push(...auditInstallMirror(installPage.html, mirrorByRoute.get("/install/")));
 }
 
 const privacy = readFileSync(path.join(repoRoot, "content", "privacy.md"), "utf8");

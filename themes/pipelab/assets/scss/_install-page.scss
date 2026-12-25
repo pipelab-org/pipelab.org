@@ -98,9 +98,15 @@
 }
 
 // ── The terminal panel ─────────────────────────────────────
-.inst-panel {
-  min-width: 0;
+.inst-panel { min-width: 0; }
+
+// Linked targets stop below the sticky header.
+.inst-panel,
+.inst-anchor {
+  scroll-margin-top: 5.5rem;
 }
+
+.inst-anchor { display: block; }
 
 .inst-tabs {
   display: flex;
@@ -196,8 +202,11 @@
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--text);
-  overflow-x: auto;
-  white-space: pre;
+  // The install command is the point of this page. Wrap it at every width so
+  // none of it hides behind a sideways scroll. Copy still yields the whole
+  // command; only the display breaks across lines.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 
   .prompt { color: var(--text-dim); }
 
@@ -211,16 +220,24 @@
   }
 }
 
+// The shared copy-row rule resets buttons to the page font.
+button.inst-term-body {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
 .inst-term-body[hidden] {
   display: none !important;
 }
 
 .inst-term-binary {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
   padding-block: 1rem;
+  text-align: left;
 
   > div { min-width: 0; }
 
@@ -385,23 +402,6 @@
 
 @media (max-width: $bp-mobile) {
   .inst-hero { padding: 3rem 1.25rem 3rem; }
-
-  // The install command is the point of this page, and at 390 the single-line
-  // form hid 194px of a 542px command behind a sideways scroll inside a button,
-  // so a phone visitor read "$ go install github.com/luckyPipewrench/pipel" and
-  // had to discover the scroll to see what to run. Wrap it instead. Copy still
-  // yields the whole command; only the display breaks across lines.
-  .inst-term-body {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    overflow-x: visible;
-  }
-
-  .inst-term-binary {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
 
   .inst-next .inst-term-body { font-size: 0.82rem; }
 }

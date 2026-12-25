@@ -42,3 +42,68 @@ methods:
     label: Homebrew (macOS / Linux)
     short_label: Homebrew (macOS)
     command: brew install luckyPipewrench/tap/pipelock
+
+# Install page runbook shared by the HTML and Markdown templates.
+page:
+  version_command: pipelock --version
+  binary_command: |-
+    trial=$(mktemp -d) &&
+    tar -xzf pipelock_VERSION_linux_amd64.tar.gz -C "$trial" pipelock &&
+    export PATH="$trial:$PATH" &&
+    pipelock --version
+  runbook_title: "From install to your own signed receipt"
+  init_title: "Make a config and a signing key"
+  request_title: "Send one harmless request"
+  verify_title: "Verify your own receipt"
+  agent_title: "Put it in front of your agent"
+  init_command: "pipelock init --output ./pipelock.yaml --no-auditor"
+  run_command: "pipelock run --config ./pipelock.yaml"
+  fetch_command: "curl \"http://127.0.0.1:8888/fetch?url=https://example.com/\""
+  verify_command: >-
+    pipelock verify-receipt --chain ./recorder --whole-recorder --key
+    ./keys/flight-recorder-signing.key.pub
+  claude_command: "pipelock claude setup"
+  binary_assets: >-
+    Under Assets, choose <code>pipelock_VERSION_linux_amd64.tar.gz</code> for most Linux PCs. If
+    <code>uname -m</code> prints <code>aarch64</code>, use <code>linux_arm64</code> instead. Mac
+    archives use <code>darwin_arm64</code> (Apple silicon) or <code>darwin_amd64</code> (Intel). Windows
+    uses a ZIP. Choose <code>pipelock</code> to make receipts. The separate
+    <code>pipelock-verifier</code> checks existing evidence.
+  binary_instructions: >-
+    For the Linux trial, open a terminal in the download folder. Use the filename you downloaded. These
+    commands put Pipelock in a fresh folder for this terminal only.
+  binary_check: >-
+    Check for <code>VERSION</code> before continuing in this terminal. If a command fails, stop here and
+    check the filename and folder.
+  runbook_intro: >-
+    Use a local Pipelock binary and curl on Linux. Docker and Helm alone won’t put the command in your
+    terminal. Run <code>mkdir my-first-receipt &amp;&amp; cd my-first-receipt</code> in the same
+    terminal. If the folder already exists, choose a new name. You'll make a signing key, send one
+    harmless request through Pipelock, and check the signed receipt it wrote. No agent needed yet.
+  init_notes: >-
+    Writes <code>pipelock.yaml</code> and a <code>keys</code> folder here. Receipts go in a
+    <code>recorder</code> folder once Pipelock runs. <code>--no-auditor</code> skips a background check
+    timer a trial folder doesn't need.
+  rerun_notes: >-
+    Closed the terminal after step 01? Repeat the Binary commands in your download folder. In that same
+    terminal, return to the folder with <code>pipelock.yaml</code> and <code>keys</code> and continue at
+    step 02. Skip <code>init</code> so you keep your config and keys.
+  request_start: "Start Pipelock. Wait for <code>pipelock started</code>."
+  request_fetch: "Then fetch example.com through it from a second terminal."
+  request_finish: >-
+    The reply includes <code>"blocked":false</code>. Then press Ctrl+C in the first terminal and wait
+    for <code>Pipelock stopped.</code>, which seals the record. If port 8888 is taken, add
+    <code>--listen 127.0.0.1:8899</code> to the first command and use 8899 in the second.
+  verify_notes: >-
+    Checks every signed record against the public key your own <code>init</code> made. The signatures
+    and seals check out if you see <code>CHAIN VALID</code> and <code>Seal: sealed</code> for each run,
+    then <code>RESTART CONTINUITY OK</code>, with no <code>FAILED</code> or <code>INCOMPLETE</code>
+    line. <code>echo $?</code> right after prints <code>0</code>. <a
+    href="/learn/verify-a-receipt/#your-own-run">Check that your report lists the example.com request
+    &rarr;</a>
+  agent_notes: >-
+    For ongoing use, install Pipelock in a permanent location first. For Claude Code, this adds a
+    Pipelock hook that checks tool calls before they run. Hook checks don't write receipts. Receipts
+    come from traffic sent through the proxy or a wrapped MCP server. <a
+    href="/learn/claude-code-security/">Claude Code guide &rarr;</a> <a href="/learn/mcp-proxy/">MCP
+    proxy guide &rarr;</a>
