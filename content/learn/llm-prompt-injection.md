@@ -86,7 +86,7 @@ No single step looks malicious. The intent only becomes visible across the full 
 |---|---|---|
 | HTTP responses | Agent fetches a web page with hidden injection | Credential exfiltration, command execution |
 | MCP tool responses | Tool returns results with embedded instructions | Agent follows attacker instructions |
-| MCP tool descriptions | Server advertises tools with [poisoned descriptions](/blog/tool-poisoning-mcp-attack-surface/) | Agent reads and obeys hidden commands |
+| MCP tool descriptions | Server advertises tools with [poisoned descriptions](/learn/mcp-tool-poisoning/) | Agent reads and obeys hidden commands |
 | Shared workspace files | Compromised agent writes poisoned files that other agents read | [Lateral movement](/blog/lateral-movement-multi-agent-llm/) between agents |
 | DNS queries | Injection triggers DNS lookup with [secrets in subdomain](/blog/dns-exfil-ai-agent/) | Data exfiltration before HTTP scanning |
 

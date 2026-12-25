@@ -8,7 +8,6 @@ import { parse } from "parse5";
 // Header-only text versions that predate this check. This list may only shrink.
 export const knownHeaderOnlyMirrors = [
   "/account/",
-  "/agent-evidence/",
   "/buildhop/",
 ];
 
