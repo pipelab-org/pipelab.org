@@ -332,7 +332,7 @@ faq:
           <li><i>&#10003;</i> signed manifest</li>
           <li><i>&#10003;</i> attestation + badge</li>
           <li><i>&#10003;</i> HTML &middot; JSON &middot; SARIF</li>
-          <li class="assess-report-cmd">$ pipelock assess</li>
+          <li class="assess-report-cmd">$ pipelock assess init</li>
         </ul>
       </div>
       <div class="assess-report-bars">
