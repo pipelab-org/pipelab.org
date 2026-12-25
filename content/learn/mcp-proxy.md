@@ -2,7 +2,7 @@
 title: "MCP Proxy: How It Scans MCP Traffic Bidirectionally"
 linkTitle: "MCP Proxy"
 seoTitle: "What Is an MCP Proxy? Traffic and Security"
-subtitle: "A scanning proxy between your agent and every MCP server."
+subtitle: "A scanning proxy between your agent and the MCP servers you wrap."
 description: "Learn how an MCP proxy works, what it inspects in tool calls and responses, and how it differs from an MCP gateway and other security layers."
 date: 2026-04-07
 lastmod: 2026-11-14
@@ -177,9 +177,9 @@ pipelock jetbrains install    # JetBrains IDEs
 pipelock codex install        # Codex; read its skip lines
 ```
 
-These read the existing MCP config and rewrite the server entries they can to route through `pipelock mcp proxy`.
+These commands wrap supported entries in the config they edit. Read the skip messages. JetBrains skips HTTP/SSE servers with custom headers, and Codex skips entries whose settings it can't preserve.
 
-**Claude Code and Cursor are different.** `pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They don't wrap your MCP servers, so tool descriptions and responses aren't scanned. For Claude Code, change each server entry in `.mcp.json` yourself. Use full paths (`command -v pipelock` prints Pipelock's), then restart Claude Code:
+`pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They leave MCP configs alone. The hooks don't scan MCP tool descriptions or responses. To wrap an existing Claude Code stdio server, edit its entry in the config where you registered it. This example uses a project `.mcp.json`. Replace the sample paths with full paths to Pipelock, your config, your existing server executable, and the directory it should serve. Keep the original server arguments after `--`.
 
 ```json
 {
@@ -187,11 +187,13 @@ These read the existing MCP config and rewrite the server entries they can to ro
     "filesystem": {
       "command": "/usr/local/bin/pipelock",
       "args": ["mcp", "proxy", "--config", "/home/you/pipelock.yaml", "--",
-               "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+               "/path/to/filesystem-server", "/path/to/dir"]
     }
   }
 }
 ```
+
+Keep the server's existing `env` field if it has one. Pipelock filters the child environment, so add `--env VAR_NAME` before `--` for each required variable outside its default allowlist. Restart Claude Code and approve the project server if prompted.
 
 See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/learn/cursor-integration/), [VS Code integration](/learn/vscode-integration/), and [JetBrains integration](/learn/jetbrains-integration/) pages for the per-tool details.
 
@@ -270,13 +272,13 @@ pipelock codex install    # wraps the Codex servers it can preserve; read its sk
 
 For Continue.dev, use the manual [Continue.dev MCP Security](/learn/continue/) recipe until a dedicated installer ships. For Grok Build, there is also no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
 
-Check which servers are wrapped:
+Inspect the MCP config files Pipelock knows about:
 
 ```bash
 pipelock discover
 ```
 
-This lists the MCP servers it finds in your agent configs. "Unprotected" means the entry doesn't start a Pipelock it can identify, so wrap it, using Pipelock's full path. A wrapped entry can still say "unconfirmed", because a config file can't prove what the agent launched. It doesn't read a project's `.mcp.json`, so "No AI agent configs found" isn't an all-clear. For those servers, check the server's command in Claude Code's own MCP view, then try one harmless tool call.
+Inspect the status and its explanation for each entry. Discovery reports a wrapper it can identify as `unconfirmed` and exits 1. It only reads files, so it can't confirm what the client launched. It skips Claude Code project `.mcp.json`, Cursor project `.cursor/mcp.json`, and VS Code workspace `.vscode/mcp.json`. An empty inventory can exit 0. Check the effective server config in the client and confirm the running server was launched through `pipelock mcp proxy`. A harmless tool call can check that the server works after the change.
 
 ## Common MCP proxy pitfalls
 

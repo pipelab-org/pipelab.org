@@ -165,7 +165,7 @@ pipelock codex install
 pipelock zed install
 ```
 
-Then inspect the agent's MCP config and confirm the command now launches through `pipelock mcp proxy`.
+Read any skip messages. Check the effective MCP config and confirm the client launches the intended servers through `pipelock mcp proxy`.
 
 ## Verify Audit Packets
 

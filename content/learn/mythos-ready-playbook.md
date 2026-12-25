@@ -122,7 +122,7 @@ The paper (Section IV, p.15) lists ten questions "to understand your security pr
 
 **Question 2: "Can employees use agentic coding tools in the enterprise today? Do you have security guardrails in place for these coding agents?"**
 
-If the answer is yes and no: `pipelock init` discovers IDE configs and generates a starter configuration. `pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They don't wrap MCP servers, so [wrap each server by hand](/learn/mcp-proxy/#integration-with-existing-mcp-servers) to scan tool descriptions and responses too. `pipelock discover` then lists the servers it finds and flags the ones that aren't wrapped. `pipelock assess` builds a fuller posture report in three steps, starting with `pipelock assess init`.
+If the answer is yes and no: `pipelock init` discovers IDE configs and generates a starter configuration. `pipelock claude setup` and `pipelock cursor install` add hooks that check tool calls before they run. They don't wrap MCP servers, so [wrap each server by hand](/learn/mcp-proxy/#integration-with-existing-mcp-servers) to scan tool descriptions and responses too. `pipelock discover` inventories known config files. It can't confirm what the client launched or see Claude Code's project `.mcp.json`. Start a fuller posture report with `pipelock assess init`.
 
 **Question 4: "Do we have disciplined control repos, artifacts, and software, including for agentic supply chain such as MCP servers, plugins, and skills?"**
 
