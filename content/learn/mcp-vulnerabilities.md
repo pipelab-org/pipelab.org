@@ -182,7 +182,7 @@ The [State of MCP Security 2026](/blog/state-of-mcp-security-2026/) matrix rates
 | Layer | Primary classes caught | Example tools |
 |---|---|---|
 | Network egress allowlist | Shadow MCP, SSRF, supply chain destinations | gh-aw-firewall, iron-proxy |
-| MCP gateway | Auth gaps, shadow MCP (within scope), routing and audit | Docker MCP Gateway, MintMCP, agentgateway |
+| MCP gateway | Auth gaps, shadow MCP (within scope), routing and audit | MintMCP, agentgateway, Docker MCP Gateway (archived) |
 | Static scanner | Tool poisoning, some supply chain | Cisco mcp-scanner, Snyk agent-scan |
 | Runtime inspection | Rug-pull, response injection, credential exfil, argument DLP | [Pipelock](/pipelock/), Nightfall, Operant AI |
 | Identity and audit | Auth gaps, telemetry, incident response | OAuth 2.1 stacks, audit log pipelines |

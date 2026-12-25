@@ -10,9 +10,9 @@ reviewed: "September 2026"
 compare_cat: "concept"
 compare:
   subject: "Agent sandbox"
-  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and allow only listed egress. NVIDIA OpenShell, Cloudflare Sandbox, E2B, ToolHive, and Docker MCP Gateway are current examples."
+  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and allow only listed egress. NVIDIA OpenShell, Cloudflare Sandbox, E2B, and ToolHive are current examples. Docker MCP Gateway worked this way too, but its repository is archived."
   subject_boundary: "Around the process: the execution environment and its egress allowlist"
-  subject_source: "Mixed: OpenShell, E2B, ToolHive, and Docker MCP Gateway are open source; Cloudflare Sandbox is a hosted service"
+  subject_source: "Mixed: OpenShell, E2B, ToolHive, and Docker MCP Gateway (archived December 17, 2026) are open source; Cloudflare Sandbox is a hosted service"
   subject_pricing: "Free open-source runtimes; hosted sandboxes bill by usage"
   subject_deploy: "Containers, microVMs, or a hosted sandbox service"
   pick_subject: "You need a hard boundary around untrusted code: filesystem, process, and destination limits that hold even if the agent is fully compromised."
@@ -37,7 +37,8 @@ sources:
     note: "runs each MCP server in an isolated container with network isolation and access filtering"
   - label: "Docker docs: MCP Gateway"
     url: "https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/"
-    checked: 2026-09-01
+    checked: 2026-12-24
+    note: "the docs are still up; the open source repository was archived December 17, 2026"
 faq:
   - q: "What's the difference between an agent firewall and a sandbox?"
     a: "A sandbox constrains execution: which files, processes, and network destinations the agent or its tools may touch. An agent firewall inspects the content of traffic that is routed through it after the sandbox allows it. With a signing key configured, Pipelock can emit signed action receipts for mediated decisions. Containment and inspection stop different failures."
@@ -49,7 +50,7 @@ faq:
 
 ## The short version
 
-A **sandbox** puts a hard boundary around execution. NVIDIA OpenShell isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in isolated containers at the edge. E2B provides cloud sandboxes through an SDK. ToolHive and Docker MCP Gateway containerize each MCP server. All of them decide where the agent may run and what it may reach.
+A **sandbox** puts a hard boundary around execution. NVIDIA OpenShell isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in isolated containers at the edge. E2B provides cloud sandboxes through an SDK. ToolHive and Docker MCP Gateway containerize each MCP server. Docker's gateway repository was archived December 17, 2026. All of them decide where the agent may run and what it may reach.
 
 An **[agent firewall](/agent-firewall/)** reads what the agent sends through the connections that boundary allows. Pipelock inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured.
 
@@ -92,7 +93,7 @@ The sandbox is the wall. The firewall is the inspection at the gate in the wall.
 | **Reads** | Policy and destination | Request and response bytes, tool descriptions |
 | **Failure it stops** | Escape, host access, unlisted destination | Leaked secret, injection, poisoned tool, SSRF on an allowed path |
 | **Evidence** | Sandbox and gateway logs | Signed, hash-linked receipts that `pipelock verify-receipt` checks offline against the operator's published key, once a signing key is configured |
-| **Open-source examples** | OpenShell, E2B, ToolHive, Docker MCP Gateway | Pipelock |
+| **Open-source examples** | OpenShell, E2B, ToolHive, Docker MCP Gateway (archived) | Pipelock |
 
 ## How to use both
 

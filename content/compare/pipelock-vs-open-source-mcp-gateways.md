@@ -11,7 +11,7 @@ compare:
   subject: "Open source MCP gateways"
   subject_job: "One entry point in front of many MCP servers: routing, authentication, tool-level access control, and increasingly a guardrail hook."
   subject_boundary: "MCP transport, between clients and a fleet of servers"
-  subject_source: "Open source: Docker MCP Gateway (MIT), agentgateway (Apache-2.0), Obot (MIT), Lasso MCP Gateway (see its repository)"
+  subject_source: "Open source: Docker MCP Gateway (MIT, archived December 17, 2026), agentgateway (Apache-2.0), Obot (MIT), Lasso MCP Gateway (see its repository)"
   subject_pricing: "Free to run; some projects sell hosted or enterprise editions"
   subject_deploy: "Container, binary, or Python package depending on the project"
   pick_subject: "You front many MCP servers and need centralized auth, routing, and tool-level access policy before anything else."
@@ -20,7 +20,8 @@ compare:
 sources:
   - label: "docker/mcp-gateway README"
     url: "https://github.com/docker/mcp-gateway"
-    checked: 2026-09-01
+    checked: 2026-12-24
+    note: "repository archived December 17, 2026"
   - label: "agentgateway README"
     url: "https://github.com/agentgateway/agentgateway"
     checked: 2026-09-01
@@ -39,7 +40,7 @@ sources:
     checked: 2026-09-01
 faq:
   - q: "What is the best open source MCP gateway?"
-    a: "The right gateway depends on the job. Docker MCP Gateway provides container isolation and local Docker workflows. agentgateway provides routing, auth, CEL-based authorization, prompt guards, and an MCP guardrail hook. Lasso's gateway lists guardrail plugins and a server scanner. Obot bundles an MCP gateway into a governance platform with request and response filters. If you need payload inspection across MCP, HTTP, and WebSocket, route that traffic through Pipelock and configure signed receipts where you need them."
+    a: "The right gateway depends on the job. agentgateway provides routing, auth, CEL-based authorization, prompt guards, and an MCP guardrail hook. Lasso's gateway lists guardrail plugins and a server scanner. Obot bundles an MCP gateway into a governance platform with request and response filters. Docker MCP Gateway provided container isolation, but its repository was archived on December 17, 2026. If you need payload inspection across MCP, HTTP, and WebSocket, route that traffic through Pipelock and configure signed receipts where you need them."
   - q: "Is Pipelock an open source MCP gateway?"
     a: "Not in the routing sense. Pipelock is an open-source agent firewall and MCP proxy. It wraps a server or an MCP HTTP upstream, scans mediated tool descriptions, arguments, and responses, covers routed HTTP and WebSocket egress, and can emit signed receipts when a signing key is configured. It complements gateways rather than replacing their routing and access-control role."
   - q: "Do I need an MCP gateway or an MCP proxy?"
@@ -58,7 +59,7 @@ For the category definitions, see the [MCP gateway](/learn/mcp-gateway/) and [MC
 
 | Product | Primary job | Content inspection | Auth and access control | Suited for |
 |---|---|---|---|---|
-| **[Docker MCP Gateway](https://github.com/docker/mcp-gateway)** | Containerized MCP gateway with catalog and profiles | Secret blocking on by default; no injection or drift scanning documented | OAuth handling, gateway policy | Teams standardizing on Docker for MCP |
+| **[Docker MCP Gateway](https://github.com/docker/mcp-gateway)** | Containerized MCP gateway with catalog and profiles; repository archived December 17, 2026 | Secret blocking on by default; no injection or drift scanning documented | OAuth handling, gateway policy | Teams standardizing on Docker for MCP |
 | **[agentgateway](https://github.com/agentgateway/agentgateway)** | Routing and policy for LLM, MCP, and A2A traffic; Linux Foundation project | Prompt guards (regex, PII, moderation services); MCP guardrails via an external policy server | JWT, API keys, OAuth; CEL-based RBAC and MCP authorization | Teams that want Envoy-style routing and telemetry |
 | **[Lasso MCP Gateway](https://github.com/lasso-security/mcp-gateway)** | Security-first Python gateway | Guardrail plugins: PII masking, token masking, prompt injection, harmful content; server reputation and tool-description scanner | Simpler than infrastructure gateways | Teams focused on masking and injection with light setup |
 | **[Obot](https://docs.obot.ai/)** | MCP and LLM gateways inside a governance platform | Inspect, reject, or modify MCP requests and responses with MCP or webhook filters | Identity-provider groups, scoped credentials, audit logs | Teams that want routing, auth, and a broader internal platform |
@@ -100,7 +101,7 @@ If your main problem is "how do I stop poisoned tools, leaked credentials, and i
 | Scale model | One gateway in front of many servers | Usually one wrapper per server or upstream |
 | What it reads | Server identity, policy metadata, and increasingly a guardrail verdict | JSON-RPC payload contents |
 | Main failure it stops | Unauthorized or misrouted tool access | Poisoned descriptions, leaked credentials, injected responses |
-| Examples | Docker MCP Gateway, agentgateway, Obot | Pipelock MCP proxy |
+| Examples | agentgateway, Obot, Docker MCP Gateway (archived) | Pipelock MCP proxy |
 
 ## Recommended deployment patterns
 
@@ -110,7 +111,7 @@ If your main problem is "how do I stop poisoned tools, leaked credentials, and i
 
 **Production with sensitive data.** Run both. Gateway in front for routing and access control; Pipelock on the traffic path for inspection and receipts.
 
-**Developer laptops on Docker Desktop.** Docker MCP Gateway provides a local Docker workflow for centralizing servers. Add Pipelock when you need inspection as well as isolation.
+**Developer laptops on Docker Desktop.** Docker's docs say its MCP gateway runs in the background in Docker Desktop with MCP Toolkit enabled, which gives you a local way to centralize servers. The open source repository is archived, so check Docker's plans before you build on it. Add Pipelock when you need inspection as well as isolation.
 
 ## When to use both
 

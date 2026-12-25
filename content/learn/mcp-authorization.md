@@ -182,7 +182,7 @@ Who is actually doing MCP authorization in production as of April 2026, and wher
 
 **Solo.io: Gateway with OAuth 2.1.** Solo.io ships an MCP gateway with OAuth 2.1 support per the current spec. Part of a broader API gateway product.
 
-**Docker MCP Gateway.** Runs MCP servers in isolated containers with restricted networking. Includes basic secret controls and call tracing. The primary security model is container isolation rather than tool-level authorization, but the two complement each other.
+**Docker MCP Gateway.** Runs MCP servers in isolated containers with restricted networking. Includes basic secret controls and call tracing. The primary security model is container isolation rather than tool-level authorization, but the two complement each other. Docker archived the repository on December 17, 2026.
 
 **Pipelock: runtime proxy with audit and injection scanning.** Pipelock is not primarily an MCP authorization solution. It is a runtime proxy that wraps MCP servers, inspects tool descriptions for poisoning, scans arguments for credential leaks, scans responses for prompt injection, and writes a tamper-evident audit log. On the authorization axis, Pipelock handles content inspection and audit. It does not issue OAuth tokens, run an identity provider, or implement tool-level RBAC as a core feature. For the auth layer itself, pair Pipelock with a dedicated identity gateway like Aembit or agentgateway. Both run together without stepping on each other.
 

@@ -134,7 +134,7 @@ Treats MCP security as an egress problem. You decide which destinations the agen
 
 ### MCP gateway and routing
 
-Sits between agents and multiple MCP servers, centralizing auth, policy, routing, and approval flows. Examples: Docker MCP Gateway, Runlayer, agentgateway, TrueFoundry, Obot, Lasso, [Operant AI](https://www.operant.ai/), MintMCP. Strength: consolidation. The gateway becomes the single control point for authentication, audit, and tool approval. OWASP Top 10 rows on authentication, shadow MCP discovery (within gateway scope), and audit live here. Gap: coverage. Gateways only protect the servers they route. An agent calling an MCP server outside the gateway is invisible. Most gateways also do not do deep content inspection of responses. The gateway enforces who and where, not what.
+Sits between agents and multiple MCP servers, centralizing auth, policy, routing, and approval flows. Examples: Docker MCP Gateway (repository archived in December 2026), Runlayer, agentgateway, TrueFoundry, Obot, Lasso, [Operant AI](https://www.operant.ai/), MintMCP. Strength: consolidation. The gateway becomes the single control point for authentication, audit, and tool approval. OWASP Top 10 rows on authentication, shadow MCP discovery (within gateway scope), and audit live here. Gap: coverage. Gateways only protect the servers they route. An agent calling an MCP server outside the gateway is invisible. Most gateways also do not do deep content inspection of responses. The gateway enforces who and where, not what.
 
 ### Inspection, scanner, and runtime defense
 

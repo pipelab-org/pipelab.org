@@ -80,7 +80,7 @@ Gateways focus on routing, discovery, and access control for MCP servers. They d
 
 **Examples:**
 
-- **[Docker MCP Gateway](https://github.com/docker/mcp-gateway):** Manages containerized MCP servers. Provides tool-level access control and transport bridging. Agents connect to the gateway, which routes to the appropriate container. Focuses on isolation and management rather than content scanning.
+- **[Docker MCP Gateway](https://github.com/docker/mcp-gateway):** Manages containerized MCP servers. Provides tool-level access control and transport bridging. Agents connect to the gateway, which routes to the appropriate container. Focuses on isolation and management rather than content scanning. Docker archived the repository on December 17, 2026.
 - **[Runlayer](https://www.runlayer.com/):** AI control plane with access control, a registry of MCP servers, and hosting for custom ones. Unlike a routing-only gateway, its [ToolGuard](https://docs.runlayer.com/runlayer-toolguard) scanners also check tool definitions, inputs, and outputs. Runs as a Runlayer-hosted deployment or [self-hosted](https://docs.runlayer.com/deployment/overview) on AWS ECS with Terraform or on Kubernetes (docs checked 2026-10-14).
 - **[agentgateway](https://github.com/agentgateway/agentgateway) (Solo.io/Linux Foundation):** Open-source gateway for A2A (agent-to-agent) and MCP traffic. Focuses on routing, authentication, and observability across multiple agent protocols.
 
@@ -107,7 +107,7 @@ Governance matters when you have dozens of teams running hundreds of agents. If 
 | Pre-deploy config checking | Scanner | mcp-scanner, mcp-scan |
 | Credential leak prevention | Runtime firewall with DLP | Pipelock |
 | Prompt injection blocking | Runtime firewall with injection scanning | Pipelock, inference guardrails |
-| MCP tool access control | Gateway | Docker MCP Gateway, agentgateway |
+| MCP tool access control | Gateway | agentgateway, Docker MCP Gateway (archived) |
 | Domain-level egress control | Proxy with allowlists | Pipelock, iron-proxy |
 | Multi-team agent management | Governance platform | Zenity, Noma |
 | Compliance evidence | Firewall with audit logging + governance | Pipelock (flight recorder), Zenity |

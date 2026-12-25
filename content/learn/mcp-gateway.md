@@ -16,9 +16,9 @@ faq:
   - q: "What is the difference between content inspection and routing in an MCP gateway?"
     a: "Routing gateways handle which tools an agent can reach, who the agent is, and which backend serves each request. Content inspection gateways read the actual JSON-RPC payloads and flag tool descriptions, arguments, or responses that contain injection, secrets, or poisoned instructions. Both matter, but they solve different problems. Most products do one well and the other partially."
   - q: "Is an MCP gateway open source or commercial?"
-    a: "Both exist. Open source options include Docker MCP Gateway, agentgateway, IBM ContextForge, Microsoft MCP Gateway, Obot, and Lasso Security's open source MCP gateway. Commercial options include Permit MCP Gateway, Runlayer, TrueFoundry MCP Gateway, Operant AI, and MintMCP."
+    a: "Both exist. Open source options include agentgateway, IBM ContextForge, Microsoft MCP Gateway, Obot, and Lasso Security's open source MCP gateway. Docker MCP Gateway's code is public, but its repository is archived. Commercial options include Permit MCP Gateway, Runlayer, TrueFoundry MCP Gateway, Operant AI, and MintMCP."
   - q: "What is the best open source MCP gateway?"
-    a: "It depends on what you weigh most. Docker MCP Gateway runs MCP servers in containers, with per-server CPU and memory settings and a --block-secrets option. agentgateway, a Linux Foundation project, documents JWT, API key and OAuth authentication, RBAC with a CEL policy engine, and OpenTelemetry. Lasso Security's open source gateway ships guardrail plugins for PII and secret masking. Obot bundles an MCP gateway with access controls, a server catalog, and request and response filters. Pipelock can inspect traffic on the MCP path alongside a gateway."
+    a: "It depends on what you weigh most. agentgateway, a Linux Foundation project, documents JWT, API key and OAuth authentication, RBAC with a CEL policy engine, and OpenTelemetry. Lasso Security's open source gateway ships guardrail plugins for PII and secret masking. Obot bundles an MCP gateway with access controls, a server catalog, and request and response filters. Docker MCP Gateway ran MCP servers in containers, but Docker archived its repository on December 17, 2026. Pipelock can inspect traffic on the MCP path alongside a gateway."
   - q: "MCP gateway vs MCP proxy: which one do I need?"
     a: "Both, in most production deployments. An MCP gateway is the right choice when you need to route, authenticate, and authorize agent traffic across multiple MCP servers (a routing problem). An MCP proxy is the right choice when you need to inspect what is actually inside the JSON-RPC payloads (a content problem). The two are complementary, not interchangeable. Routing gateways without content inspection can authorize a connection to a poisoned tool description; content-inspecting proxies without routing have to be configured per server. Combining them gives you one audit surface, two enforcement points, and no single failure mode where a bad payload slips through."
 learn_cat: mcp
@@ -47,7 +47,7 @@ That chokepoint is the whole point. Without it, every agent talks to every serve
 
 The MCP gateway space has a vocabulary problem. Two different categories of product call themselves "MCP gateways," and they do different things. If you read the phrase in a vendor pitch, you cannot tell which one they mean without asking. Both are real. Both are useful. They are not the same.
 
-**Definition 1: Routing and access control.** This definition focuses on connecting clients to MCP servers, authenticating callers, and controlling access to tools. Gateways can also provide rate limits, traces, and metrics. Docker MCP Gateway, agentgateway, MintMCP, TrueFoundry, and IBM ContextForge offer routing and access controls; some also inspect content.
+**Definition 1: Routing and access control.** This definition focuses on connecting clients to MCP servers, authenticating callers, and controlling access to tools. Gateways can also provide rate limits, traces, and metrics. agentgateway, MintMCP, TrueFoundry, IBM ContextForge, and Docker MCP Gateway (repository archived) offer routing and access controls; some also inspect content.
 
 **Definition 2: Content inspection.** This is the security definition. The gateway reads the actual JSON-RPC payloads, looks at tool descriptions, tool arguments, and tool responses, and flags credential leaks, prompt injection, and [tool poisoning](/learn/mcp-tool-poisoning/). It cares about what is inside the message, not only who sent it. [Pipelock](/pipelock/), Lasso Security's open source gateway, and parts of Operant AI sit in this camp.
 
@@ -115,7 +115,7 @@ Four categories overlap in this space and the industry has not settled on clean 
 | Runs inline | Yes | Yes | Yes | No (pre-deploy or scheduled) |
 | Reads JSON-RPC payloads | No | Sometimes | Always | N/A |
 | Emits audit log | Yes | Yes | Yes | Report output |
-| Typical examples | Network firewall rules, egress filter | Docker MCP Gateway, agentgateway, Runlayer | Pipelock, Lasso open source, Promptfoo MCP proxy | Invariant Labs scanner, Cisco AI Defense |
+| Typical examples | Network firewall rules, egress filter | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock, Lasso open source, Promptfoo MCP proxy | Invariant Labs scanner, Cisco AI Defense |
 
 Treat these as layers, not alternatives. An allowlist tells you which servers are even reachable. A scanner checks the server definition before you deploy it. A gateway enforces auth and routing at runtime. A proxy inspects the payloads flowing through. Mature deployments use all four.
 
@@ -124,7 +124,7 @@ Treat these as layers, not alternatives. An allowlist tells you which servers ar
 These projects take different approaches to MCP routing and access. The maintainers' descriptions were checked 2026-11-13.
 
 - [agentgateway](https://github.com/agentgateway/agentgateway) is a proxy for MCP and agent communication.
-- [Docker MCP Gateway](https://github.com/docker/mcp-gateway) runs MCP servers in containers and exposes them through one gateway.
+- [Docker MCP Gateway](https://github.com/docker/mcp-gateway) runs MCP servers in containers and exposes them through one gateway. Docker archived the repository on December 17, 2026.
 - [IBM ContextForge](https://github.com/IBM/mcp-context-forge) is a registry and proxy for MCP, agents, and APIs.
 - [Microsoft MCP Gateway](https://github.com/microsoft/mcp-gateway) routes and manages MCP servers in Kubernetes.
 - [Obot](https://github.com/obot-platform/obot) provides an MCP gateway with access controls and a server catalog.
@@ -154,7 +154,7 @@ A high-level read of the space at a single point in time. Where a vendor does no
 
 | Product | Routing / multi-server | Tool-level RBAC | Content inspection | OpenTelemetry | Self-hostable |
 |---|---|---|---|---|---|
-| Docker MCP Gateway | Yes | Partial | Partial (secrets block) | Yes | Yes |
+| Docker MCP Gateway (archived December 17, 2026) | Yes | Partial | Partial (secrets block) | Yes | Yes |
 | agentgateway | Yes | Yes | Yes ([MCP guardrail processors](https://agentgateway.dev/docs/standalone/latest/documentation/mcp/guardrails/about/) inspect tool arguments and results, checked 2026-11-13) | Yes | Yes |
 | Lasso open source gateway | Partial | Not documented in public docs | Yes | Not documented in public docs | Yes |
 | Obot | Yes | Partial | MCP request and response filters | Not documented in public docs | Yes |

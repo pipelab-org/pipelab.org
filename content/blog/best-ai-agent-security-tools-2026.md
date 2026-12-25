@@ -143,6 +143,8 @@ Link: [github.com/NVIDIA-NeMo/Guardrails](https://github.com/NVIDIA-NeMo/Guardra
 
 ### 6. Docker MCP Gateway
 
+**Status, checked December 24, 2026:** Docker archived the open source repository on December 17, 2026, so it's read-only. Docker's docs still describe the gateway as part of Docker Desktop's MCP Toolkit. The entry below describes the last public code.
+
 Open source gateway from Docker that manages containerized MCP servers. Agents connect to the gateway, which routes to servers running in isolated containers. Includes a `--block-secrets` flag that filters secret-shaped data from tool responses, plus call tracing for observability.
 
 **Strengths**
@@ -331,7 +333,9 @@ Links: [reco.ai](https://www.reco.ai/), [obsidiansecurity.com](https://www.obsid
 
 ### 17. Coder Agent Firewall
 
-Coder ships an Agent Firewall feature inside its workspace product. Owns the #1 SERP slot for "agent firewall" via the workspace integration. The mechanism is workspace-level egress control: an agent running inside a Coder workspace gets a network policy that limits which destinations it can reach. The policy lives at the workspace boundary, not at the content layer.
+**Status, checked December 24, 2026:** Coder's docs say Agent Firewall is being phased out in favor of other ways to sandbox workspaces. Coder's workspace product continues.
+
+Coder shipped Agent Firewall as a feature inside its workspace product. The mechanism is workspace-level egress control: an agent running inside a Coder workspace gets a network policy that limits which destinations it can reach. The policy lives at the workspace boundary, not at the content layer.
 
 **Strengths**
 - Tied to the workspace lifecycle, so policy follows the agent without separate proxy configuration.

@@ -11,7 +11,7 @@ compare:
   subject: "Docker MCP Gateway"
   subject_job: "Runs MCP servers in isolated containers behind one gateway, with a catalog, shareable profiles, OAuth handling, and image signature checks."
   subject_boundary: "Container runtime and the MCP transport between client and servers"
-  subject_source: "Open source, MIT"
+  subject_source: "MIT; repository archived December 17, 2026"
   subject_pricing: "Free; ships with Docker Desktop and works with Docker CE. The Docker AI Governance bundle is invite-only."
   subject_deploy: "Docker CLI plugin"
   pick_subject: "You already run MCP servers in Docker and want per-server isolation, a catalog, shareable profiles, and image verification."
@@ -44,9 +44,11 @@ faq:
 
 ## The short version
 
+Docker archived the open source MCP Gateway repository on December 17, 2026, so it's read-only now. Docker's docs still describe the gateway and say it runs in the background in Docker Desktop with MCP Toolkit enabled. This comparison describes the last public code. Check with Docker before you start a new deployment on it.
+
 **[Pipelock](/pipelock/)** is an open-source agent firewall that scans HTTP, WebSocket, and MCP traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured. Single binary, no runtime dependencies.
 
-**[Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/)** is Docker's open-source MCP orchestrator. It runs MCP servers in isolated containers behind a single gateway endpoint, integrates with the Docker MCP Catalog, packages server sets as shareable profiles, handles OAuth for servers that need it, and verifies server image signatures. The docs note that the gateway as part of Docker's AI Governance bundle is invite-only; the open-source CLI plugin itself is public and MIT-licensed.
+**[Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/)** is Docker's open-source MCP orchestrator. It runs MCP servers in isolated containers behind a single gateway endpoint, integrates with the Docker MCP Catalog, packages server sets as shareable profiles, handles OAuth for servers that need it, and verifies server image signatures. The docs note that the gateway as part of Docker's AI Governance bundle is invite-only; the open-source CLI plugin's code is public, MIT-licensed and archived.
 
 Docker gives you container isolation and server management. Pipelock gives you content-level scanning. Isolation protects the host from a compromised server. Scanning looks at what an allowed server is saying.
 
@@ -79,7 +81,7 @@ Docker gives you container isolation and server management. Pipelock gives you c
 
 **OAuth and image verification.** The gateway handles OAuth flows for servers that need them, and signature verification for server images is on by default.
 
-**Distribution.** It ships with Docker. If your team already lives in Docker Desktop, the gateway is already there.
+**Distribution.** Docker's docs say the gateway runs in the background in Docker Desktop with MCP Toolkit enabled. If your team already uses that, the gateway is already there. The standalone open source repository is archived.
 
 ## Where Pipelock is stronger
 

@@ -76,7 +76,7 @@ A few independent projects worth knowing about:
 - iron-proxy, a community project for MCP server isolation.
 - Meta's [LlamaFirewall](https://github.com/meta-llama/PurpleLlama), a research-grade guardrails toolkit.
 - NVIDIA's [NeMo Guardrails](https://github.com/NVIDIA-NeMo/Guardrails), a programmable rails framework for LLM apps.
-- Docker's [MCP Gateway](https://github.com/docker/mcp-gateway), which adds a broker in front of MCP servers.
+- Docker's [MCP Gateway](https://github.com/docker/mcp-gateway), which adds a broker in front of MCP servers. (Update: the repository was archived December 17, 2026.)
 - [agentgateway](https://github.com/agentgateway/agentgateway), a Linux Foundation project focused on agent-to-agent routing.
 
 Any of these can still change hands, as Promptfoo's pending OpenAI deal shows. What's different is that every release under a permissive license remains forkable. If a new owner takes the project in a direction you don't like, you can keep running the version you have and a community can pick up the previous tree. That's the durable protection, not immunity.

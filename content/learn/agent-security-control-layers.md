@@ -17,9 +17,9 @@ faq:
   - q: "Why are there four agent-security layers and not one?"
     a: "Because they catch different attacks. A sandbox cannot inspect MCP traffic content. An identity broker cannot tell you a tool description was rewritten between approval and call. An MCP gateway sees tool calls but not the raw HTTP an agent might fall back to. An egress inspector sees the bytes but not the workspace process that produced them. A defensible deployment combines controls from multiple layers so each layer covers a different failure mode."
   - q: "Where does Pipelock sit?"
-    a: "Layer 4: content inspection at the egress boundary with signed action receipts. Pipelock runs as a local proxy between the agent and the network, scans every HTTP, MCP, and WebSocket message in both directions for credential leaks, prompt injection, SSRF, and tool poisoning, and emits an Ed25519-signed receipt for every adjudicated action. Receipts chain by hash into a tamper-evident evidence trail any third party can verify offline (Apache-2.0 core; Enterprise features under ELv2)."
+    a: "Layer 4: content inspection at the egress boundary with signed action receipts. Pipelock runs as a local proxy between the agent and the network, scans the HTTP, MCP, and WebSocket traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning. It reads inside HTTPS only with TLS interception on. With a signing key set, it writes Ed25519-signed receipts for blocked actions, and for allowed ones when receipts are required. Receipts chain by hash into a tamper-evident trail a third party can verify offline (Apache-2.0 core; Enterprise features under ELv2)."
   - q: "Is Pipelock a competitor to Coder, Astrix, or Docker MCP Gateway?"
-    a: "Not directly. Coder Agent Firewall is a process-level isolation tool tied to Coder workspaces. Astrix and Reco discover and govern AI agent identities and SaaS access. Docker MCP Gateway and IBM ContextForge route and mediate MCP tool calls. None of these inspect content for credential leaks or emit signed receipts. The four layers complement each other; a serious operator deploys controls from two or three lanes."
+    a: "Not directly. Coder Agent Firewall is a process-level isolation tool tied to Coder workspaces, and Coder's docs say it's being phased out. Astrix and Reco discover and govern AI agent identities and SaaS access. IBM ContextForge routes and mediates MCP tool calls, as did Docker MCP Gateway before its repository was archived. Some of these filter content too: Docker's gateway blocks secret-shaped data, and ContextForge has a PII filter plugin. The four layers complement each other; a serious operator deploys controls from two or three lanes."
   - q: "What happens if a deployment skips layer 4?"
     a: "Sandboxing blocks the wrong process from running. Identity governance blocks the wrong principal from authenticating. MCP gateways block the wrong tool from being routed. None of those layers see the bytes flowing between an authorized agent and an authorized endpoint, so credential exfiltration via query string, prompt injection in a fetched response, and tool poisoning in a returned description all pass through unobserved. Layer 4 is the only layer that produces evidence of what actually crossed the boundary."
   - q: "Can layer 4 replace the other layers?"
@@ -46,6 +46,7 @@ controlled proxy port.
   Landlock V4 for network isolation. Terraform module bundled into
   Coder workspaces. Restricts which domains and HTTP methods an agent
   can reach. Logs decisions to the Coder control plane.
+  Coder's docs now say Agent Firewall is being phased out in favor of other ways to sandbox workspaces.
 - **iron-proxy** ([Pipelock vs iron-proxy](/compare/pipelock-vs-iron-proxy/)). Open-source Go egress firewall built around domain
   allowlists with boundary secret rewriting. Process-runs alongside the
   agent inside a container.
@@ -93,7 +94,7 @@ fold light scanning into the gateway.
 **Named examples:**
 
 - **Docker MCP Gateway.** Container-isolated MCP server runtime with
-  routing and basic tool-level controls.
+  routing and basic tool-level controls. Repository archived December 17, 2026.
 - **IBM ContextForge.** Open-source MCP gateway federating MCP, A2A,
   and REST/gRPC behind a single registry.
 - **TrueFoundry.** Commercial MCP gateway with auth, observability,
@@ -119,10 +120,10 @@ prompt injection or DLP patterns.
 
 ## Layer 4: egress inspection with signed action receipts
 
-Sits inline on the agent's outbound network and inspects every byte.
+Sits inline on the agent's outbound network and inspects the traffic it can read.
 Decodes layered encodings, normalizes Unicode evasion, scans request
-and response bodies, runs MCP-aware tool scanning, and emits a signed
-receipt for every adjudicated action. Receipts chain by hash into a
+and response bodies, runs MCP-aware tool scanning, and can emit signed
+receipts for its decisions. Receipts chain by hash into a
 tamper-evident log a relying party can verify offline.
 
 **Named examples:**
