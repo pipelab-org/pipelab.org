@@ -63,7 +63,7 @@ Agent Scan checks what is installed before you trust it. Pipelock checks what it
 | **Credential scanning (DLP)** | {{< stat key="dlp_patterns" >}} patterns, encoding-aware, on live traffic | Sensitive data handling checks on components |
 | **Prompt injection** | Deterministic patterns with multi-pass normalization on responses | Injection checks on component content |
 | **Malware patterns in skills** | Not in scope | Yes |
-| **SSRF protection** | Yes | Not in scope |
+| **Destination checks** | Private IP, metadata, and DNS rebinding checks on routed traffic | During remote MCP inspection, refuses link-local and known metadata addresses. Allows loopback and private addresses for internal servers. |
 | **Enforcement** | Blocks or warns on mediated traffic | Reports; not on the traffic path |
 | **Signed receipts** | Ed25519 with a recorder directory and signing key, verifiable offline | Reports |
 | **License** | Apache-2.0 core; Enterprise under ELv2 | Apache-2.0 |
@@ -80,7 +80,7 @@ Agent Scan checks what is installed before you trust it. Pipelock checks what it
 
 **Runtime truth.** A component that passed a scan can still change later. Pipelock reads the tool description every session, fingerprints it, and flags drift.
 
-**Traffic inspection.** Credentials in a request body, an injected web page, an SSRF attempt: none of these are in a component scan. Pipelock inspects routed traffic and needs TLS interception to read HTTPS bodies inside CONNECT tunnels.
+**Traffic inspection.** Component scans don't inspect an agent's live requests or the web pages it receives. Pipelock inspects routed traffic and needs TLS interception to read HTTPS bodies inside CONNECT tunnels.
 
 **Enforcement and evidence.** Pipelock blocks on mediated paths and can emit signed receipts for mediated decisions when a recorder directory and signing key are configured. A scanner reports.
 

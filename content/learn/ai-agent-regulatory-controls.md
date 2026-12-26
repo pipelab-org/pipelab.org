@@ -68,7 +68,7 @@ ISO/IEC 42001, DORA, NIS2, and Colorado law are regulatory background below, not
 - Article 5 prohibited practices: applied from February 2, 2025
 - Article 51-55 general-purpose AI model obligations: applied from August 2, 2025
 - Regulation (EU) 2026/1744, the Digital Omnibus on AI, was published in the Official Journal on July 24, 2026 and entered into force on July 27, 2026
-- Article 50 transparency duties: apply from August 2, 2026. Generative systems already on the market by then had until [December 2, 2026](https://ai.gov.gr/en/announcements/eu-ai-act-new-prohibitions-and-mandatory-marking-of-ai-generated-content-for-all-systems-apply-from-2-december/) to mark their output
+- Article 50 transparency duties: apply from August 2, 2026. Providers of generative systems placed on the market before that date had until [December 2, 2026](https://ai.gov.gr/en/announcements/eu-ai-act-new-prohibitions-and-mandatory-marking-of-ai-generated-content-for-all-systems-apply-from-2-december/) to mark their output
 - New ban on AI systems that generate non-consensual sexual imagery or child sexual abuse material: applies from [December 2, 2026](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
 - Stand-alone Annex III high-risk AI system obligations: apply from **December 2, 2027**
 - Annex I embedded-in-product safety-component obligations: apply from **August 2, 2028**

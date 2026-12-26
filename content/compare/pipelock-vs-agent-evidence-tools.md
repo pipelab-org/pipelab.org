@@ -110,7 +110,7 @@ A deployer-held key proves what the mediator decided. It doesn't make the operat
 
 ## Not on this table
 
-Two more projects came up in research and were left off. CertNode publishes a receipt format and a verify-only npm package, but its website answered every request with a paused-deployment notice on the date checked and the source repository path in the package metadata didn't resolve, so key custody couldn't be confirmed from a primary source. Hopframe is a BSL-licensed alpha with signed hash chains and Sigstore anchoring on paper, and a single maintainer; the claims weren't exercised. Both may earn a row later.
+Two more projects came up in research and were left off. [CertNode](https://certnode.io/platform) documents signed AI provenance receipts, independent timestamps, and an offline verifier. Its platform overview doesn't specify who holds the AI provenance signing key. Hopframe is a BSL-licensed alpha with signed hash chains and Sigstore anchoring on paper, and a single maintainer; the claims weren't exercised. Both may earn a row later.
 
 ## Further reading
 

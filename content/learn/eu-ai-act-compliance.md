@@ -134,7 +134,7 @@ The shipped NIST AI RMF mapping is separate from the EU AI Act mapping. GOVERN a
 | 24 July 2026 | Regulation (EU) 2026/1744, the Digital Omnibus on AI, published in the Official Journal | Published |
 | 27 July 2026 | Regulation (EU) 2026/1744 enters into force | In force |
 | 2 August 2026 | General application, including the Article 50 transparency duties. High-risk obligations moved to the later dates below | In force |
-| 2 December 2026 | New ban on AI systems that generate non-consensual sexual imagery or child sexual abuse material. Older generative systems must now mark their output under Article 50(2) | In force |
+| 2 December 2026 | New ban on AI systems that generate non-consensual sexual imagery or child sexual abuse material. The Article 50(2) marking transition ends for providers of generative systems placed on the market before 2 August 2026 | In force |
 | 2 December 2027 | Stand-alone Annex III high-risk obligations | Current text |
 | 2 August 2028 | Annex I embedded-in-product safety-component obligations | Current text |
 
