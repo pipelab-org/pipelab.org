@@ -45,6 +45,14 @@ sources:
     url: "https://github.com/bkuan001/halo-record"
     checked: 2026-12-26
     note: "Apache-2.0; hash chain with no signatures, opt-in witness and RFC 3161 timestamp, framework adapters fail open by default and can raise after the action in strict mode"
+  - label: "CertNode proof engine"
+    url: "https://certnode.io/platform"
+    checked: 2026-12-26
+    note: "describes signed AI provenance receipts, independent timestamps, and offline verification"
+  - label: "CertNode signing and verification documentation"
+    url: "https://certnode.io/docs/cryptographic-stack"
+    checked: 2026-12-26
+    note: "documents service-side signing for AI provenance and public verification keys"
 faq:
   - q: "What separates these tools if they all produce tamper-evident records?"
     a: "Three things. Who holds the signing key: the deployer (Pipelock, Attested Intelligence, Obsigna) or a vendor by default (Asqav, with customer-managed and self-hosted options). Halo-record uses a hash chain without a signing key. Pipelock and Attested Intelligence record at the mediator. Obsigna uses an out-of-process signer. Halo-record can record in the agent or ingest events. Asqav signs actions submitted through its SDK. And what it covers: MCP tool calls only, framework events, or the agent traffic routed through a mediator."
@@ -110,7 +118,7 @@ A deployer-held key proves what the mediator decided. It doesn't make the operat
 
 ## Not on this table
 
-Two more projects came up in research and were left off. [CertNode](https://certnode.io/platform) documents signed AI provenance receipts, independent timestamps, and an offline verifier. Its platform overview doesn't specify who holds the AI provenance signing key. Hopframe is a BSL-licensed alpha with signed hash chains and Sigstore anchoring on paper, and a single maintainer; the claims weren't exercised. Both may earn a row later.
+Two more projects came up in research and were left off. [CertNode](https://certnode.io/platform) documents signed AI provenance receipts, independent timestamps, and an offline verifier. Its [signing documentation](https://certnode.io/docs/cryptographic-stack) describes its service signing AI provenance receipts and publishing the verification keys. Hopframe is a BSL-licensed alpha with signed hash chains and Sigstore anchoring on paper, and a single maintainer; the claims weren't exercised. Both may earn a row later.
 
 ## Further reading
 
