@@ -8,7 +8,7 @@
 # size or licence, because that is the question a reader arrives with.
 
 pipelock:
-  job: "Agent firewall. Mediates HTTP, WebSocket, and MCP traffic routed through it, scans it for secret leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured."
+  job: "Agent firewall. Mediates HTTP, WebSocket, and MCP traffic routed through it, scans it for secret leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured."
   boundary: "Network path, outside the agent process"
   source: "Open source, Apache-2.0 core; Enterprise under ELv2"
   pricing: "Free core; paid Pro and Enterprise tiers"

@@ -5,7 +5,7 @@ subtitle: "A focused, self-hosted agent firewall next to an enterprise AI securi
 description: "Pipelock is a self-hosted open-source agent firewall. Prisma AIRS is Palo Alto Networks' enterprise AI security platform. Compare shape and scope."
 date: 2026-04-11
 lastmod: 2026-12-26
-reviewed: "September 2026"
+reviewed: "December 2026"
 compare_cat: "platform"
 compare:
   subject: "Prisma AIRS"

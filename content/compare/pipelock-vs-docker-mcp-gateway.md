@@ -5,7 +5,7 @@ subtitle: "Content inspection next to container isolation. Different layers of M
 description: "Compare Docker MCP Gateway's container isolation with Pipelock's traffic inspection. Docker archived the gateway's open source repository."
 date: 2026-04-05
 lastmod: 2026-12-26
-reviewed: "September 2026"
+reviewed: "December 2026"
 compare_cat: "egress"
 compare:
   subject: "Docker MCP Gateway"

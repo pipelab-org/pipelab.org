@@ -6,7 +6,7 @@ subtitle: "A pre-deploy scanner that finds installed agents, MCP servers, and sk
 description: "Compare Pipelock with Snyk Agent Scan, the open-source scanner for agents, MCP servers, and skills. Pre-deploy scanning versus runtime inspection."
 date: 2026-09-01
 lastmod: 2026-12-26
-reviewed: "September 2026"
+reviewed: "December 2026"
 compare_cat: "sandbox"
 compare:
   subject: "Snyk Agent Scan"

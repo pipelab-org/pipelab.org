@@ -5,7 +5,7 @@ subtitle: "Content scanning next to a sandbox reference stack. NemoClaw decides 
 description: "NemoClaw runs agents inside NVIDIA OpenShell sandboxes with network policy. Pipelock scans what they send. Compare sandbox vs agent firewall."
 date: 2026-04-05
 lastmod: 2026-12-26
-reviewed: "September 2026"
+reviewed: "December 2026"
 compare_cat: "sandbox"
 compare:
   subject: "NemoClaw"
