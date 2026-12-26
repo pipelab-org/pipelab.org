@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall vs WAF: Do You Need Both?"
 subtitle: "They share the word firewall. A WAF protects servers from users. An agent firewall inspects the traffic an agent sends and receives when that traffic is routed through it."
 description: "Agent firewall vs WAF: compare inbound web protection with inspection of routed agent traffic, and see when your security setup needs both."
 date: 2026-02-24
-lastmod: 2026-11-14
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "concept"
 compare:

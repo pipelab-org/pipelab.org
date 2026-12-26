@@ -5,7 +5,7 @@ seoTitle: "Runlayer Pricing: Compare Pipelock"
 subtitle: "A self-hosted proxy that inspects routed agent traffic, next to a Runlayer-hosted or self-hosted AI control plane with MCP governance and content inspection."
 description: "Compare Runlayer pricing and MCP governance with Pipelock’s free core and paid plans. Runlayer asks buyers to contact its account team for terms."
 date: 2026-04-05
-lastmod: 2026-11-13
+lastmod: 2026-12-26
 reviewed: "October 2026"
 compare_cat: "platform"
 compare:

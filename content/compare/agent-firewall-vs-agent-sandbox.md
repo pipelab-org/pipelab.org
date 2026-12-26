@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall vs Agent Sandbox Explained"
 subtitle: "A sandbox decides where an agent may run and what it may reach. An agent firewall inspects what the agent sends through the connections the sandbox allows."
 description: "Agent firewall vs agent sandbox: OpenShell, Cloudflare Sandbox, E2B, and ToolHive contain execution. An agent firewall inspects the allowed traffic."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "concept"
 compare:

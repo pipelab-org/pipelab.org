@@ -5,7 +5,7 @@ seoTitle: "Continue MCP Server Configuration and Security"
 subtitle: "Wrap the MCP servers in Continue.dev's YAML config with bidirectional scanning."
 description: "Configure Continue MCP servers with Pipelock to scan tool calls and responses. Follow the YAML setup, manual wrapping, and verification steps."
 date: 2026-05-16
-lastmod: 2026-09-29
+lastmod: 2026-12-26
 learn_cat: ide
 level: intro
 howto_steps:
@@ -46,7 +46,7 @@ Continue sessions frequently involve:
 | MCP tool execution | Filesystem, databases, APIs | Tool poisoning, rug-pull updates, chain attacks |
 | Conversation history | Past plans, tool outputs | An injected instruction surviving across resume |
 
-Pipelock sits inline on each MCP server. It scans `tools/call` arguments outbound for DLP, scans tool responses inbound for prompt injection, scans tool definitions for poisoned descriptions, and emits signed action receipts so an operator can prove what happened.
+Pipelock sits inline on each MCP server you wrap. It scans `tools/call` arguments outbound for DLP, scans tool responses inbound for prompt injection, and scans tool definitions for poisoned descriptions. With receipt signing configured, it also writes signed [action receipts](#action-receipts).
 
 ## Install pipelock
 

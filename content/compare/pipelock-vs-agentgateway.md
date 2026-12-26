@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs agentgateway: Agent Proxy Comparison"
 subtitle: "A Linux Foundation data plane for LLM, MCP, and A2A traffic next to an agent firewall that inspects payloads and signs receipts. Routing and authorization versus content and evidence."
 description: "Compare Pipelock with agentgateway, the Linux Foundation proxy for LLM, MCP, and A2A traffic. Routing and CEL authorization versus inspection and receipts."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

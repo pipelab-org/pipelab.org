@@ -5,7 +5,7 @@ seoTitle: "Cloudflare AI Gateway vs Pipelock Comparison"
 subtitle: "A self-hosted agent firewall on the agent's network path, next to a hosted gateway in front of the LLM API. Different boundaries, different evidence."
 description: "Pipelock is an open-source agent firewall. Cloudflare AI Gateway is a hosted caching, analytics, and guardrail layer for LLM calls. Compare both."
 date: 2026-05-04
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

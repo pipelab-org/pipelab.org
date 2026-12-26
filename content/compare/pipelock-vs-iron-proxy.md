@@ -5,7 +5,7 @@ seoTitle: "Iron Proxy vs Pipelock: Egress Comparison"
 subtitle: "Content inspection with signed receipts next to default-deny egress with credential brokering. Two open-source proxies, two halves of the same problem."
 description: "Compare iron-proxy and Pipelock for agent egress: destination rules, credential injection, content inspection, MCP security, and signed receipts."
 date: 2026-04-11
-lastmod: 2026-11-13
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

@@ -5,7 +5,7 @@ subtitle: "Detection is free. Coordination is paid. Governance is enterprise."
 description: "Pipelock pricing: free agent firewall, full scanning. Pro coordination $49/mo. Assess $999/yr adds server findings, remediation, and framework mappings."
 og_image: "https://pipelab.org/images/og/og-pricing.png"
 disable_cta: true
-lastmod: 2026-08-08
+lastmod: 2026-12-26
 type: pricing
 faq:
   - q: "What counts as a \"security profile\"?"

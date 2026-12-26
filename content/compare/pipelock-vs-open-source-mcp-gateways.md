@@ -4,7 +4,7 @@ linkTitle: "Pipelock vs Open Source MCP Gateways"
 subtitle: "Routing gateways centralize auth and multi-server policy, and several now add guardrails. Pipelock adds payload inspection on routed traffic and optional signed receipts."
 description: "Compare agentgateway, Lasso, Obot, and Docker's archived MCP Gateway repository with Pipelock's scanning proxy and agent firewall."
 date: 2026-04-18
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

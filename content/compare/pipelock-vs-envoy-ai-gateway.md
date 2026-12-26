@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs Envoy AI Gateway: MCP and LLM Gateway"
 subtitle: "An Envoy Gateway extension that fronts LLM APIs and multiplexes MCP servers, next to an agent firewall that inspects payloads and signs receipts."
 description: "Compare Pipelock with Envoy AI Gateway, the Envoy extension for LLM routing and MCP multiplexing with OAuth and CEL rules. Routing versus inspection."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall vs Agent Authorization Gateway"
 subtitle: "Authorization gateways decide who may call which tool with which credential. An agent firewall inspects what crosses the wire once the call is allowed."
 description: "Agent firewall vs authorization gateway: Arcade, Auth0, Cerbos, and Okta decide who may act. An agent firewall inspects what the allowed call carries."
 date: 2026-09-01
-lastmod: 2026-10-14
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "concept"
 compare:

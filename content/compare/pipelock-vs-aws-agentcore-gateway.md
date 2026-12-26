@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs Amazon Bedrock AgentCore Gateway"
 subtitle: "A managed AWS gateway that turns APIs, Lambda functions, and services into MCP tools with ingress and egress auth, next to a self-hosted agent firewall that inspects payloads and signs receipts."
 description: "Compare Pipelock with Amazon Bedrock AgentCore Gateway, the managed endpoint that fronts MCP tools and agents with OAuth. Managed routing vs inspection."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "egress"
 compare:

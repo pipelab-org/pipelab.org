@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs ToolHive: MCP Isolation vs Inspection"
 subtitle: "Stacklok's runtime puts every MCP server in an isolated container with permissions and secrets management. Pipelock inspects routed server traffic and can emit signed receipts when configured."
 description: "Compare Pipelock with Stacklok ToolHive, which runs MCP servers in isolated containers with permissions and secrets. Isolation versus payload inspection."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "sandbox"
 compare:

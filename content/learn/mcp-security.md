@@ -5,7 +5,7 @@ seoTitle: "MCP Security Best Practices: 2026 Checklist"
 subtitle: "Guide to Model Context Protocol risks, best practices, and the runtime defenses that stop tool poisoning, leaks, and injection."
 description: "MCP security best practices checklist for 2026, mapped to the OWASP MCP Top 10: tool poisoning, secret leaks, SSRF, runtime defenses, and audit."
 date: 2026-02-24
-lastmod: 2026-11-14
+lastmod: 2026-12-26
 faq:
   - q: "What is MCP security?"
     a: "MCP security is the practice of protecting AI agents that use the Model Context Protocol to call external tools. It covers threats like tool description poisoning, rug-pull attacks, credential exfiltration through tool arguments, prompt injection in tool responses, SSRF through tool-triggered requests, shadow MCP servers, and supply chain compromise of MCP server packages. MCP security differs from API security because MCP tool descriptions enter the agent's context window and can influence model behavior."
@@ -98,6 +98,8 @@ A tool definition is text the model reads. Poisoning can sit in the description,
 ### 4. Detect drift and pin the tool inventory
 
 Fingerprint each tool definition on first sight. Flag any change inside a session, and treat tools that appear after the first `tools/list` as unknown. This is what catches a rug-pull: a tool that passes review and then changes.
+
+The July 28, 2026 version of MCP [removed protocol sessions](https://modelcontextprotocol.io/specification/2026-07-28/changelog), so there's no session ID to pin to. Tie the pin to something you control, such as the wrapped server process or the signed-in caller.
 
 ### 5. Scan tool arguments for credentials
 
@@ -451,6 +453,8 @@ tool_chain_detection:
 ### Pin the tool inventory per session
 
 Session binding records the tools from the first `tools/list` response and blocks any tool that appears later. It needs tool scanning for the baseline. It is off by default because some servers add tools dynamically, so enable it where the inventory should be stable.
+
+MCP's July 28, 2026 version has no protocol sessions. For those requests, Pipelock's HTTP listener [ties the pin to the authenticated caller](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md#mcp-session-binding), starting with the first authenticated request. Everyone who shares one listener token shares one pin.
 
 ```yaml
 mcp_tool_scanning:
