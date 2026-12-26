@@ -315,7 +315,7 @@ faq:
       <p class="pricing-fleet-eyebrow">Assess &middot; annual license</p>
       <h2 class="pricing-fleet-title" data-fx="decrypt">Grade your deployment. Keep the receipt.</h2>
       <div class="assess-price"><span class="currency">$</span>999<span class="period">/yr</span></div>
-      <p class="assess-desc">Start with <code>pipelock assess init</code> to create an assessment run. The full report includes server-specific findings, remediation guidance, and detailed framework mappings. Run collects evidence; finalize generates HTML and JSON output with an Ed25519-signed manifest by default in both tiers; the license adds an optional offline-verifiable attestation and badge anyone can re-check with the free verifier.</p>
+      <p class="assess-desc">Start with <code>pipelock assess init --config pipelock.yaml</code> to create a run for your configuration. The full report includes server-specific findings, remediation guidance, and detailed framework mappings. Run collects evidence; finalize generates HTML and JSON output with an Ed25519-signed manifest by default in both tiers; the license adds an optional offline-verifiable attestation and badge anyone can re-check with the free verifier.</p>
       <div class="assess-actions">
         <a href="/assess/" class="btn btn-primary">Get Assess License</a>
         <a href="/assess/demo-assessment/" class="btn btn-ghost">View a demo report</a>
@@ -332,7 +332,7 @@ faq:
           <li><i>&#10003;</i> signed manifest</li>
           <li><i>&#10003;</i> attestation + badge</li>
           <li><i>&#10003;</i> HTML &middot; JSON &middot; SARIF</li>
-          <li class="assess-report-cmd">$ pipelock assess init</li>
+          <li class="assess-report-cmd">$ pipelock assess init --config pipelock.yaml</li>
         </ul>
       </div>
       <div class="assess-report-bars">

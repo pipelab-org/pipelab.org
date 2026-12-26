@@ -133,7 +133,7 @@ These compose. Put iron-proxy at the credential boundary and Pipelock on the con
 
 ## Two implementation notes, stated fairly
 
-iron-proxy's OAuth token injection is fail-open by default, while its AWS, GCP, and HMAC transforms reject the request when a credential is unavailable. In the OAuth transform, `require` defaults to false, and the source comment says a mint failure is logged and the request is forwarded without the token so one broken credential doesn't take down every matching request. That's a defensible availability choice, and you can set `require: true` per entry. It's worth knowing before you rely on the swap as a security boundary. Pipelock's mediated enforcement paths fail closed: a timeout or a parse failure blocks the request. Receipts for blocked requests are best-effort.
+iron-proxy's OAuth token injection is fail-open by default, while its AWS, GCP, and HMAC transforms reject the request when a credential is unavailable. In the OAuth transform, `require` defaults to false, and the source comment says a mint failure is logged and the request is forwarded without the token so one broken credential doesn't take down every matching request. That's a defensible availability choice, and you can set `require: true` per entry. It's worth knowing before you rely on the swap as a security boundary. An incomplete scan on a supported Pipelock enforcement path can stop forwarding or cut off a response stream that has already started. Receipts for blocked decisions are best-effort.
 
 iron-proxy's payload inspection applies to ordinary HTTP request paths. Its README describes WebSocket upgrades as proxied natively as streams, and no frame-level inspection is documented for that path. Pipelock scans WebSocket frames in both directions.
 

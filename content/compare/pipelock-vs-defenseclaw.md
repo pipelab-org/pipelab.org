@@ -86,7 +86,7 @@ That last point is the update since this page was first written. DefenseClaw sta
 
 **Inspection depth.** Encoding-aware DLP across URLs, headers, bodies, and tool arguments; injection normalization passes; tool fingerprinting and rug-pull drift detection; A2A scanning.
 
-**Fail-closed mediation.** On Pipelock's mediated paths a timeout or parse failure blocks the request and Pipelock can emit a signed block receipt on a best-effort basis when the recorder directory and signing key are configured. DefenseClaw's modes let an operator choose observe, which records but doesn't block.
+**Fail-closed mediation.** An incomplete scan on a supported enforcement path can stop forwarding or cut off a response stream that has already started. With a recorder directory and signing key configured, Pipelock can emit a signed block receipt on a best-effort basis. DefenseClaw's modes let an operator choose observe, which records but doesn't block.
 
 **Signed evidence.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions that an auditor can verify offline against the operator's key.
 

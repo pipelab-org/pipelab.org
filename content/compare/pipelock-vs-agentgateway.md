@@ -84,11 +84,11 @@ agentgateway answers who may reach what, and routes it. Pipelock answers what is
 
 **Inspection depth.** Encoding-aware DLP across URLs, headers, bodies, and tool arguments; injection normalization passes on responses; tool-description fingerprinting and drift detection; SSRF checks on literal IPs and on resolved addresses. agentgateway's documented content controls are regex, PII detectors, calls to moderation services, and CEL or external-server guardrails on MCP calls.
 
-**Content scanning on general egress.** Pipelock runs DLP and injection scanning on the HTTP and WebSocket traffic routed through it. HTTPS contents need TLS interception, which is off by default. agentgateway can also run as an egress proxy with host allowlists and optional TLS termination, but its docs describe prompt guards for LLM routes, not for general egress.
+**Content scanning on general egress.** On routed HTTP traffic, Pipelock checks requests for credential leaks and ordinary web responses for prompt injection. It checks supported event streams for both, and also scans WebSocket traffic. HTTPS contents inside CONNECT tunnels need TLS interception, which is off by default. agentgateway can also run as an egress proxy with host allowlists and optional TLS termination, but its docs describe prompt guards for LLM routes, not for general egress.
 
 **Evidence.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions. The verifier checks them offline against the operator's key. agentgateway emits telemetry.
 
-**Fail-closed mediation.** A timeout or parse failure on a Pipelock-mediated path blocks the request. Receipts for blocked requests are best-effort.
+**Fail-closed mediation.** An incomplete scan on a supported enforcement path can stop forwarding or cut off a response stream that has already started. Receipts for blocked decisions are best-effort.
 
 ## Architecture difference
 

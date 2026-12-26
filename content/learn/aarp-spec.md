@@ -23,7 +23,7 @@ tags:
 ---
 
 With a recorder directory and signing key configured, [Pipelock](/pipelock/) can
-sign an [action receipt](/learn/action-receipt-spec/) for each decision it mediates. A valid
+sign [action receipts](/learn/action-receipt-spec/) for supported mediation decisions. A valid
 receipt signature proves the bytes were signed by a key and not altered. It
 proves nothing about whether the decision was correct, whether something
 bypassed the mediator, or whether the receipt is the whole story. AARP is the
