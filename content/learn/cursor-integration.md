@@ -163,7 +163,7 @@ Output (abridged):
 }
 ```
 
-Exit `0` means the Ed25519 signature validated **and** every policy gate passed. Exit `1` means the capsule was unreadable or failed signature or integrity verification. Exit `2` means the signature was valid but a gate failed. Three states, three different CI actions.
+Exit `0` means the Ed25519 signature validated **and** every policy gate passed. Exit `1` means verification could not complete, including invalid arguments, an unreadable proof or key, a bad signature, an expired capsule, or a schema mismatch. Exit `2` means the signature was valid but a gate failed. Three states, three different CI actions.
 
 ## Scan your repo first
 

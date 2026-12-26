@@ -270,7 +270,7 @@ pipelock vscode install   # rewrites .vscode/mcp.json
 pipelock codex install    # wraps the Codex servers it can preserve; read its skip lines
 ```
 
-For Continue.dev, run `pipelock continue install` to wrap supported YAML entries, or wrap JSON entries and remote entries with headers by hand following [Continue.dev MCP Security](/learn/continue/). For Grok Build, there is no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
+For Continue.dev, run `pipelock continue install` for supported YAML entries. Follow [Continue.dev MCP Security](/learn/continue/) for manual wrapping of standalone JSON entries and remote servers with headers, and migrate legacy `config.json` to YAML first. For Grok Build, there is no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
 
 Inspect the MCP config files Pipelock knows about:
 
