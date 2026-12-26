@@ -16,7 +16,7 @@ howto_steps:
   - name: Preview the wrap
     text: Run pipelock codex install with the config and --dry-run. Read every skip line, because a server skipped for its settings stays unwrapped.
   - name: Wrap the servers
-    text: Run pipelock codex install with the same config, restart Codex, and confirm each server's command in codex mcp list is pipelock.
+    text: Run pipelock codex install with the same config, restart Codex, and confirm each server you wrapped shows pipelock as its command in codex mcp list.
   - name: Check the wrapper
     text: Confirm that codex mcp list shows pipelock as the command for each server you wrapped. To see a block, use a throwaway test server and never one connected to a real account.
 faq:

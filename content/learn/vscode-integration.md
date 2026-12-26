@@ -62,6 +62,8 @@ pipelock vscode install
 
 Read any skip warnings, then restart VS Code. Check `.vscode/mcp.json` for the intended wrappers and confirm VS Code launches those servers through `pipelock mcp proxy`. Discovery skips the workspace MCP file.
 
+You can also run `pipelock verify-install` to check the scanner pipeline. Inside a container it also tests direct connections to public addresses, and this diagnostic cannot confirm that VS Code launched your MCP wrappers.
+
 The command wraps supported entries in your project's `.vscode/mcp.json`. It backs up the existing file to `.bak` before rewriting it. A rerun skips entries with the current wrapper format and can update older wrappers.
 
 ## How it works

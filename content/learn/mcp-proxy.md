@@ -270,7 +270,7 @@ pipelock vscode install   # rewrites .vscode/mcp.json
 pipelock codex install    # wraps the Codex servers it can preserve; read its skip lines
 ```
 
-For Continue.dev, use the manual [Continue.dev MCP Security](/learn/continue/) recipe until a dedicated installer ships. For Grok Build, there is also no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
+For Continue.dev, run `pipelock continue install` to wrap supported YAML entries, or wrap JSON entries and remote entries with headers by hand following [Continue.dev MCP Security](/learn/continue/). For Grok Build, there is no installer: follow [Grok Build Security](/learn/grok/) and wrap each stdio server with `pipelock mcp proxy`.
 
 Inspect the MCP config files Pipelock knows about:
 
@@ -297,7 +297,7 @@ Inspect the status and its explanation for each entry. Discovery reports a wrapp
 ## Further reading
 
 - [MCP Gateway](/learn/mcp-gateway/): routing, access control, multi-server policy
-- [Continue.dev MCP Security](/learn/continue/): manual MCP wrapping for Continue
+- [Continue.dev MCP Security](/learn/continue/): installer-wrapped YAML MCP servers plus manual wrapping for exceptions
 - [Codex CLI Security](/learn/codex-cli-integration/): installer-wrapped MCP servers plus proxy-aware egress for the Codex CLI
 - [Grok Build Security](/learn/grok/): forward proxy plus manual MCP wrap for the Grok CLI
 - [MCP Security](/learn/mcp-security/): full threat model for MCP connections
