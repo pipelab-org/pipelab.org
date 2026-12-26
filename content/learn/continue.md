@@ -52,7 +52,7 @@ Pipelock sits inline on each MCP server. It scans `tools/call` arguments outboun
 
 {{< install-block "go,homebrew" >}}
 
-## Wrap each MCP server with pipelock continue install
+## Wrap supported MCP servers with pipelock continue install
 
 `pipelock continue install` wraps the supported MCP entries in Continue's YAML config so they launch through `pipelock mcp proxy`. JSON entries and remote entries with headers need manual wrapping. It reads `~/.continue/config.yaml` and every `.yaml` or `.yml` file in `~/.continue/mcpServers/`. Preview first, then apply:
 

@@ -3,6 +3,7 @@ title: "Pipelock EULA and Code Licenses"
 linkTitle: "Pipelock EULA"
 description: "Pipelock EULA: read the full Apache License 2.0 for the core and Elastic License 2.0 for enterprise code, reproduced from release v3.9.0."
 robots: "index, follow"
+lastmod: 2026-10-29
 suppress_published: true
 disable_cta: true
 ---
