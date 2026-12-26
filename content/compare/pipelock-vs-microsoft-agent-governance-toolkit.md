@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs Microsoft AGT Compared"
 subtitle: "An in-process governance SDK with policy, identity, sandboxing, and a hash-chained audit log, next to a network proxy that inspects the wire and signs each decision from outside the agent."
 description: "Compare Pipelock with Microsoft's Agent Governance Toolkit: in-process policy and audit chains versus network-path inspection and signed receipts."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "evidence"
 compare:
@@ -16,7 +16,7 @@ compare:
   subject_pricing: "Free"
   subject_deploy: "pip install or npm install into the agent as governance middleware; a CLI for policy linting and compliance checks"
   pick_subject: "You build agents in Python or TypeScript, want capability policy, agent identity, trust scoring, and an audit chain inside the framework, and your threat model trusts the agent process itself."
-  pick_pipelock: "You need enforcement the agent cannot skip because it sits outside the process, content inspection of what actually leaves on the wire, and, once a signing key is configured, a signed receipt per mediated decision from a key the agent never holds."
+  pick_pipelock: "You need enforcement on traffic routed through an external proxy. With a recorder directory and an operator-held signing key configured, Pipelock can also emit signed receipts on a best-effort basis."
   pick_both: "AGT's own layered-defense diagram puts network isolation in a layer beneath it. Pipelock is that layer with inspection: AGT decides which actions the code may attempt, Pipelock decides what may cross the boundary and records it."
 sources:
   - label: "microsoft/agent-governance-toolkit README"
@@ -37,16 +37,16 @@ sources:
     note: "hash-linked Merkle audit chain; JSONL default backend; commitment records for external anchoring; per-entry signatures are not part of the v1.0 audit entry"
 faq:
   - q: "What's the difference between Pipelock and Microsoft's Agent Governance Toolkit?"
-    a: "AGT is a library the agent imports. It intercepts tool calls and messages inside the agent process, enforces policy there, and writes a hash-chained audit log. Pipelock is a proxy outside the process. It inspects the HTTP, WebSocket, and MCP traffic the agent produces, blocks what policy forbids, and, once a signing key is configured, signs a receipt per mediated decision from a key the agent never holds. AGT's architecture document says its enforcement boundary is the Python interpreter; Pipelock's is the network boundary."
+    a: "AGT is a library the agent imports. It intercepts tool calls and messages inside the agent process, enforces policy there, and writes a hash-chained audit log. Pipelock is a proxy outside the process. It inspects routed HTTP, WebSocket, and MCP traffic and blocks what policy forbids. With a recorder directory and signing key configured, it can emit signed receipts on a best-effort basis. AGT's architecture document puts its enforcement boundary at the Python interpreter. Pipelock's boundary is traffic routed through the proxy."
   - q: "Does AGT detect prompt injection or scan what leaves the agent?"
-    a: "Its Known Limitations page says it governs what agents do, not what they think or say, and that it does not detect indirect prompt injection that corrupts the agent's reasoning. It ships a PromptDefense evaluator for testing prompts and regex blocked_patterns for tool arguments. Pipelock scans the request body, the response, and the tool description on the wire, with encoding-aware DLP and multi-pass normalization."
+    a: "Its Known Limitations page says it governs what agents do, not what they think or say, and that it does not detect indirect prompt injection that corrupts the agent's reasoning. It ships a PromptDefense evaluator for testing prompts and regex blocked_patterns for tool arguments. Pipelock scans routed bodies, responses, and MCP tool descriptions. It uses encoding-aware DLP and multi-pass normalization. HTTPS bodies inside CONNECT tunnels require TLS interception."
   - q: "Can I run Pipelock and AGT together?"
     a: "Yes, and AGT's own layered-defense diagram describes the shape: a governance layer inside the agent for action policy, identity, and trust, and an infrastructure layer beneath it for network isolation. Pipelock is the network layer, with inspection and receipts added."
 ---
 
 ## The short version
 
-**[Pipelock](/pipelock/)** is an open-source agent firewall. It sits on the network path outside the agent, inspects HTTP, WebSocket, and MCP traffic for credential leaks, prompt injection, SSRF, and tool poisoning, and, once a signing key is configured for its flight recorder (which `pipelock contain install` does), signs a receipt for every mediated decision from a key the operator holds. Single Go binary, any agent routed through it.
+**[Pipelock](/pipelock/)** is an open-source agent firewall. It sits on the network path outside the agent, then inspects routed HTTP, WebSocket, and MCP traffic for credential leaks, prompt injection, SSRF, and tool poisoning. With a recorder directory and operator-held signing key configured, it can emit signed receipts on a best-effort basis. Single Go binary, any agent routed through it.
 
 **[Microsoft Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit)** is an MIT-licensed SDK for Python and TypeScript. Its README describes policy enforcement, zero-trust identity, execution sandboxing, and reliability engineering for autonomous agents, installed with one `pip install` into any framework. Its modules cover a policy engine, an agent mesh with Ed25519 identity and trust scores, runtime sandboxing with privilege rings, a compliance CLI, and a hypervisor with execution audit and a command denylist.
 
@@ -57,14 +57,14 @@ The difference is where each one stands. AGT's architecture document states it p
 | Feature | Pipelock | Agent Governance Toolkit |
 |---------|----------|--------------------------|
 | **Architecture** | Network proxy, single self-hosted binary | In-process SDK and middleware, Python and TypeScript |
-| **Enforcement boundary** | The network path; the agent cannot reach the internet except through it when the deployment routes egress that way | The interpreter, per its architecture document |
-| **What it governs** | HTTP, HTTPS CONNECT (payloads only with TLS interception on), WebSocket, MCP stdio and HTTP, A2A | Tool calls, resource access, and inter-agent messages inside the process |
+| **Enforcement boundary** | Routed traffic. Preventing direct egress requires containment or network policy. | The interpreter, per its architecture document |
+| **What it governs** | Routed HTTP, HTTPS CONNECT (payloads only with TLS interception on), WebSocket, MCP stdio and HTTP, A2A | Tool calls, resource access, and inter-agent messages inside the process |
 | **Policy** | Domain rules, tool policy, request policy in config | Capability policies in YAML (`governance.toolkit/v1`), linted by the `agt` CLI |
 | **Agent identity** | Not a function of the proxy | Ed25519 and SPIFFE certificates with a 0 to 1000 trust score, per its architecture document |
 | **Content inspection** | Encoding-aware DLP on bodies and arguments, injection normalization on responses, tool-description fingerprinting | Regex `blocked_patterns` on tool arguments; a PromptDefense evaluator for testing prompts |
 | **Prompt injection at runtime** | Deterministic patterns with multi-pass normalization on scanned responses | Its limitations page states it does not detect indirect prompt injection that corrupts reasoning |
-| **Process sandbox** | Landlock, seccomp, and network namespaces on Linux; sandbox-exec on macOS | Runtime sandboxing with four privilege rings; container isolation recommended on top |
-| **Audit record** | Signed receipt per mediated decision when the flight recorder and signing key are configured; Ed25519, hash-linked, verifiable offline against the operator's published key | Merkle-chained audit entries in a JSONL file by default, with commitment records for external anchoring; records attempts, not outcomes, per its limitations page |
+| **Process sandbox** | Linux uses Landlock and network namespaces, with seccomp on amd64. macOS uses sandbox-exec. | Runtime sandboxing with four privilege rings; container isolation recommended on top |
+| **Audit record** | Best-effort signed receipts with a recorder directory and signing key configured. Ed25519, hash-linked, verifiable offline against the operator's published key | Merkle-chained audit entries in a JSONL file by default, with commitment records for external anchoring; records attempts, not outcomes, per its limitations page |
 | **Compliance mappings** | Assess report: [OWASP MCP Top 10](/learn/owasp-mcp-top10/), [OWASP Agentic Top 10](/learn/owasp-agentic-top10/), [MITRE ATLAS](/learn/mitre-atlas/), [EU AI Act](/learn/eu-ai-act-compliance/), [NIST AI RMF](/learn/nist-ai-rmf/), [HIPAA Security Rule](/learn/hipaa-security-rule/), [SOC 2](/learn/soc2-trust-services-criteria/); published documentation mappings: [OWASP Agentic AI Threats and Mitigations](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-agentic-top15-mapping.md), [OWASP LLM Top 10](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-llm-top10-mapping.md), [NIST 800-53](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/compliance/nist-800-53.md) | OWASP Agentic Top 10, NIST AI RMF, SOC 2, EU AI Act, AARM Extended, per its README |
 | **Framework coupling** | None; anything whose traffic is routed through it | Python, TypeScript, and OpenCode packages; "any framework" per its README; the agent must import it |
 | **License** | Apache-2.0 core; Enterprise under ELv2 | MIT |
@@ -79,11 +79,11 @@ The difference is where each one stands. AGT's architecture document states it p
 
 ## Where Pipelock is stronger
 
-**The boundary the agent cannot skip.** A library inside the process governs the code that calls it. A compromised agent, a monkeypatched adapter, or a subprocess that never imports the SDK is outside its reach. AGT's own architecture document recommends adding container isolation and network policies for exactly that reason. Pipelock is enforcement at that layer, when the deployment routes all egress through it ([containment](/capabilities/agent-containment/) or a container with the proxy as its only route).
+**Enforcement outside the agent process.** A library inside the process governs the code that calls it. A compromised agent, a monkeypatched adapter, or a subprocess that never imports the SDK is outside its reach. AGT's own architecture document recommends adding container isolation and network policies for exactly that reason. Pipelock is enforcement at that layer, when the deployment routes all egress through it ([containment](/capabilities/agent-containment/) or a container with the proxy as its only route).
 
-**Content on the wire.** AGT's limitations page says it governs what agents do, not what they say, and lists indirect prompt injection and the flow of confidential knowledge to an allowed channel as gaps, with regex blocked-patterns and egress domain policies as the mitigations available today. Pipelock's scanning is the wire-level version of those mitigations: encoding-aware credential detection in bodies and arguments, injection normalization on responses, and tool-description drift.
+**Content on the wire.** AGT's limitations page says it governs what agents do, not what they say, and lists indirect prompt injection and the flow of confidential knowledge to an allowed channel as gaps, with regex blocked-patterns and egress domain policies as the mitigations available today. Pipelock's scanning is the wire-level version of those mitigations: encoding-aware credential detection in routed bodies and tool arguments, injection normalization on responses, and tool-description drift. HTTPS bodies inside CONNECT tunnels require TLS interception, injection normalization on responses, and tool-description drift.
 
-**Evidence from outside the process.** With a signing key configured for its flight recorder, Pipelock signs every mediated decision. AGT's audit specification describes a hash-linked Merkle chain written to JSONL by default, with commitment records for external anchoring; per-entry signatures are not part of its v1.0 audit entry. Both approaches keep the material on the deployer's side, so neither makes the operator independent of the evidence; the honest phrasing for both is "verify the chain yourself, offline."
+**Evidence from outside the process.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions. Receipt emission is best-effort by default. AGT's audit specification describes a hash-linked Merkle chain written to JSONL by default, with commitment records for external anchoring; per-entry signatures are not part of its v1.0 audit entry. Both approaches keep the material on the deployer's side, so neither makes the operator independent of the evidence; the honest phrasing for both is "verify the chain yourself, offline."
 
 ## The layered picture, in AGT's own terms
 

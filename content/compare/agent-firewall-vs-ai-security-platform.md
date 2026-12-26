@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall vs Enterprise AI Security Platform"
 subtitle: "Platforms bundle discovery, posture, gateways, and runtime defense behind a sales process. An agent firewall is one readable, self-hosted control you can verify."
 description: "Agent firewall vs AI security platform: how Prisma AIRS, Noma, NeuralTrust, WitnessAI, and Runlayer differ in shape from a focused, verifiable firewall."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "concept"
 compare:
@@ -13,23 +13,23 @@ compare:
   subject_job: "Bundle several controls into one vendor product: AI asset discovery, posture management, a gateway, runtime defense, red teaming, and compliance reporting, sold through procurement."
   subject_boundary: "Wherever the vendor's sensors, gateways, and agents are deployed across an enterprise"
   subject_source: "Not published as open source on the pages read for this comparison"
-  subject_pricing: "Enterprise contracts; public price lists are rare"
-  subject_deploy: "Vendor-run control plane plus components in the customer environment; NeuralTrust documents a data plane that runs in your VPC or on-prem"
+  subject_pricing: "Enterprise contracts. NeuralTrust also publishes Free and Standard plans."
+  subject_deploy: "Deployment varies. NeuralTrust documents a data plane in your VPC or on-prem and a control plane in its cloud or yours."
   pick_subject: "You need discovery, posture, runtime, and reporting from one vendor with a contract, and your organization buys security through procurement."
   pick_pipelock: "You need one control you can read, run yourself, and verify on the agent's routed network path, with signed receipts configured where you need them."
-  pick_both: "A platform for the estate, a firewall on the hosts that need a boundary you can prove. The platform reports; the firewall receipts."
+  pick_both: "A platform for the estate, a firewall on hosts where you need to verify decisions on routed traffic. Pipelock can emit signed receipts when the recorder directory and signing key are configured."
 sources:
   - label: "Prisma AIRS product page"
     url: "https://www.paloaltonetworks.com/ai-security/prisma-airs"
-    checked: 2026-09-01
-    note: "six components: AI Gateway, Agent Security, AI Red Teaming, AI Runtime Security, AI Model Security, AI Posture Management"
+    checked: 2026-12-26
+    note: "seven capabilities: AI Gateway, AI Supply Chain Security, AI Red Teaming, AI Runtime Security, AI Posture Management, Agent Identity Security, and Agentic Endpoint Security"
   - label: "Noma Security"
     url: "https://noma.security/"
     checked: 2026-10-22
     note: "positions a unified platform for end-to-end AI security with offerings for endpoint agents, SaaS agents, and homegrown agents"
   - label: "NeuralTrust"
     url: "https://neuraltrust.ai/"
-    checked: 2026-09-01
+    checked: 2026-12-26
     note: "lists TrustGuard agent runtime security, a TrustGate agent gateway, and agent posture management"
   - label: "WitnessAI"
     url: "https://witness.ai/"
@@ -43,7 +43,7 @@ sources:
     checked: 2026-09-01
 faq:
   - q: "What's the difference between an agent firewall and an AI security platform?"
-    a: "A platform bundles several controls, discovery, posture, a gateway, runtime defense, red teaming, and reporting, into one vendor product sold through procurement. An agent firewall is one focused control on the agent's routed network path that inspects traffic. With a signing key configured, Pipelock can emit signed action receipts for mediated decisions. The platform is broad and managed. The firewall is narrow, readable, and self-hosted."
+    a: "A platform bundles several controls, discovery, posture, a gateway, runtime defense, red teaming, and reporting, into one vendor product sold through procurement. An agent firewall is one focused control on the agent's routed network path that inspects traffic. With a recorder directory and signing key configured, Pipelock can emit signed action receipts for mediated decisions. The platform is broad and managed. The firewall is narrow, readable, and self-hosted."
   - q: "Do platforms include an agent firewall?"
     a: "Several list a gateway or runtime-defense component that sits on some traffic. The pages read for this comparison describe the component but do not publish its rules, a receipt format, or a verifier a third party can run. Whether a given platform's runtime piece inspects the same surfaces as an agent firewall is a question for its documentation, not its homepage."
   - q: "Which vendors are on this page and why only these?"
@@ -54,13 +54,13 @@ faq:
 
 An **AI security platform** is a bundle. The current product pages describe some mix of AI asset discovery, posture management, a gateway, runtime defense, red teaming, model scanning, and compliance reporting, sold as one enterprise product.
 
-An **[agent firewall](/agent-firewall/)** is one control. Pipelock sits on the agent's routed network path, inspects HTTP, WebSocket, and MCP traffic, and blocks configured unsafe findings. With a signing key configured, it can emit signed action receipts for mediated decisions that verify offline against the operator's key.
+An **[agent firewall](/agent-firewall/)** is one control. Pipelock sits on the agent's routed network path, inspects HTTP, WebSocket, and MCP traffic, and blocks configured unsafe findings. With a recorder directory and signing key configured, it can emit signed action receipts for mediated decisions that verify offline against the operator's key.
 
 The platform question is about shape, not quality. Broad and managed, or narrow and verifiable.
 
 ## How the platforms describe themselves
 
-**[Prisma AIRS](https://www.paloaltonetworks.com/ai-security/prisma-airs)** from Palo Alto Networks lists six components: AI Gateway, Agent Security, AI Red Teaming, AI Runtime Security, AI Model Security, and AI Posture Management. Compared in depth on [Pipelock vs Prisma AIRS](/compare/pipelock-vs-prisma-airs/).
+**[Prisma AIRS](https://www.paloaltonetworks.com/ai-security/prisma-airs)** from Palo Alto Networks lists seven capabilities: AI Gateway, AI Supply Chain Security, AI Red Teaming, AI Runtime Security, AI Posture Management, Agent Identity Security, and Agentic Endpoint Security. Compared in depth on [Pipelock vs Prisma AIRS](/compare/pipelock-vs-prisma-airs/).
 
 **[Noma Security](https://noma.security/)** positions a unified platform for end-to-end AI security, with offerings for the agents employees use on endpoints, agents running on SaaS platforms, and homegrown agents.
 
@@ -86,16 +86,16 @@ The platform question is about shape, not quality. Broad and managed, or narrow 
 
 **A boundary you can run anywhere.** One binary next to any agent, on a laptop, a CI runner, or a server, with no vendor service in the path.
 
-**Evidence a third party can check.** With a signing key and allow-path receipt enforcement configured, Pipelock refuses to forward an allowed mediated request whose signed receipt cannot be emitted. The verifier checks signed receipts offline against a published key. The platform pages read for this comparison describe audit trails and reporting; they do not document a receipt format, a verifier, or a published key.
+**Evidence a third party can check.** With a recorder directory, signing key, and allow-path receipt enforcement configured, Pipelock refuses to forward an allowed mediated request whose signed receipt cannot be emitted. The verifier checks signed receipts offline against a published key. The platform pages read for this comparison describe audit trails and reporting; they do not document a receipt format, a verifier, or a published key.
 
-**A fail-closed default you can inspect.** A timeout or parse failure on a mediated path blocks the request. With a signing key configured, block decisions produce signed receipts.
+**A fail-closed default you can inspect.** Supported enforcement paths can block on a timeout or parse failure. With a recorder directory and signing key configured, Pipelock can emit signed block receipts on a best-effort basis.
 
 ## Side-by-side
 
 | | AI security platform | Agent firewall |
 |---|---|---|
 | **Shape** | Bundle of discovery, posture, gateway, runtime, red teaming, reporting | One control on the agent's network path |
-| **Buying motion** | Procurement and contract | Download and run; paid tiers for coordination and fleet |
+| **Buying motion** | Enterprise procurement. NeuralTrust also offers self-serve plans. | Download and run; paid tiers for coordination and fleet |
 | **Detection logic** | Not published on the pages read | Open source |
 | **Evidence** | Vendor dashboards and audit trails | Signed receipts when configured, verifiable offline |
 | **Runs without the vendor** | Varies: NeuralTrust documents a data plane that runs in your VPC or on-prem with a control plane in its cloud or yours; the other pages read do not document a vendor-free mode | Yes |
