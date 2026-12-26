@@ -134,13 +134,13 @@ To check the hooks, open `~/.cursor/hooks.json`, or `.cursor/hooks.json` in the 
 
 ## Proof: CI gate on a signed posture capsule
 
-Generate a signed posture capsule, then verify it against a policy. This is the CI-friendly way to gate deploys on runtime evidence:
+Generate a signed posture capsule with a signing-enabled config, then verify it against a policy using your independently pinned Ed25519 public key (`emit` writes `proof.json` and `proof.md`, not the public key). This is the CI-friendly way to gate deploys on runtime evidence:
 
 ```bash
-pipelock posture emit -o .pipelock/posture
+pipelock posture emit --config pipelock.yaml -o .pipelock/posture
 pipelock posture verify \
   --proof .pipelock/posture/proof.json \
-  --key   .pipelock/posture/key.pub \
+  --key   /path/to/pinned-operator.pub \
   --policy strict \
   --json
 ```
@@ -163,7 +163,7 @@ Output (abridged):
 }
 ```
 
-Exit `0` means the Ed25519 signature validated **and** every policy gate passed. Exit `1` means the capsule was unreadable. Exit `2` means the signature was valid but a gate failed. Three states, three different CI actions.
+Exit `0` means the Ed25519 signature validated **and** every policy gate passed. Exit `1` means verification could not complete, including invalid arguments, an unreadable proof or key, a bad signature, an expired capsule, or a schema mismatch. Exit `2` means the signature was valid but a gate failed. Three states, three different CI actions.
 
 ## Scan your repo first
 
