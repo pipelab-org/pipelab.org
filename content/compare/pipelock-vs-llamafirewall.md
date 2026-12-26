@@ -57,7 +57,7 @@ They operate at different layers. One watches the wire. The other watches the mo
 | **SSRF protection** | Yes | SSRF protection wasn't found in the docs checked |
 | **Works with hosted agents** | Yes, proxy setting or MCP wrapping | Needs pipeline access; no hosted-agent integration documented |
 | **Process sandbox** | Linux uses Landlock and network namespaces, with seccomp on amd64. macOS uses sandbox-exec. | A process sandbox wasn't found in the docs checked |
-| **Signed receipts** | Ed25519 with a recorder directory and signing key, verifiable offline | Signed receipts wasn't found in the docs checked |
+| **Signed receipts** | Ed25519 with a recorder directory and signing key, verifiable offline | Signed receipts weren't found in the docs checked |
 | **Runtime dependencies** | None; {{< stat key="direct_deps" >}} direct build dependencies | Python runtime, PyTorch, model weights |
 | **License** | Apache-2.0 core; Enterprise under ELv2 | MIT |
 

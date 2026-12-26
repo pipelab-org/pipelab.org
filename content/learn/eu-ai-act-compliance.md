@@ -88,7 +88,7 @@ Article 26 sets out the deployer's runtime duties for high-risk AI systems. This
 
 **What Pipelock provides toward these duties:**
 
-Pipelock provides the evidence source, not the compliance program. It records runtime decisions, emits metrics, and can sign receipt chains when a signing key is configured. The deployer decides where logs live, how long they stay, who reviews them, and who signs off.
+Pipelock provides the evidence source, not the compliance program. It records runtime decisions, emits metrics, and can sign receipt chains when a recorder directory and signing key are configured. The deployer decides where logs live, how long they stay, who reviews them, and who signs off.
 
 The shipped A26 mapping names Assess outputs, the flight recorder, and audit emission as support for deployer monitoring. It does not separately map Article 26's individual paragraphs or enforce a retention period.
 
