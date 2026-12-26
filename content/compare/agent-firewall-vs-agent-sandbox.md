@@ -21,11 +21,11 @@ compare:
 sources:
   - label: "OpenShell README"
     url: "https://github.com/ai-openshell/openshell"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "Apache-2.0; now a CNCF project; kernel controls on files and system calls, and a policy check on every network connection; docs describe HTTP method and path rules, middleware, and MicroVM-backed sandboxes"
   - label: "Cloudflare Sandbox SDK docs"
     url: "https://developers.cloudflare.com/sandbox/"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "runs untrusted code in container-based microVMs with a full Linux environment, or in Dynamic Workers, on the Workers Paid plan"
   - label: "e2b-dev/E2B repository"
     url: "https://github.com/e2b-dev/E2B"
@@ -39,6 +39,10 @@ sources:
     url: "https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/"
     checked: 2026-12-24
     note: "the docs are still up; the open source repository was archived December 17, 2026"
+  - label: "OpenShell supervisor middleware"
+    url: "https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware"
+    checked: 2026-12-24
+    note: "middleware can inspect, block, or change request and response content"
 faq:
   - q: "What's the difference between an agent firewall and a sandbox?"
     a: "A sandbox constrains execution: which files, processes, and network destinations the agent or its tools may touch. An agent firewall inspects the content of traffic that is routed through it after the sandbox allows it. With a recorder directory and signing key configured, Pipelock can emit signed action receipts for mediated decisions. Containment and inspection stop different failures."

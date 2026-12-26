@@ -21,11 +21,11 @@ compare:
 sources:
   - label: "Runlayer homepage"
     url: "https://www.runlayer.com/"
-    checked: 2026-10-14
+    checked: 2026-12-24
     note: "the site index lists 200+ MCPs in the catalog, shadow AI discovery, and SOC 2, HIPAA, and GDPR compliance"
   - label: "Runlayer site index"
     url: "https://www.runlayer.com/llms.txt"
-    checked: 2026-10-14
+    checked: 2026-12-24
   - label: "Runlayer blog: why production AI systems need MCP gateways"
     url: "https://www.runlayer.com/blog/MCP-gateways"
     checked: 2026-10-14
@@ -36,7 +36,7 @@ sources:
     note: "Runlayer-hosted single-tenant or self-hosted deployment, with AWS ECS and Terraform or Kubernetes options; says to ask the Runlayer account team for commercial terms"
   - label: "Runlayer docs: ToolGuard"
     url: "https://docs.runlayer.com/runlayer-toolguard"
-    checked: 2026-10-14
+    checked: 2026-12-24
     note: "tool definitions scanned at registration or re-scan; credential checks on tool inputs; PII, invisible-character, and ToolGuard checks on tool inputs or outputs, with configurable actions. Vendor descriptions, not measured efficacy"
   - label: "Runlayer docs: audit logs"
     url: "https://docs.runlayer.com/platform-audit-logs"

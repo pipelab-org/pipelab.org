@@ -21,15 +21,15 @@ compare:
 sources:
   - label: "Agent Router README (formerly Envoy AI Gateway)"
     url: "https://github.com/theagentrouter/agent-router"
-    checked: 2026-10-22
+    checked: 2026-12-24
     note: "README confirms the rename from Envoy AI Gateway to Agent Router, with the same code, maintainers, and Apache-2.0 license"
   - label: "Agent Router docs: MCP gateway capabilities"
     url: "https://theagentrouter.ai/docs/capabilities/mcp/"
-    checked: 2026-10-22
+    checked: 2026-12-24
     note: "server multiplexing, tool filtering, OAuth authentication, JWT claims, scopes, and CEL authorization, upstream API key injection"
   - label: "Agent Router releases"
     url: "https://github.com/theagentrouter/agent-router/releases"
-    checked: 2026-10-22
+    checked: 2026-12-24
     note: "v1.3.0, published November 18, 2026, was the newest stable release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and Envoy AI Gateway?"

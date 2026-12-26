@@ -24,7 +24,7 @@ sources:
     checked: 2026-09-01
   - label: "Cloudflare AI Gateway: Guardrails"
     url: "https://developers.cloudflare.com/ai-gateway/features/guardrails/"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "Guardrails and Data Loss Prevention are labelled beta in the docs navigation"
 faq:
   - q: "What's the difference between Pipelock and Cloudflare AI Gateway?"

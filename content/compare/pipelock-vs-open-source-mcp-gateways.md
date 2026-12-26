@@ -24,14 +24,14 @@ sources:
     note: "repository archived December 17, 2026"
   - label: "agentgateway README"
     url: "https://github.com/agentgateway/agentgateway"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "a Linux Foundation project; v1.8.1 released December 1, 2026"
   - label: "agentgateway docs index (prompt guards, MCP guardrails, MCP authorization)"
     url: "https://agentgateway.dev/docs/standalone/latest/documentation/llms.txt"
     checked: 2026-10-22
   - label: "lasso-security/mcp-gateway README"
     url: "https://github.com/lasso-security/mcp-gateway"
-    checked: 2026-09-01
+    checked: 2026-12-24
   - label: "Obot documentation"
     url: "https://docs.obot.ai/"
     checked: 2026-09-01

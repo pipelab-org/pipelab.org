@@ -32,7 +32,7 @@ sources:
     checked: 2026-10-22
   - label: "agentgateway releases"
     url: "https://github.com/agentgateway/agentgateway/releases"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "v1.8.1 from December 1, 2026 was the newest stable release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and agentgateway?"

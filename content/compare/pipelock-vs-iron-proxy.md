@@ -21,7 +21,7 @@ compare:
 sources:
   - label: "iron-proxy README: installation and production usage"
     url: "https://github.com/paradigmxyz/iron-proxy#installation"
-    checked: 2026-10-21
+    checked: 2026-12-24
   - label: "iron-proxy images on Docker Hub"
     url: "https://hub.docker.com/r/ironsh/iron-proxy"
     checked: 2026-10-21
@@ -33,7 +33,7 @@ sources:
     checked: 2026-10-21
   - label: "iron-proxy README"
     url: "https://github.com/paradigmxyz/iron-proxy"
-    checked: 2026-11-13
+    checked: 2026-12-24
     note: "repository now lives under the paradigmxyz organization; the old ironsh path redirects"
   - label: "iron-proxy docs: MCP interception"
     url: "https://docs.iron.sh/policies/mcp-interception"
@@ -49,7 +49,7 @@ sources:
     checked: 2026-09-01
   - label: "iron-proxy releases"
     url: "https://github.com/paradigmxyz/iron-proxy/releases"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "v0.65.0, published December 18, 2026, was the newest stable release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and iron-proxy?"

@@ -27,6 +27,10 @@ sources:
     url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/use-gateway-with-policy.html"
     checked: 2026-09-01
     note: "policy evaluation on gateway tool calls, including policy session IDs for temporal policies"
+  - label: "AgentCore policy guardrails"
+    url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-guardrails-in-policies.html"
+    checked: 2026-12-24
+    note: "policies can check request and response content for prompt attacks and sensitive information such as AWS keys"
 faq:
   - q: "What's the difference between Pipelock and AgentCore Gateway?"
     a: "AgentCore Gateway is a managed AWS endpoint. It converts APIs, Lambda functions, and existing services into MCP tools, fronts other agents and HTTP services, routes model requests, and handles OAuth authorization on the way in and out, with a policy feature that evaluates tool calls and can run content guardrails on requests and responses. Pipelock is a self-hosted agent firewall that inspects the content of HTTP, WebSocket, and MCP traffic routed through it. With a recorder directory and signing key configured, it can emit signed action receipts for mediated decisions. One is a managed gateway for traffic to registered targets in AWS. The other is self-hosted inspection and evidence next to the agent."

@@ -21,7 +21,7 @@ compare:
 sources:
   - label: "Arcade"
     url: "https://www.arcade.dev/"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "agents act as authenticated users through existing OAuth and identity-provider flows; credentials stay in the runtime; a control plane records which user's agent did what"
   - label: "Auth0 for AI Agents"
     url: "https://auth0.com/solutions/ship-ai-agents"
@@ -29,7 +29,7 @@ sources:
     note: "centralized identity, fine-grained authorization for agents acting on behalf of users, centralized policies, and traceable actions"
   - label: "Cerbos"
     url: "https://www.cerbos.dev/"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "open-source policy decision point; fine-grained authorization across apps, APIs, AI agents, MCP servers, and workloads; logs every allow and deny decision"
   - label: "Aembit"
     url: "https://aembit.io/"
@@ -39,6 +39,10 @@ sources:
     url: "https://www.okta.com/solutions/secure-ai/"
     checked: 2026-09-01
     note: "Okta for AI Agents and a Cross App Access protocol under its agentic AI security offerings"
+  - label: "Arcade contextual access hooks"
+    url: "https://docs.arcade.dev/en/operate/governance/contextual-access/how-hooks-work"
+    checked: 2026-12-24
+    note: "hooks can check or change a tool call and its result"
 faq:
   - q: "What's the difference between an agent firewall and an authorization gateway?"
     a: "An authorization gateway decides whether this agent, acting for this user, may call this tool, and in the identity products also issues the credential for it. An agent firewall inspects the content of a call and response routed through it, and Pipelock can emit signed receipts when a recorder directory and signing key are configured. Authorization is about permission. The firewall is about payload and evidence."

@@ -21,7 +21,7 @@ compare:
 sources:
   - label: "stacklok/toolhive README"
     url: "https://github.com/stacklok/toolhive"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "Apache-2.0; isolated containers, minimal permission file, encrypted secrets, network isolation, registry, Kubernetes operator, provenance verification"
   - label: "ToolHive documentation"
     url: "https://docs.stacklok.com/toolhive/"
@@ -29,7 +29,7 @@ sources:
     note: "runtime with fine-grained permissions, network access filtering, and secrets management; remote server proxying"
   - label: "ToolHive releases"
     url: "https://github.com/stacklok/toolhive/releases"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "v0.82.0 from December 23, 2026 was the newest release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and ToolHive?"
