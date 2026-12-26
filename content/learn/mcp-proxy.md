@@ -14,7 +14,7 @@ faq:
   - q: "Why can't an HTTP proxy scan MCP traffic?"
     a: "Most MCP servers run as local processes communicating over stdio, not HTTP. The agent launches the server, exchanges JSON-RPC messages through stdin and stdout, and there is no network hop for an HTTP proxy to intercept. Even when MCP uses HTTP transport, the payload is JSON-RPC with fields like tool descriptions, arguments, and responses that carry different risks. A generic HTTP proxy sees bytes, not protocol structure."
   - q: "How much latency does an MCP proxy add?"
-    a: "Proxy overhead depends on payload size, transport, enabled checks, and the host running the scanner."
+    a: "Pipelock 3.6.0's published benchmarks measured clean MCP response scanning at about 197 microseconds and an allowed URL scan at about 25 microseconds on the documented four-CPU setup. End-to-end proxy overhead also depends on payload size, transport and enabled checks."
   - q: "Does an MCP proxy replace a pre-deploy scanner?"
     a: "No. A pre-deploy scanner checks tool definitions in CI before the server ships. A runtime MCP proxy scans actual traffic, so it catches rug-pulls, poisoned responses, and credential exfiltration that only show up once the agent is live. The two layers are complementary. Run both."
 learn_cat: mcp
@@ -57,7 +57,7 @@ These two terms get used interchangeably and the industry has not settled on def
 | Where it lives | Often an infra component in front of a fleet | Often a local wrapper around one server |
 | Examples | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock MCP proxy, Promptfoo MCP proxy |
 
-Pipelock is on the proxy side. You wrap each server with it, and the servers can share one config file. If you need one address for many servers, run a gateway as well. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
+Pipelock is on the proxy side. You wrap each server with it, and the servers can share one config file. If you need one address for many servers, run a gateway as well. The MCP scanning behavior described here is exercised by a public attack corpus, and the [methodology and documented limitations](/proof/) are published alongside it. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
 
 For teams that need downstream verification of the mediation decision itself, `v2.2.0` adds [mediation envelope signing](/learn/mediation-envelope-signing/) on top of the existing receipt and audit surfaces.
 
@@ -199,7 +199,7 @@ See the [Claude Code hooks](/learn/claude-code-hooks/), [Cursor integration](/le
 
 ## Latency and performance considerations
 
-Proxy overhead depends on payload size, transport, enabled checks, and the host running the scanner.
+The released Pipelock 3.6.0 benchmarks measured an allowed URL scan at about 25 microseconds and clean MCP response scanning at about 197 microseconds with Go 1.26.8 and four CPUs available. The URL case disables DNS SSRF, rate limiting and the data budget; these are scanner measurements, not end-to-end proxy timings. Large responses cost more, especially once content reaches the heavier response-scanning passes. In practice, upstream tool work and model inference usually dominate end-to-end latency.
 
 What drives latency up: very large tool responses (hundreds of KB of text), many tools in a single `tools/list` response, deeply nested JSON arguments, and slower host machines (the scanner is CPU-bound).
 

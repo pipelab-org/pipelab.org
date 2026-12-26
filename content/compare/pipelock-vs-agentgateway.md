@@ -88,7 +88,7 @@ agentgateway answers who may reach what, and routes it. Pipelock answers what is
 
 **Evidence.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions. The verifier checks them offline against the operator's key. agentgateway emits telemetry.
 
-**Fail-closed mediation.** An incomplete scan on a supported enforcement path can stop forwarding or cut off a response stream that has already started. Receipts for blocked decisions are best-effort.
+**Fail-closed mediation.** By default, Pipelock blocks a message it can't finish scanning, such as one that's over the size limit or uses compression it can't decode. If a response stream has already started, Pipelock cuts it off. Receipts for blocked decisions are best-effort.
 
 ## Architecture difference
 

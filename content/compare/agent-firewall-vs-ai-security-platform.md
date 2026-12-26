@@ -88,7 +88,7 @@ The platform question is about shape, not quality. Broad and managed, or narrow 
 
 **Evidence a third party can check.** With a recorder directory, signing key, and allow-path receipt enforcement configured, Pipelock refuses to forward an allowed mediated request whose signed receipt cannot be emitted. The verifier checks signed receipts offline against a published key. The platform pages read for this comparison describe audit trails and reporting; they do not document a receipt format, a verifier, or a published key.
 
-**A fail-closed default you can inspect.** Supported enforcement paths can block on a timeout or parse failure. With a recorder directory and signing key configured, Pipelock can emit signed block receipts on a best-effort basis.
+**A fail-closed default you can inspect.** By default, Pipelock blocks a message it can't finish scanning, such as one that's over the size limit or uses compression it can't decode. If a response stream has already started, Pipelock cuts it off. With a recorder directory and signing key configured, Pipelock can emit signed block receipts on a best-effort basis.
 
 ## Side-by-side
 

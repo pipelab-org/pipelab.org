@@ -298,6 +298,7 @@ To see what your agent traffic looks like before enforcing, run `pipelock audit 
 - [BrowserGate and AI agent fingerprinting](/blog/linkedin-browsergate-agent-fingerprinting/): why agent egress traffic looks different to defenders and what to do about it
 - [The first AI agent espionage campaign](/blog/first-ai-agent-espionage-campaign/): GTG-1002 breakdown
 - [Securing Claude Code with Pipelock](/blog/securing-claude-code-with-pipelock/): practical setup walkthrough
+- [Pipelock benchmark scores](/gauntlet/results/): public Agent Egress Bench results, every score published per release
 - [The v0.2 roadmap](/blog/pipelock-v02-roadmap/): the original Pipelock direction from early 2026, with notes on what shipped
 
 **External references:**
