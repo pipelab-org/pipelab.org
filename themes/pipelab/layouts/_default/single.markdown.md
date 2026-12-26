@@ -19,6 +19,21 @@ Updated: {{ .Lastmod.Format "2006-01-02" }}
 {{- end }}
 
 {{ partial "blog-updates.html" (dict "page" . "format" "markdown") }}
+{{ if eq .Layout "agent-firewall" }}
+## Two requests, one blocked
+
+[Replay the recorded block](/playground/replay/secret-exfil-url-blocked/) to inspect the signed decision for a test AWS access key ID in a URL.
+
+## Try it on your machine
+
+The Docker demo runs seven tests. The first uses a fake Anthropic API key. Docker may download the image first. The container runs without network access.
+
+```bash
+{{ replace site.Data.install.demo_command "VERSION" site.Params.pipelock_version }}
+```
+
+To make your own signed receipt, [get the Linux binary](/install/#binary) and follow the first receipt steps with curl. [All install options](/install/).
+{{ end -}}
 {{ .RenderShortcodes }}
 {{- if and (eq .Section "compare") .Params.sources }}
 
