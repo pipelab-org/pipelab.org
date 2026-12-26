@@ -5,7 +5,7 @@ subtitle: "Detection is free. Coordination is paid. Governance is enterprise."
 description: "Pipelock pricing: free agent firewall, full scanning. Pro coordination $49/mo. Assess $999/yr adds server findings, remediation, and framework mappings."
 og_image: "https://pipelab.org/images/og/og-pricing.png"
 disable_cta: true
-lastmod: 2026-08-08
+lastmod: 2026-12-26
 type: pricing
 faq:
   - q: "What counts as a \"security profile\"?"
@@ -315,7 +315,7 @@ faq:
       <p class="pricing-fleet-eyebrow">Assess &middot; annual license</p>
       <h2 class="pricing-fleet-title" data-fx="decrypt">Grade your deployment. Keep the receipt.</h2>
       <div class="assess-price"><span class="currency">$</span>999<span class="period">/yr</span></div>
-      <p class="assess-desc">Run <code>pipelock assess</code> against your deployment and get the full security assessment: server-specific findings, remediation guidance, and detailed framework mappings. Run collects evidence; finalize generates HTML and JSON output with an Ed25519-signed manifest by default in both tiers; the license adds an optional offline-verifiable attestation and badge anyone can re-check with the free verifier.</p>
+      <p class="assess-desc">Start with <code>pipelock assess init --config pipelock.yaml</code> to create a run for your configuration. The full report includes server-specific findings, remediation guidance, and detailed framework mappings. Run collects evidence; finalize generates HTML and JSON output with an Ed25519-signed manifest by default in both tiers; the license adds an optional offline-verifiable attestation and badge anyone can re-check with the free verifier.</p>
       <div class="assess-actions">
         <a href="/assess/" class="btn btn-primary">Get Assess License</a>
         <a href="/assess/demo-assessment/" class="btn btn-ghost">View a demo report</a>
@@ -332,7 +332,7 @@ faq:
           <li><i>&#10003;</i> signed manifest</li>
           <li><i>&#10003;</i> attestation + badge</li>
           <li><i>&#10003;</i> HTML &middot; JSON &middot; SARIF</li>
-          <li class="assess-report-cmd">$ pipelock assess</li>
+          <li class="assess-report-cmd">$ pipelock assess init --config pipelock.yaml</li>
         </ul>
       </div>
       <div class="assess-report-bars">

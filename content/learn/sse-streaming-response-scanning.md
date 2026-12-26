@@ -4,7 +4,7 @@ linkTitle: "SSE Streaming Response Scanning"
 subtitle: "Scan token streams without breaking streaming UX."
 description: "Pipelock v2.3.0 streams every SSE response with per-event DLP and prompt injection scanning. OpenAI, Anthropic, Kilo Gateway, any LLM SSE."
 date: 2026-04-24
-lastmod: 2026-04-24
+lastmod: 2026-12-26
 og_image: "https://pipelab.org/images/og/og-product.png"
 faq:
   - q: "What is generic SSE streaming in Pipelock?"
@@ -52,7 +52,7 @@ Before `v2.3.0`, only A2A streams received inline scanning. Generic LLM SSE resp
 
 Each SSE event is parsed per the WHATWG SSE spec. Scanning runs on the concatenated `data:` payload.
 
-- DLP patterns (same set used for non-streaming response scanning)
+- DLP patterns (ordinary, non-streamed web responses are checked for injection, not for secrets)
 - Prompt injection detectors (jailbreak phrases, instruction override, credential solicitation, memory persistence, covert action directives, CJK instruction overrides)
 - Response-address protection and CEE taint propagation when enabled
 

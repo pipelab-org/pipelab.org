@@ -11,7 +11,7 @@ seoTitle: "AARP v0.1 Spec: Agent Action Receipt Profile"
 subtitle: "A signed assurance profile that appraises a receipt and reports what a verifier could confirm versus what the producer only claimed."
 description: "AARP v0.1 spec: a signed assurance profile over Pipelock receipts. Claim-set by axis, JCS canonicalization, parallel signatures, X.509-SVID identity."
 date: 2026-06-03
-lastmod: 2026-06-03
+lastmod: 2026-12-26
 learn_cat: evidence
 level: ref
 tags:
@@ -22,8 +22,8 @@ tags:
   - spec
 ---
 
-When a signing key is configured, [Pipelock](/pipelock/) signs an [action
-receipt](/learn/action-receipt-spec/) for every agent action it mediates. A valid
+With a recorder directory and signing key configured, [Pipelock](/pipelock/) can
+sign [action receipts](/learn/action-receipt-spec/) for supported mediation decisions. A valid
 receipt signature proves the bytes were signed by a key and not altered. It
 proves nothing about whether the decision was correct, whether something
 bypassed the mediator, or whether the receipt is the whole story. AARP is the

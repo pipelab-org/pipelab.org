@@ -5,7 +5,7 @@ seoTitle: "Pipelock vs ToolHive: MCP Isolation vs Inspection"
 subtitle: "Stacklok's runtime puts every MCP server in an isolated container with permissions and secrets management. Pipelock inspects routed server traffic and can emit signed receipts when configured."
 description: "Compare Pipelock with Stacklok ToolHive, which runs MCP servers in isolated containers with permissions and secrets. Isolation versus payload inspection."
 date: 2026-09-01
-lastmod: 2026-09-01
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "sandbox"
 compare:
@@ -13,7 +13,7 @@ compare:
   subject_job: "Runs every MCP server in an isolated container with a minimal permission file, encrypted secrets, network access filtering, a registry, and a Kubernetes operator; enforces identity and access policy per request when an auth source is configured."
   subject_boundary: "The container around each MCP server and the proxy in front of it"
   subject_source: "Open source, Apache-2.0 (Stacklok)"
-  subject_pricing: "Free"
+  subject_pricing: "Free and open source; Stacklok also sells an enterprise edition"
   subject_deploy: "CLI and desktop app locally; Kubernetes operator with CRDs"
   pick_subject: "You run a fleet of MCP servers and want each one containerized with no local credentials, scoped permissions, managed secrets, and a registry, on a laptop or in Kubernetes."
   pick_pipelock: "You need the tool descriptions, arguments, and responses inspected for poisoning, leaks, and injection, HTTP and WebSocket covered too, and signed receipts when configured."
@@ -21,7 +21,7 @@ compare:
 sources:
   - label: "stacklok/toolhive README"
     url: "https://github.com/stacklok/toolhive"
-    checked: 2026-09-01
+    checked: 2026-12-24
     note: "Apache-2.0; isolated containers, minimal permission file, encrypted secrets, network isolation, registry, Kubernetes operator, provenance verification"
   - label: "ToolHive documentation"
     url: "https://docs.stacklok.com/toolhive/"
@@ -29,24 +29,24 @@ sources:
     note: "runtime with fine-grained permissions, network access filtering, and secrets management; remote server proxying"
   - label: "ToolHive releases"
     url: "https://github.com/stacklok/toolhive/releases"
-    checked: 2026-09-01
-    note: "v0.46.0 from August 2026 was the newest release at the time of checking"
+    checked: 2026-12-24
+    note: "v0.82.0 from December 23, 2026 was the newest release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and ToolHive?"
-    a: "ToolHive is Stacklok's runtime for MCP servers. It runs each server in an isolated container with a minimal permission file and no local credentials, manages encrypted secrets, filters network access, and adds a registry and a Kubernetes operator. Pipelock is an agent firewall that inspects routed HTTP, WebSocket, and MCP traffic and can emit signed receipts when a signing key is configured. ToolHive controls the server's environment. Pipelock reads what the server sends when its traffic is routed through Pipelock."
+    a: "ToolHive is Stacklok's runtime for MCP servers. It runs each server in an isolated container with a minimal permission file and no local credentials, manages encrypted secrets, filters network access, and adds a registry and a Kubernetes operator. Pipelock is an agent firewall that inspects routed HTTP, WebSocket, and MCP traffic and can emit signed receipts when a recorder directory and signing key are configured. ToolHive controls the server's environment. Pipelock reads what the server sends when its traffic is routed through Pipelock."
   - q: "Does ToolHive scan tool descriptions or responses?"
-    a: "Its README and docs describe isolation, permissions, secrets, network access filtering, per-request identity and access policy with an auth source, provenance verification, and server signing. Content scanning of tool descriptions, arguments, or responses, drift detection, and signed receipts are not documented."
+    a: "Its README and docs describe isolation, permissions, secrets, network access filtering, per-request identity and access policy with an auth source, provenance verification, and server signing. Webhooks can send each tool call, including its arguments, to an external service that allows, denies, or rewrites it. Built-in content scanning of tool descriptions, arguments, or responses, drift detection, and signed receipts are not documented."
   - q: "Can I use both?"
     a: "Yes. ToolHive runs and contains the servers; Pipelock wraps the transport between the agent and those servers for inspection and receipts. Container isolation and payload inspection stop different failures."
 ---
 
 ## The short version
 
-**[Pipelock](/pipelock/)** is an open-source agent firewall. It inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured.
+**[Pipelock](/pipelock/)** is an open-source agent firewall. It inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured.
 
 **[ToolHive](https://github.com/stacklok/toolhive)** is Stacklok's Apache-2.0 runtime for MCP servers. Its README describes running every server in an isolated container with a minimal permission file and no local credentials. Around that it adds encrypted secrets, network isolation and access filtering, a registry of servers, provenance verification and signing, a virtual MCP workflow engine, and a Kubernetes operator with custom resources. With an authentication source configured it enforces identity and access policy per request.
 
-ToolHive answers how a server runs, what it may reach, and who may call it. Pipelock answers what the server says and proves the decision.
+ToolHive answers how a server runs, what it may reach, and who may call it. Pipelock answers what the server says and can sign a record of the decision.
 
 ## Feature comparison
 
@@ -59,11 +59,11 @@ ToolHive answers how a server runs, what it may reach, and who may call it. Pipe
 | **Network control** | Domain policy plus content scanning | Network isolation and access filtering per server |
 | **Identity and access** | Tool policy via config | Per-request identity and access policy with an auth source |
 | **Registry and provenance** | No | Registry, provenance verification, server signing |
-| **Credential scanning (DLP)** | {{< stat key="dlp_patterns" >}} patterns, encoding-aware, on the traffic | Not documented |
+| **Credential scanning (DLP)** | {{< stat key="dlp_patterns" >}} patterns, encoding-aware, on the traffic | No built-in scanner documented; webhooks can check tool calls |
 | **Prompt injection detection** | Deterministic patterns with multi-pass normalization | Not documented |
 | **Tool poisoning and rug-pull drift** | Fingerprinting and drift detection | Not documented |
-| **Signed receipts** | Yes, Ed25519, verifiable offline | Not documented |
-| **Process sandbox for the agent** | Landlock, seccomp, and network namespaces | Not in scope; ToolHive contains servers, not the agent |
+| **Signed receipts** | Yes, with a recorder directory and signing key configured; Ed25519, verifiable offline | Not documented |
+| **Process sandbox for the agent** | Landlock and network namespaces on Linux, plus seccomp on amd64 | Not in scope; ToolHive contains servers, not the agent |
 | **License** | Apache-2.0 core; Enterprise under ELv2 | Apache-2.0 |
 
 ## Where ToolHive is stronger
@@ -82,9 +82,9 @@ ToolHive answers how a server runs, what it may reach, and who may call it. Pipe
 
 **Beyond MCP.** Pipelock also inspects the agent's HTTP and WebSocket egress.
 
-**Evidence.** With a signing key configured, Pipelock can emit signed receipts for mediated decisions that an auditor verifies offline.
+**Evidence.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions that an auditor verifies offline.
 
-**Containing the agent, not only the servers.** Pipelock's sandbox wraps the agent process itself with Landlock, seccomp, and a network namespace.
+**Containing the agent, not only the servers.** Pipelock's sandbox wraps the agent process itself with Landlock and a network namespace on Linux, plus seccomp on amd64.
 
 ## The container-versus-content distinction
 

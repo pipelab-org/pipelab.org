@@ -5,7 +5,7 @@ seoTitle: "Continue MCP Server Configuration and Security"
 subtitle: "Wrap the MCP servers in Continue.dev's YAML config with bidirectional scanning."
 description: "Configure Continue MCP servers with Pipelock to scan tool calls and responses. Follow the YAML setup, manual wrapping, and verification steps."
 date: 2026-05-16
-lastmod: 2026-09-29
+lastmod: 2026-12-26
 learn_cat: ide
 level: intro
 howto_steps:
@@ -21,7 +21,7 @@ howto_steps:
     text: Run pipelock discover. A wrapper that points at this Pipelock binary shows as unconfirmed, while a wrapper that uses a relative path, a missing file or a different Pipelock binary shows as unprotected, so check the details in the report for anything else. discover exits 1 while any server is unconfirmed, because a config file shows what is configured, not what Continue actually launched. See the pipelock discover reference (https://github.com/pipelab-org/pipelock/blob/main/docs/cli/discover.md) for details.
 faq:
   - q: "What does Pipelock do for Continue.dev?"
-    a: "Continue.dev is MCP-native. When each MCP server in your Continue config is launched through pipelock mcp proxy, every tool call, tool response, tool description, and tool-list payload is scanned for credential leaks, prompt injection, tool poisoning, and chain attacks. With receipt signing configured, Pipelock writes chained Ed25519 receipts for blocked calls, on a best-effort basis, that an operator can verify after the fact. Allowed calls get one only with require_receipts set to true, which also refuses a call when its receipt can't be written."
+    a: "Continue.dev is MCP-native. When each MCP server in your Continue config is launched through pipelock mcp proxy, every tool call, tool response, tool description, and tool-list payload is scanned for credential leaks, prompt injection, tool poisoning, and chain attacks. With an enabled flight recorder, a directory, and a signing key, Pipelock can write chained Ed25519 receipts for blocked calls on a best-effort basis. The operator can verify them offline. Allowed calls get one only with require_receipts set to true, which also refuses a call when its receipt can't be written."
   - q: "Does Pipelock ship a pipelock continue install subcommand?"
     a: "Yes, since v3.6.0. pipelock continue install wraps the supported MCP entries declared in ~/.continue/config.yaml and in the standalone YAML files under ~/.continue/mcpServers/, writes a .bak backup of each changed file, and is safe to re-run. pipelock continue install --dry-run prints the planned changes without writing, and pipelock continue remove unwraps only entries Pipelock wrapped. The manual edit described below remains available."
   - q: "Does Pipelock redact secrets in Continue's MCP tool arguments?"
@@ -46,7 +46,7 @@ Continue sessions frequently involve:
 | MCP tool execution | Filesystem, databases, APIs | Tool poisoning, rug-pull updates, chain attacks |
 | Conversation history | Past plans, tool outputs | An injected instruction surviving across resume |
 
-Pipelock sits inline on each MCP server. It scans `tools/call` arguments outbound for DLP, scans tool responses inbound for prompt injection, scans tool definitions for poisoned descriptions, and emits signed action receipts so an operator can prove what happened.
+Pipelock sits inline on each MCP server you wrap. It checks `tools/call` arguments for credential leaks, tool results for credential leaks and prompt injection, and tool definitions for poisoning. An enabled flight recorder with a directory and signing key can also emit signed [action receipts](#action-receipts).
 
 ## Install pipelock
 

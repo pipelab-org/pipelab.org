@@ -4,6 +4,7 @@ linkTitle: "MCP Authorization"
 subtitle: "Who can call which tool, with which permissions, on which data. The auth story for MCP."
 description: "MCP authorization controls which agents access which tools. Covers OAuth 2.1, scopes, tool-level RBAC, confused deputy, and audit patterns."
 date: 2026-04-12
+lastmod: 2026-12-26
 faq:
   - q: "What is MCP authorization?"
     a: "MCP authorization is the layer that decides what an authenticated agent is allowed to do once it is connected to a Model Context Protocol server. It covers tool-level permissions, scope restrictions, and data access controls. Authorization is distinct from authentication (who the agent is) and from transport security (whether the connection is encrypted). All three are required to secure an MCP deployment, and the MCP spec now documents each one."
@@ -127,12 +128,13 @@ Tool-level RBAC works well when the server is the single enforcement point for t
 
 OAuth 2.1 is the standards-based path for MCP auth. It consolidates OAuth 2.0, drops deprecated flows, and makes the safer patterns the expected baseline.
 
-For MCP, OAuth 2.1 matters in four ways:
+For MCP, OAuth 2.1 matters in five ways:
 
 - **PKCE for authorization code clients.** Most MCP clients are public in the OAuth sense because the secret would ship with the binary or reside in the user's config. PKCE protects the authorization code flow against interception without a secret. OAuth 2.1 goes further and requires PKCE for every client that uses the authorization code flow, public or confidential. For a confidential client, the server may omit this requirement if it has reasonable assurance that the client handles the OpenID Connect nonce correctly in that deployment and for that request.
 - **Token lifetime and refresh.** Short-lived access tokens with refresh tokens are the default. The agent's token expires in minutes, and a refresh token obtains a new one without user interaction. Long-lived tokens without refresh create an outsized blast radius when one leaks.
 - **Scope granularity.** A well-designed MCP server publishes specific scopes per tool (`github:read`, `github:write:issues`) rather than coarse scopes like `github` or `admin`. Agents request only the scopes they need for the current task.
 - **Token binding.** Tokens can be bound to specific servers so a token issued for server A cannot be replayed against server B. Binding techniques include `aud` claims in JWTs, mTLS-bound tokens, and DPoP. Without binding, a leaked token from one server can be presented to another that trusts the same authorization server.
+- **Client registration.** The July 28, 2026 spec [deprecated Dynamic Client Registration](https://modelcontextprotocol.io/specification/2026-07-28/changelog) in favor of [Client ID Metadata Documents](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration#client-id-metadata-documents). Clients can fall back to it if the authorization server advertises a registration endpoint. The spec keeps deprecated features for at least twelve months before they become eligible for removal. If you're building a new client, use a metadata document or a client ID you registered ahead of time.
 
 Audit rides alongside OAuth 2.1. Every token issuance, scope grant, refresh, and presentation needs to be logged. SOC 2 and the EU AI Act treat this as table stakes. See [compliance evidence](/learn/compliance-evidence/) for the mapping.
 

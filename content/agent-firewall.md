@@ -6,7 +6,7 @@ subtitle: "An agent firewall inspects the traffic you route through it. In two r
 description: "An agent firewall inspects AI agent HTTP, WebSocket, and MCP traffic, including wrapped stdio servers, to block leaks and injection."
 layout: "agent-firewall"
 date: 2026-11-14
-lastmod: 2026-12-25
+lastmod: 2026-12-26
 cta_copy: "Install Pipelock in front of your first agent."
 cta_primary_label: "Install Pipelock"
 cta_primary_href: "/install/"
@@ -15,13 +15,13 @@ cta_secondary_href: "/proof/"
 og_image: "https://pipelab.org/images/og/og-agent-firewall.png"
 faq:
   - q: "What is an agent firewall?"
-    a: "An agent firewall is a runtime enforcement layer that sits between an AI agent and the systems it communicates with. It inspects HTTP traffic and MCP tool calls in both directions, including wrapped stdio MCP servers, scanning for credential leaks, prompt injection, and tool poisoning before anything reaches either side."
+    a: "An agent firewall is a runtime enforcement layer that sits between an AI agent and the systems it communicates with. It checks what the agent sends for credential leaks, and what comes back for prompt injection and tool poisoning. That covers the HTTP and MCP traffic routed through it, including wrapped stdio MCP servers."
   - q: "How do the three agent firewall categories compare?"
     a: "Agent firewalls split into three camps. Network policy firewalls restrict the domains, methods, or paths an agent can reach (GitHub gh-aw-firewall, iron-proxy default mode, and Coder Agent Firewall, which Coder is phasing out). MCP gateways manage which tools get called and authenticate access (Runlayer, agentgateway, TrueFoundry, and Docker MCP Gateway, whose repository is archived). Content inspection tools such as Pipelock, Nightfall AI, and Promptfoo look for threats such as credential leaks, prompt injection, and tool poisoning in the content they can inspect. Cisco mcp-scanner and Snyk agent-scan can scan before deployment. Backslash says its endpoint MCP proxy inspects communication between agents and MCP servers. The three camps catch different attacks. A serious deployment uses controls from all three."
   - q: "How is an agent firewall different from an MCP gateway?"
     a: "An MCP gateway is one type of agent firewall focused on the Model Context Protocol layer. It routes tool calls, authenticates clients, and applies access controls between agents and MCP servers. A full agent firewall covers more than MCP. It also inspects HTTP traffic, WebSocket frames, and other egress channels. Some MCP gateways do basic content filtering. Most do not scan request and response bodies the way a content inspection agent firewall does. The two categories overlap but are not interchangeable."
   - q: "How is an agent firewall different from a domain allowlist?"
-    a: "A domain allowlist is one of the three forms of agent firewall. It restricts which hosts an agent can reach, blocking everything else. It is simple to operate and catches obvious exfiltration to unknown destinations. It cannot inspect content on approved paths. A content inspection agent firewall scans every request and response regardless of destination, catching credential leaks and injection payloads inside traffic that the allowlist permits. Most teams need both: allowlist destinations you need, inspect content on the way there."
+    a: "A domain allowlist is one of the three forms of agent firewall. It restricts which hosts an agent can reach, blocking everything else. It is simple to operate and catches obvious exfiltration to unknown destinations. It cannot inspect content on approved paths. A content inspection agent firewall reads the traffic routed through it, whatever the destination. It looks for credential leaks in what the agent sends and injection in what comes back, inside traffic the allowlist permits. Most teams need both: allowlist destinations you need, inspect content on the way there."
   - q: "How is an agent firewall different from a WAF?"
     a: "A WAF (web application firewall) protects web servers from inbound attacks like SQL injection and XSS. An agent firewall protects AI agents from outbound credential leaks and inbound prompt injection. WAFs guard servers. Agent firewalls guard agents. The traffic direction and threat model are different."
   - q: "How is an agent firewall different from an LLM firewall?"
@@ -48,7 +48,7 @@ faq:
 
 ## What is an agent firewall?
 
-An agent firewall is a runtime enforcement layer that sits between an AI agent and the systems it communicates with. It inspects HTTP traffic and [MCP tool calls](/learn/mcp-proxy/) in both directions, including stdio MCP servers the operator wraps as local subprocesses, scanning for credential leaks, prompt injection, and tool poisoning before anything reaches either side. Also called an agent security proxy or AI agent gateway.
+An agent firewall is a runtime enforcement layer that sits between an AI agent and the systems it communicates with. It checks what the agent sends for credential leaks, and what comes back for prompt injection and tool poisoning. That covers the HTTP and [MCP traffic](/learn/mcp-proxy/) routed through it, including stdio MCP servers the operator wraps as local subprocesses. Also called an agent security proxy or AI agent gateway.
 
 ```
 Agent (has secrets, no direct network)
@@ -81,7 +81,7 @@ The term is being used three ways right now. All three are legitimate. They catc
 
 1. **Network allowlist and control-plane.** Restricts which hosts an agent can reach. Examples: GitHub's [gh-aw-firewall](https://github.com/github/gh-aw-firewall), iron-proxy's default mode. Simple to operate. Catches exfil to unknown destinations. Cannot inspect content on approved paths.
 2. **MCP gateway and routing.** Manages which tools get called and which agents can reach which servers. Examples: Runlayer, agentgateway, TrueFoundry, Operant AI, Obot, Lasso, MintMCP, and Docker MCP Gateway (repository archived). Adds auth, access control, and routing. Some do basic content filtering.
-3. **Content inspection and runtime defense.** Scans every request and response regardless of destination. Examples: Pipelock, Cisco mcp-scanner (pre-deploy), Snyk agent-scan (pre-deploy), Nightfall AI, Promptfoo. Backslash says its endpoint MCP proxy inspects communication between agents and MCP servers. DLP, injection detection, tool poisoning scanning, MCP-aware parsing. Higher configuration cost. Catches content threats other camps cannot.
+3. **Content inspection and runtime defense.** Scans the requests and responses it can read, regardless of destination. Examples: Pipelock, Cisco mcp-scanner (pre-deploy), Snyk agent-scan (pre-deploy), Nightfall AI, Promptfoo. Backslash says its endpoint MCP proxy inspects communication between agents and MCP servers. DLP, injection detection, tool poisoning scanning, MCP-aware parsing. Higher configuration cost. Catches content threats other camps cannot.
 
 The rest of this page walks each camp in detail. First, here is the side-by-side so you can map a vendor or open source project to the threats it covers.
 
@@ -140,7 +140,7 @@ A Camp 2 agent firewall sits in front of one or more MCP servers and decides whi
 
 ## Camp 3: Content inspection and runtime defense
 
-A Camp 3 agent firewall scans the actual bytes of every request and response, regardless of destination. It treats the wire format as the source of truth and applies DLP, injection detection, tool poisoning checks, and protocol-aware parsing on every message. Camp 3 is the most expensive to build and operate, and the broadest in threat coverage. It is what most security teams mean when they ask for an "agent firewall" without further qualification.
+A Camp 3 agent firewall scans the bytes of the requests and responses it can read, regardless of destination. It treats the wire format as the source of truth. It applies DLP to what the agent sends, looks for injection in what comes back, and checks MCP tool definitions for poisoning. Camp 3 is the most expensive to build and operate, and the broadest in threat coverage. It is what most security teams mean when they ask for an "agent firewall" without further qualification.
 
 **What it does.** Intercepts agent traffic at the proxy layer. Parses HTTP, MCP (stdio, Streamable HTTP, WebSocket), and other supported protocols. Runs every request through a scanner pipeline: DLP, entropy analysis, prompt injection patterns, SSRF checks, tool description poisoning checks, rug-pull detection, per-domain rate limits, encoded payload decoding. Runs every response through inbound scanners before the model sees it. Emits structured audit logs for every decision.
 

@@ -5,12 +5,12 @@ seoTitle: "What Is an MCP Proxy? Traffic and Security"
 subtitle: "A scanning proxy between your agent and the MCP servers you wrap."
 description: "Learn how an MCP proxy works, what it inspects in tool calls and responses, and how it differs from an MCP gateway and other security layers."
 date: 2026-04-07
-lastmod: 2026-11-14
+lastmod: 2026-12-26
 faq:
   - q: "What is an MCP proxy?"
     a: "An MCP proxy sits between an AI agent and its MCP servers. It intercepts JSON-RPC messages in both directions: tool descriptions, tool call arguments, and tool responses. The proxy scans each message for credential leaks, prompt injection, and tool poisoning before forwarding it to the other side."
   - q: "How is an MCP proxy different from an MCP gateway?"
-    a: "The terms overlap, but in practice a gateway usually implies routing, access control, and policy for multiple MCP servers, while a proxy usually implies inline content inspection (DLP, injection scanning) on a single connection. Pipelock does both in one binary: it wraps each MCP server with a scanning proxy while also routing traffic through a central config."
+    a: "The terms overlap, but in practice a gateway usually implies routing, access control, and policy for multiple MCP servers, while a proxy usually implies inline content inspection (DLP, injection scanning) on a single connection. Each Pipelock MCP proxy connects to one upstream. Its standalone HTTP listener can verify OAuth tokens, and it leaves token issuance and consent to the authorization server."
   - q: "Why can't an HTTP proxy scan MCP traffic?"
     a: "Most MCP servers run as local processes communicating over stdio, not HTTP. The agent launches the server, exchanges JSON-RPC messages through stdin and stdout, and there is no network hop for an HTTP proxy to intercept. Even when MCP uses HTTP transport, the payload is JSON-RPC with fields like tool descriptions, arguments, and responses that carry different risks. A generic HTTP proxy sees bytes, not protocol structure."
   - q: "How much latency does an MCP proxy add?"
@@ -57,7 +57,7 @@ These two terms get used interchangeably and the industry has not settled on def
 | Where it lives | Often an infra component in front of a fleet | Often a local wrapper around one server |
 | Examples | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock MCP proxy, Promptfoo MCP proxy |
 
-Pipelock spans both. It wraps individual MCP servers through the `mcp proxy` subcommand, and it also routes all traffic through a single config that enforces domain allowlists, DLP sensitivity, injection rules, and audit policy. The MCP scanning behavior described here is exercised by a public attack corpus, and the [methodology and documented limitations](/proof/) are published alongside it. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
+Pipelock is on the proxy side. You wrap each server with it, and the servers can share one config file. If you need one address for many servers, run a gateway as well. The MCP scanning behavior described here is exercised by a public attack corpus, and the [methodology and documented limitations](/proof/) are published alongside it. The "gateway vs proxy" distinction matters less than the question of what the tool actually scans.
 
 For teams that need downstream verification of the mediation decision itself, `v2.2.0` adds [mediation envelope signing](/learn/mediation-envelope-signing/) on top of the existing receipt and audit surfaces.
 

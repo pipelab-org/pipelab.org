@@ -5,7 +5,7 @@ seoTitle: "EU AI Act Deployer Log Retention Rules"
 subtitle: "Article 26 deployer duties including the 6-month log retention floor, plus shipped Assess mappings for Articles 12, 13, 14, and 26. Regulation (EU) 2026/1744 defers stand-alone Annex III high-risk obligations to 2 December 2027."
 description: "EU AI Act Article 26(6): high-risk AI deployers keep automatically generated logs under their control for at least six months, unless other law applies."
 date: 2026-03-07
-lastmod: 2026-11-13
+lastmod: 2026-12-26
 faq:
   - q: "Does the EU AI Act apply to AI coding agents?"
     a: "AI coding agents are not explicitly listed in Annex III of the EU AI Act. However, agents writing software for medical devices, critical infrastructure, or employment systems may be classified as safety components of high-risk systems. Organizations in regulated sectors often choose to comply with Articles 9, 12-15 as a risk management best practice, regardless of formal classification."
@@ -88,7 +88,7 @@ Article 26 sets out the deployer's runtime duties for high-risk AI systems. This
 
 **What Pipelock provides toward these duties:**
 
-Pipelock provides the evidence source, not the compliance program. It records runtime decisions, emits metrics, and can sign receipt chains when a signing key is configured. The deployer decides where logs live, how long they stay, who reviews them, and who signs off.
+Pipelock provides the evidence source, not the compliance program. It records runtime decisions, emits metrics, and can sign receipt chains when a recorder directory and signing key are configured. The deployer decides where logs live, how long they stay, who reviews them, and who signs off.
 
 The shipped A26 mapping names Assess outputs, the flight recorder, and audit emission as support for deployer monitoring. It does not separately map Article 26's individual paragraphs or enforce a retention period.
 
@@ -133,10 +133,14 @@ The shipped NIST AI RMF mapping is separate from the EU AI Act mapping. GOVERN a
 | August 2, 2025 | General-purpose AI model obligations (Art. 51-55) take effect | In force |
 | 24 July 2026 | Regulation (EU) 2026/1744, the Digital Omnibus on AI, published in the Official Journal | Published |
 | 27 July 2026 | Regulation (EU) 2026/1744 enters into force | In force |
+| 2 August 2026 | General application, including the Article 50 transparency duties. High-risk obligations moved to the later dates below | In force |
+| 2 December 2026 | New ban on AI systems that generate non-consensual sexual imagery or child sexual abuse material. The Article 50(2) marking transition ends for providers of generative systems placed on the market before 2 August 2026 | In force |
 | 2 December 2027 | Stand-alone Annex III high-risk obligations | Current text |
 | 2 August 2028 | Annex I embedded-in-product safety-component obligations | Current text |
 
 The European Parliament endorsed Regulation (EU) 2026/1744 on 16 June 2026, and the Council gave final approval on 29 June 2026. It is the first major amendment to Regulation (EU) 2024/1689.
+
+The two 2026 dates come from the [European Commission](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) and the [Greek government's AI portal](https://ai.gov.gr/en/announcements/eu-ai-act-new-prohibitions-and-mandatory-marking-of-ai-generated-content-for-all-systems-apply-from-2-december/). They apply to the AI systems themselves. Pipelock doesn't label generated content.
 
 Penalties: up to EUR 35M or 7% global turnover (prohibited practices), EUR 15M or 3% (high-risk violations), EUR 7.5M or 1% (misleading information). SME and startup fines are capped at the lower of percentage or absolute amount.
 

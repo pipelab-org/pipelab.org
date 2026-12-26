@@ -5,7 +5,7 @@ seoTitle: "Agent Firewall vs WAF: Do You Need Both?"
 subtitle: "They share the word firewall. A WAF protects servers from users. An agent firewall inspects the traffic an agent sends and receives when that traffic is routed through it."
 description: "Agent firewall vs WAF: compare inbound web protection with inspection of routed agent traffic, and see when your security setup needs both."
 date: 2026-02-24
-lastmod: 2026-11-14
+lastmod: 2026-12-26
 reviewed: "September 2026"
 compare_cat: "concept"
 compare:
@@ -40,7 +40,7 @@ faq:
 
 A **WAF** (web application firewall) sits in front of a web server. It blocks inbound attacks: SQL injection, cross-site scripting, request smuggling, and the rest of the categories a rule set like the OWASP CRS covers.
 
-An **[agent firewall](/agent-firewall/)** sits between an AI agent and the internet. It scans routed outbound requests for credential leaks and routed inbound responses for prompt injection. Pipelock can emit signed action receipts for mediated decisions when a signing key is configured.
+An **[agent firewall](/agent-firewall/)** sits between an AI agent and the internet. It scans routed outbound requests for credential leaks and routed inbound responses for prompt injection. Pipelock can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured.
 
 They protect different things and the traffic flows in different directions. If you run AI agents, a WAF doesn't cover your threat model.
 
@@ -78,9 +78,9 @@ That's useful if you run an LLM-powered API that users talk to. It protects the 
 | | Firewall for AI add-ons | Agent firewall |
 |---|---|---|
 | **Protects** | Your LLM API endpoint | The agent process |
-| **Direction** | Inbound to the model | Outbound from the agent and inbound to the agent |
+| **Direction** | Inbound to the model; some vendors also check model output | Outbound from the agent and inbound to the agent |
 | **Deployment** | In front of your API | On the agent's routed network path |
-| **What it inspects** | Requests to your model endpoint, per the vendor's docs; Cloudflare's reads JSON prompts for PII, topics, and injection | Mediated credentials in HTTP bodies, WebSocket frames, and MCP arguments, plus routed responses for injection |
+| **What it inspects** | Requests to your model endpoint, and model output in some products such as Akamai's; Cloudflare's reads JSON prompts for PII, topics, and injection | Mediated credentials in HTTP bodies, WebSocket frames, and MCP arguments, plus routed responses for injection |
 | **MCP support** | No MCP support documented in the sources read | MCP proxy scanning |
 
 ## When to use each
@@ -93,7 +93,7 @@ That's useful if you run an LLM-powered API that users talk to. It protects the 
 
 ## How Pipelock fits
 
-[Pipelock](/pipelock/) is an open-source agent firewall. It runs as a proxy between the agent and the internet and scans mediated HTTP, WebSocket, and MCP traffic through a fixed-order pipeline with DLP before DNS resolution. It covers the agent side of the problem: outbound credential leaks, injection in inbound responses, SSRF, MCP tool poisoning, and per-domain rate limits. With a signing key configured, it can emit signed action receipts for mediated decisions.
+[Pipelock](/pipelock/) is an open-source agent firewall. It runs as a proxy between the agent and the internet and scans mediated HTTP, WebSocket, and MCP traffic through a fixed-order pipeline with DLP before DNS resolution. Reading HTTPS contents needs TLS interception, which is off by default. It covers the agent side of the problem: outbound credential leaks, injection in inbound responses, SSRF, MCP tool poisoning, and per-domain rate limits. With a recorder directory and signing key configured, it can emit signed action receipts for mediated decisions.
 
 It doesn't replace your WAF.
 
