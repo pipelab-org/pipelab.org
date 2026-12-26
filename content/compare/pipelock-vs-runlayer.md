@@ -22,7 +22,7 @@ sources:
   - label: "Runlayer homepage"
     url: "https://www.runlayer.com/"
     checked: 2026-10-14
-    note: "advertises 18,000+ MCPs in the catalog, shadow AI discovery, and SOC 2, HIPAA, and GDPR badges"
+    note: "the site index lists 200+ MCPs in the catalog, shadow AI discovery, and SOC 2, HIPAA, and GDPR compliance"
   - label: "Runlayer site index"
     url: "https://www.runlayer.com/llms.txt"
     checked: 2026-10-14
@@ -37,7 +37,7 @@ sources:
   - label: "Runlayer docs: ToolGuard"
     url: "https://docs.runlayer.com/runlayer-toolguard"
     checked: 2026-10-14
-    note: "tool definitions scanned at registration or re-scan; credential, PII, invisible-character, and ToolGuard checks on tool inputs and outputs with configurable block, mask, or alert actions. Vendor descriptions, not measured efficacy"
+    note: "tool definitions scanned at registration or re-scan; credential checks on tool inputs; PII, invisible-character, and ToolGuard checks on tool inputs or outputs, with configurable actions. Vendor descriptions, not measured efficacy"
   - label: "Runlayer docs: audit logs"
     url: "https://docs.runlayer.com/platform-audit-logs"
     checked: 2026-10-14
@@ -50,16 +50,16 @@ faq:
   - q: "What's the difference between Pipelock and Runlayer?"
     a: "Pipelock is an open-source proxy that scans agent traffic routed through it across HTTP, WebSocket, and MCP, and can emit signed receipts when a recorder directory and signing key are configured. Runlayer is an AI control plane with MCP access governance, a large catalog, identity-based access, shadow AI discovery, and configurable inspection of tool definitions, arguments, and outputs. Runlayer offers Runlayer-hosted and self-hosted deployment. Both inspect MCP content; Pipelock also covers routed HTTP and WebSocket traffic."
   - q: "Does Runlayer scan HTTP traffic?"
-    a: "Its ToolGuard docs describe scanners for MCP and local tool traffic: tool definitions, tool inputs, and tool outputs. A general-purpose HTTP or WebSocket forward proxy wasn't described on the pages checked on 2026-10-14. Pipelock scans HTTP, WebSocket, and MCP traffic for agents routed through it; inspecting inner HTTPS content carried through a CONNECT tunnel requires TLS interception."
+    a: "Its ToolGuard docs describe scanners for MCP and local tool traffic: tool definitions, tool inputs, and tool outputs. Its docs also describe network allow and block lists for agents that run in Runlayer's own sandbox. A general-purpose HTTP or WebSocket forward proxy wasn't found in the docs checked on 2026-12-24. Pipelock scans HTTP, WebSocket, and MCP traffic for agents routed through it; inspecting inner HTTPS content carried through a CONNECT tunnel requires TLS interception."
   - q: "Can I use Pipelock and Runlayer together?"
     a: "Yes. Runlayer decides who may reach which tools and scans tool traffic at its gateway. Pipelock inspects traffic routed through it, including HTTP and WebSocket traffic outside the governed tools, and can emit signed receipts when a recorder directory and signing key are configured. On MCP the two inspections overlap, so tune both to avoid duplicate blocks."
 ---
 
 ## The short version
 
-**[Pipelock](/pipelock/)** is an open-source agent firewall. It scans HTTP, MCP, and WebSocket traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, can emit signed action receipts for mediated decisions when a signing key is configured, and runs as a single self-hosted binary.
+**[Pipelock](/pipelock/)** is an open-source agent firewall. It scans HTTP, MCP, and WebSocket traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured, and runs as a single self-hosted binary.
 
-**[Runlayer](https://www.runlayer.com/)** describes an AI control plane with MCP access governance and configurable inspection of tool definitions, arguments, and outputs. Its site lists a catalog of more than 18,000 MCPs, shadow AI discovery across unmanaged agents and client configs, and SOC 2, HIPAA, and GDPR badges. Its [Natoma comparison post](https://www.runlayer.com/llms/runlayer-vs-natoma) says it sits between every MCP client in an organization and the servers those clients connect to. Its [deployment docs](https://docs.runlayer.com/deployment/overview) describe Runlayer-hosted and self-hosted deployment.
+**[Runlayer](https://www.runlayer.com/)** describes an AI control plane with MCP access governance and configurable inspection of tool definitions, arguments, and outputs. Its [site index](https://www.runlayer.com/llms.txt) lists 200+ MCPs in the catalog, shadow AI discovery across unmanaged agents and client configs, and SOC 2, HIPAA, and GDPR compliance. Its [Natoma comparison post](https://www.runlayer.com/llms/runlayer-vs-natoma) says it sits between every MCP client in an organization and the servers those clients connect to. Its [deployment docs](https://docs.runlayer.com/deployment/overview) describe Runlayer-hosted and self-hosted deployment.
 
 Pipelock is a self-hosted proxy for supported HTTP, WebSocket, and MCP paths, with content scanning on traffic routed through it. Inspecting inner HTTPS requests and responses carried through CONNECT tunnels requires TLS interception. Fetch mode can inspect content fetched from HTTPS origins.
 
@@ -75,12 +75,12 @@ Runlayer’s [deployment documentation](https://docs.runlayer.com/deployment/ove
 |---------|----------|----------|
 | **Architecture** | Self-hosted proxy, single binary | Runlayer-hosted or self-hosted control plane with MCP governance and content inspection |
 | **Primary scope** | Content scanning on HTTP, HTTPS CONNECT (payloads only with TLS interception on), WebSocket, and MCP | MCP access governance, catalog, identity, discovery, and scanning of MCP and local tool traffic |
-| **Credential scanning (DLP)** | {{< stat key="dlp_patterns" >}} built-in patterns, encoding-aware, environment leak detection | Credential and PII detection on tool inputs and outputs, with block, mask, or alert actions, per its ToolGuard docs |
+| **Credential scanning (DLP)** | {{< stat key="dlp_patterns" >}} built-in patterns, encoding-aware, environment leak detection | Credential detection on tool inputs and PII detection on tool inputs or outputs, with block, mask, or alert actions, per its ToolGuard docs |
 | **Prompt injection detection** | Deterministic patterns with multi-pass normalization | ToolGuard classifiers on tool definitions, tool outputs, and input-output intent, per its docs |
 | **Tool poisoning** | Description scanning and rug-pull drift detection | Tool definitions scanned at registration or re-scan, per its docs; its Natoma comparison post also claims rug-pull detection |
-| **SSRF protection** | Private IP, metadata, and DNS rebinding checks | Not documented on the pages checked |
-| **Identity-based access** | Not in scope at the proxy | Yes |
-| **MCP catalog** | No | Yes, 18,000+ per the site |
+| **SSRF protection** | Private IP, metadata, and DNS rebinding checks | Private networks and cloud metadata blocked for agents in Runlayer's sandbox; not documented for general MCP traffic |
+| **Identity-based access** | Optional verified-caller rules on the standalone HTTP MCP listener; no user or team management | Yes |
+| **MCP catalog** | No | Yes, 200+ per the site index |
 | **Shadow AI discovery** | No | Yes |
 | **Signed receipts** | With an enabled flight recorder, recorder directory and signing key, Pipelock can emit signed receipts for covered mediated decisions. Emission is best-effort by default; receipts can be verified offline against a trusted operator public key. | Audit logs and exports; its audit-log page says "All logs are tamper-proof." An offline signed-receipt format wasn't found on the audit-log and ToolGuard pages checked on 2026-10-14. |
 | **Compliance** | Assess report: [OWASP MCP Top 10](/learn/owasp-mcp-top10/), [OWASP Agentic Top 10](/learn/owasp-agentic-top10/), [MITRE ATLAS](/learn/mitre-atlas/), [EU AI Act](/learn/eu-ai-act-compliance/), [NIST AI RMF](/learn/nist-ai-rmf/), [HIPAA Security Rule](/learn/hipaa-security-rule/), [SOC 2](/learn/soc2-trust-services-criteria/); published documentation mappings: [OWASP Agentic AI Threats and Mitigations](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-agentic-top15-mapping.md), [OWASP LLM Top 10](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/owasp-llm-top10-mapping.md), [NIST 800-53](https://github.com/pipelab-org/pipelock/blob/v3.7.1/docs/compliance/nist-800-53.md) | SOC 2, HIPAA, GDPR advertised |

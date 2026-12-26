@@ -16,7 +16,7 @@ compare:
   subject_pricing: "Free; a hosted control plane is offered alongside the self-hosted one"
   subject_deploy: "Go binary, Docker image, Helm chart"
   pick_subject: "Your first worry is a compromised sandbox leaking real API keys. Boundary secret rewriting means the sandbox never holds them."
-  pick_pipelock: "You need to know what is inside the traffic: leaked secrets in bodies, injected responses, poisoned tool descriptions, and a signed record of each decision."
+  pick_pipelock: "You need to know what is inside the traffic: leaked secrets in bodies, injected responses, poisoned tool descriptions, and signed receipts of its decisions when configured."
   pick_both: "iron-proxy owns the credential boundary and the allowlist. Pipelock inspects the payloads and receipts the decisions. They sit at different layers and don't conflict."
 sources:
   - label: "iron-proxy README: installation and production usage"
@@ -50,19 +50,19 @@ sources:
   - label: "iron-proxy releases"
     url: "https://github.com/paradigmxyz/iron-proxy/releases"
     checked: 2026-09-01
-    note: "v0.49.0 is the latest stable release; v0.50.0 release candidates exist"
+    note: "v0.65.0, published December 18, 2026, was the newest stable release at the time of checking"
 faq:
   - q: "What's the difference between Pipelock and iron-proxy?"
-    a: "Both are open-source Go egress proxies for AI agents. Pipelock inspects HTTP, WebSocket, and MCP payloads routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed receipts when a signing key is configured. iron-proxy enforces a domain allowlist and uses boundary secret rewriting: the proxy holds the real credentials and the sandbox holds placeholders that get swapped on the way out. One decides what may leave and with which credential. The other decides what is inside the traffic."
+    a: "Both are open-source Go egress proxies for AI agents. Pipelock inspects HTTP, WebSocket, and MCP payloads routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed receipts when a recorder directory and signing key are configured. iron-proxy enforces a domain allowlist and uses boundary secret rewriting: the proxy holds the real credentials and the sandbox holds placeholders that get swapped on the way out. One decides what may leave and with which credential. The other decides what is inside the traffic."
   - q: "Does iron-proxy scan MCP traffic?"
-    a: "iron-proxy authorizes MCP tools. Its docs describe a default-deny tool allowlist, rejection of denied tools/call requests with a JSON-RPC error, and filtering of tools/list so denied tools never appear. Pipelock inspects the MCP content itself: tool descriptions, arguments, and responses, for poisoning, rug-pull drift, and injection. Authorization and content inspection are different jobs."
+    a: "iron-proxy authorizes MCP tools. Its docs describe a default-deny tool allowlist, optional rules that match tool argument values, rejection of denied tools/call requests with a JSON-RPC error, and filtering of tools/list so denied tools never appear. Pipelock inspects the MCP content itself: tool descriptions, arguments, and responses, for poisoning, rug-pull drift, and injection. Authorization and content inspection are different jobs."
   - q: "Can I use Pipelock and iron-proxy together?"
     a: "Yes. iron-proxy protects credentials at the identity boundary and gates destinations. Pipelock scans what flows through the allowed connections and records the decision. Chain them so the agent's traffic passes through both."
 ---
 
 ## The short version
 
-**[Pipelock](/pipelock/)** is an open-source agent firewall. It scans HTTP, WebSocket, and MCP traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured.
+**[Pipelock](/pipelock/)** is an open-source agent firewall. It scans HTTP, WebSocket, and MCP traffic routed through it for credential leaks, prompt injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured.
 
 **[iron-proxy](https://github.com/paradigmxyz/iron-proxy)** is an open-source egress proxy for AI agents. Its core idea is boundary secret rewriting: the proxy holds the real secrets, the sandbox only ever sees placeholder tokens, and the proxy swaps them in at egress. A compromised sandbox can't leak a credential it never had. Around that core it has grown a domain allowlist, TLS-terminating inspection, MCP tool authorization, a policy model it calls the LLM Judge, and a fleet control plane. The repository moved to the paradigmxyz GitHub organization; the old path redirects.
 
@@ -97,23 +97,23 @@ From the [iron-proxy README](https://github.com/paradigmxyz/iron-proxy#installat
 | **Prompt injection detection** | Deterministic patterns with multi-pass normalization on scanned responses | LLM Judge policy model on outbound requests, not pattern scanning of responses |
 | **Tool poisoning and rug-pull drift** | Yes | Not documented |
 | **SSRF protection** | Private IP, metadata, and DNS rebinding checks | Upstream IP deny list blocks configured CIDRs after resolution, including metadata and loopback by default |
-| **MCP control** | Content inspection of descriptions, arguments, and responses; resource and prompt enforcement | Tool authorization: default-deny allowlist, call denial, list filtering |
+| **MCP control** | Content inspection of descriptions, arguments, and responses; resource and prompt enforcement | Tool authorization: default-deny allowlist, argument-matching rules, call denial, list filtering |
 | **A2A scanning** | Yes | No |
 | **WebSocket** | Frame-level DLP and injection scanning in both directions | Proxied natively as a stream, per the README; frame-level inspection is not documented |
 | **Boundary secret rewriting** | No, capability separation by deployment instead | Yes, the core feature |
-| **Credential brokering** | No | OAuth2 client credentials, JWT bearer, GCP service accounts, secrets managers |
+| **Credential brokering** | No | OAuth2 token grants including client credentials and JWT bearer, AWS request signing, GCP service accounts, HMAC signing, secrets managers |
 | **Fleet control plane** | Conductor, Enterprise tier | Enrollment, fleet policy, audit search; self-hosted via Helm or hosted |
 | **Signed offline-verifiable receipts** | Yes, with the flight recorder and signing key configured: Ed25519 receipts, shipped verifier, operator-held key | No; audit logs and OTLP export |
-| **Process sandbox** | Landlock, seccomp, and network namespaces on Linux; sandbox-exec on macOS | Not documented |
+| **Process sandbox** | Landlock and network namespaces on Linux, plus seccomp on amd64; sandbox-exec on macOS | Not documented |
 | **Source availability** | Apache-2.0 core; Enterprise features under ELv2 | Apache-2.0 |
 
 ## When to pick Pipelock
 
 **You want content inspection across HTTP, WebSocket, and MCP.** Pipelock scans outbound URLs, headers, and bodies for {{< stat key="dlp_patterns" >}} credential patterns, decoding base64, hex, and URL encoding first, and runs injection patterns through several normalization passes on scanned responses. Tool descriptions and arguments get the same treatment. If your threat model includes a poisoned tool description or a secret hidden in a request body, this is the layer that sees it.
 
-**You need MCP content awareness.** Pipelock fingerprints tool descriptions, flags rug-pull drift when a trusted tool changes mid-session, and inspects arguments and responses. iron-proxy's MCP feature decides which tools may run; it does not read what they say.
+**You need MCP content awareness.** Pipelock fingerprints tool descriptions, flags rug-pull drift when a trusted tool changes mid-session, and inspects arguments and responses. iron-proxy's MCP feature decides which tools may run and with which argument values. Scanning tool descriptions or results for poisoning or injection isn't documented.
 
-**You need evidence, not just logs.** With a signing key configured, Pipelock can emit signed receipts for mediated decisions. An auditor can verify the chain offline against your published key without trusting the proxy's own logs. iron-proxy's audit search is a log you read through its control plane.
+**You need evidence, not just logs.** With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions. An auditor can verify the chain offline against your published key without trusting the proxy's own logs. iron-proxy's audit search is a log you read through its control plane.
 
 ## When to pick iron-proxy
 
@@ -127,13 +127,13 @@ From the [iron-proxy README](https://github.com/paradigmxyz/iron-proxy#installat
 
 **iron-proxy asks:** how do we stop the sandbox from ever seeing real secrets? It terminates TLS for ordinary HTTP so it can rewrite headers, relays WebSocket and server-sent-event streams natively, with no frame-level inspection documented, and substitutes real credentials at the edge. A malicious response or a compromised process can't exfiltrate a credential the sandbox never held.
 
-**Pipelock asks:** what is moving across the mediated boundary, and can I prove what I did about it? Routed request bodies are checked for leaked or encoded secrets, routed tool descriptions for poisoning, scanned responses for injection, and destinations are checked against internal address ranges, with DLP running on the hostname before DNS resolution. With a signing key configured, Pipelock can emit signed receipts for mediated decisions.
+**Pipelock asks:** what is moving across the mediated boundary, and can I prove what I did about it? Routed request bodies are checked for leaked or encoded secrets, routed tool descriptions for poisoning, scanned responses for injection, and destinations are checked against internal address ranges, with DLP running on the hostname before DNS resolution. With a recorder directory and signing key configured, Pipelock can emit signed receipts for mediated decisions.
 
 These compose. Put iron-proxy at the credential boundary and Pipelock on the content path.
 
 ## Two implementation notes, stated fairly
 
-iron-proxy's credential injection is fail-open by default. In the OAuth transform, `require` defaults to false, and the source comment says a mint failure is logged and the request is forwarded without the token so one broken credential doesn't take down every matching request. That's a defensible availability choice, and you can set `require: true` per entry. It's worth knowing before you rely on the swap as a security boundary. Pipelock's mediated enforcement paths fail closed: a timeout or a parse failure blocks the request, and the block is receipted.
+iron-proxy's OAuth token injection is fail-open by default, while its AWS, GCP, and HMAC transforms reject the request when a credential is unavailable. In the OAuth transform, `require` defaults to false, and the source comment says a mint failure is logged and the request is forwarded without the token so one broken credential doesn't take down every matching request. That's a defensible availability choice, and you can set `require: true` per entry. It's worth knowing before you rely on the swap as a security boundary. Pipelock's mediated enforcement paths fail closed: a timeout or a parse failure blocks the request. Receipts for blocked requests are best-effort.
 
 iron-proxy's payload inspection applies to ordinary HTTP request paths. Its README describes WebSocket upgrades as proxied natively as streams, and no frame-level inspection is documented for that path. Pipelock scans WebSocket frames in both directions.
 

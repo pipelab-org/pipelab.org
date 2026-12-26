@@ -10,7 +10,7 @@ reviewed: "September 2026"
 compare_cat: "concept"
 compare:
   subject: "Agent sandbox"
-  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and allow only listed egress. NVIDIA OpenShell, Cloudflare Sandbox, E2B, and ToolHive are current examples. Docker still documents MCP Gateway's server containers. The standalone repository is archived."
+  subject_job: "Isolate the agent or its tools in a container or microVM, restrict filesystem and process access, and limit egress where the sandbox is set up to. OpenShell, Cloudflare Sandbox, E2B, and ToolHive are current examples. Docker still documents MCP Gateway's server containers. The standalone repository is archived."
   subject_boundary: "Around the process: the execution environment and its egress allowlist"
   subject_source: "Mixed: OpenShell, E2B, ToolHive, and Docker MCP Gateway (archived December 17, 2026) are open source; Cloudflare Sandbox is a hosted service"
   subject_pricing: "Free open-source runtimes; hosted sandboxes bill by usage"
@@ -19,14 +19,14 @@ compare:
   pick_pipelock: "You need to know what the agent sends through connections routed to the firewall, and signed receipts when configured."
   pick_both: "Sandbox first, firewall inside it. The sandbox limits where traffic can go. The firewall reads what goes there. Pipelock also ships its own process sandbox for the single-agent case."
 sources:
-  - label: "NVIDIA/OpenShell README"
-    url: "https://github.com/NVIDIA/OpenShell"
+  - label: "OpenShell README"
+    url: "https://github.com/ai-openshell/openshell"
     checked: 2026-09-01
-    note: "Apache-2.0; each sandbox in its own container with policy-enforced egress routing; every sandbox starts with minimal outbound access and a YAML policy the proxy enforces at HTTP method and path level; MicroVM-backed sandboxes"
+    note: "Apache-2.0; now a CNCF project; kernel controls on files and system calls, and a policy check on every network connection; docs describe HTTP method and path rules, middleware, and MicroVM-backed sandboxes"
   - label: "Cloudflare Sandbox SDK docs"
     url: "https://developers.cloudflare.com/sandbox/"
     checked: 2026-09-01
-    note: "runs untrusted code in isolated containers with a full Linux environment, on the Workers Paid plan"
+    note: "runs untrusted code in container-based microVMs with a full Linux environment, or in Dynamic Workers, on the Workers Paid plan"
   - label: "e2b-dev/E2B repository"
     url: "https://github.com/e2b-dev/E2B"
     checked: 2026-09-01
@@ -41,28 +41,28 @@ sources:
     note: "the docs are still up; the open source repository was archived December 17, 2026"
 faq:
   - q: "What's the difference between an agent firewall and a sandbox?"
-    a: "A sandbox constrains execution: which files, processes, and network destinations the agent or its tools may touch. An agent firewall inspects the content of traffic that is routed through it after the sandbox allows it. With a signing key configured, Pipelock can emit signed action receipts for mediated decisions. Containment and inspection stop different failures."
+    a: "A sandbox constrains execution: which files, processes, and network destinations the agent or its tools may touch. An agent firewall inspects the content of traffic that is routed through it after the sandbox allows it. With a recorder directory and signing key configured, Pipelock can emit signed action receipts for mediated decisions. Containment and inspection stop different failures."
   - q: "If the sandbox only allows listed destinations, do I still need inspection?"
     a: "Yes. An allowlist decides which hosts may be reached. It does not read what is sent to them. A credential in a POST body to an allowed API, or an injected response from an allowed server, passes an allowlist and is caught by content inspection."
   - q: "Does Pipelock include a sandbox?"
-    a: "Yes, for the single-agent case. Its process sandbox uses Landlock, seccomp, and a network namespace on Linux and sandbox-exec profiles on macOS. It is process-level, not container-grade, and it pairs with the inspection rather than replacing a container or microVM boundary."
+    a: "Yes, for the single-agent case. Its process sandbox uses Landlock and a network namespace on Linux, plus seccomp on amd64, and sandbox-exec profiles on macOS. It is process-level, not container-grade, and it pairs with the inspection rather than replacing a container or microVM boundary."
 ---
 
 ## The short version
 
-A **sandbox** puts a hard boundary around execution. NVIDIA OpenShell isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in isolated containers at the edge. E2B provides cloud sandboxes through an SDK. ToolHive containerizes MCP servers. Docker MCP Gateway also isolates MCP servers. Its standalone repository was archived December 17, 2026.
+A **sandbox** puts a hard boundary around execution. OpenShell, which started at NVIDIA and is now a CNCF project, isolates each sandbox in its own container, or a microVM, with policy-enforced egress routing and minimal outbound access by default. Cloudflare Sandbox runs untrusted code in container-based microVMs or Dynamic Workers. E2B provides cloud sandboxes through an SDK. ToolHive containerizes MCP servers. Docker MCP Gateway also isolates MCP servers. Its standalone repository was archived December 17, 2026.
 
-An **[agent firewall](/agent-firewall/)** reads what the agent sends through the connections that boundary allows. Pipelock inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a signing key is configured.
+An **[agent firewall](/agent-firewall/)** reads what the agent sends through the connections that boundary allows. Pipelock inspects HTTP, WebSocket, and MCP traffic routed through it for credential leaks, injection, SSRF, and tool poisoning, and can emit signed action receipts for mediated decisions when a recorder directory and signing key are configured.
 
 The sandbox is the wall. The firewall is the inspection at the gate in the wall.
 
 ## How the sandboxes describe themselves
 
-**[NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)** is an Apache-2.0 runtime for autonomous agents. Its README describes each sandbox isolated in its own container with policy-enforced egress routing, a gateway that intercepts every outbound connection, minimal outbound access by default, and a short YAML policy the proxy enforces at the HTTP method and path level. NemoClaw builds on it.
+**[OpenShell](https://github.com/ai-openshell/openshell)** is an Apache-2.0 runtime for autonomous agents, started at NVIDIA and now a CNCF project. Its README describes kernel controls on file access and system calls, and a policy check on every network connection before it leaves the sandbox. Its docs say any connection that no rule allows is denied, describe rules at the HTTP method and path level, and describe [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) that can inspect, block, or change request and response content. NemoClaw builds on it.
 
-**[Cloudflare Sandbox](https://developers.cloudflare.com/sandbox/)** runs untrusted code in isolated containers with a full Linux environment, on the Workers Paid plan, for coding agents and CI-style workloads.
+**[Cloudflare Sandbox](https://developers.cloudflare.com/sandbox/)** runs untrusted code in container-based microVMs with a full Linux environment, or in Dynamic Workers, on the Workers Paid plan, for coding agents and CI-style workloads.
 
-**[E2B](https://github.com/e2b-dev/E2B)** ships an Apache-2.0 SDK for cloud sandboxes where agent-generated code runs.
+**[E2B](https://github.com/e2b-dev/E2B)** ships an Apache-2.0 SDK for cloud sandboxes where agent-generated code runs. Outbound internet access is on by default and can be turned off or limited with allow and deny lists.
 
 **[ToolHive](https://github.com/stacklok/toolhive)** and **[Docker MCP Gateway](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/)** contain MCP servers rather than the agent, each in its own container with network restrictions.
 
@@ -82,7 +82,7 @@ The sandbox is the wall. The firewall is the inspection at the gate in the wall.
 
 **Poisoned and drifting tool descriptions.** An allowed MCP server can change its tool description mid-session. Fingerprinting catches the change.
 
-**Evidence.** Docker MCP Gateway documents logging and call tracing; the other sandboxes here do not document their block logs on the pages read. With a signing key and allow-path receipt enforcement configured, Pipelock refuses to forward an allowed mediated request whose signed receipt cannot be emitted. Its signed receipts verify offline against the operator's key.
+**Evidence.** Docker MCP Gateway documents logging and call tracing. OpenShell documents allow and deny events as OCSF records, and ToolHive documents audit logs and egress proxy logs. None of them documents an offline-verifiable signed receipt on the pages read. With a recorder directory, a signing key, and `require_receipts: true` configured, Pipelock refuses to forward an allowed mediated request whose signed receipt cannot be emitted. Its signed receipts verify offline against the operator's key.
 
 ## Side-by-side
 
@@ -90,9 +90,9 @@ The sandbox is the wall. The firewall is the inspection at the gate in the wall.
 |---|---|---|
 | **Boundary** | Around execution: files, processes, destinations | Around traffic: what crosses the network boundary |
 | **Decides** | Where the agent may run and reach | Whether what it sends and receives is safe |
-| **Reads** | Policy and destination | Request and response bytes, tool descriptions |
+| **Reads** | Policy and destination; OpenShell can also check HTTP method and path, and content through middleware | Request and response bytes, tool descriptions |
 | **Failure it stops** | Escape, host access, unlisted destination | Leaked secret, injection, poisoned tool, SSRF on an allowed path |
-| **Evidence** | Sandbox and gateway logs | Signed, hash-linked receipts that `pipelock verify-receipt` checks offline against the operator's published key, once a signing key is configured |
+| **Evidence** | Sandbox and gateway logs | Signed, hash-linked receipts that `pipelock verify-receipt` checks offline against the operator's published key, once a recorder directory and signing key are configured |
 | **Open-source examples** | OpenShell, E2B, ToolHive, Docker MCP Gateway (archived) | Pipelock |
 
 ## How to use both
@@ -102,7 +102,7 @@ The sandbox is the wall. The firewall is the inspection at the gate in the wall.
    agent -> Pipelock (inspect, decide, sign) -> allowed destinations
 ```
 
-Run the firewall inside the sandbox as the proxy the agent is forced through, and make the forcing real: the agent's container or network namespace gets no default route except the proxy, or host rules drop every outbound packet that did not come from the proxy's user ([`pipelock contain`](/capabilities/agent-containment/) installs and verifies nftables rules of that shape on Linux). An environment variable such as `HTTPS_PROXY` is a hint the agent can ignore, not a boundary. Wired that way, the failure direction is closed: if the proxy is down, misconfigured, or restarting, the agent has no route out and its requests fail rather than slip past. The firewall reads what goes there and signs the outcome. Inside HTTPS tunnels, payload scanning needs [TLS interception](/capabilities/tls-interception/) enabled; without it Pipelock decides on hostname, SSRF, and rate limits at CONNECT time. For a single agent on one host, Pipelock's own sandbox provides the process-level version of the first line.
+Run the firewall inside the sandbox as the proxy the agent is forced through, and make the forcing real: the agent's container or network namespace gets no default route except the proxy, or host rules drop every outbound packet that did not come from the proxy's user ([`pipelock contain`](/capabilities/agent-containment/) installs and verifies nftables rules of that shape on Linux). An environment variable such as `HTTPS_PROXY` is a hint the agent can ignore, not a boundary. Wired that way, the failure direction is closed: if the proxy is down, misconfigured, or restarting, the agent has no route out and its requests fail rather than slip past. The firewall reads what goes there and, when receipts are configured, can sign the outcome. Inside HTTPS tunnels, payload scanning needs [TLS interception](/capabilities/tls-interception/) enabled; without it Pipelock decides on hostname, SSRF, and rate limits at CONNECT time. For a single agent on one host, Pipelock's own sandbox provides the process-level version of the first line.
 
 ## Further reading
 

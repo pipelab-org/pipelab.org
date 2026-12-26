@@ -41,24 +41,24 @@ sources:
     note: "Okta for AI Agents and a Cross App Access protocol under its agentic AI security offerings"
 faq:
   - q: "What's the difference between an agent firewall and an authorization gateway?"
-    a: "An authorization gateway decides whether this agent, acting for this user, may call this tool, and in the identity products also issues the credential for it. An agent firewall inspects the content of a call and response routed through it, and Pipelock can emit signed receipts when a signing key is configured. Authorization is about permission. The firewall is about payload and evidence."
+    a: "An authorization gateway decides whether this agent, acting for this user, may call this tool, and in the identity products also issues the credential for it. An agent firewall inspects the content of a call and response routed through it, and Pipelock can emit signed receipts when a recorder directory and signing key are configured. Authorization is about permission. The firewall is about payload and evidence."
   - q: "If every tool call is authorized, do I still need inspection?"
     a: "Yes. A correctly authorized user's agent can still be prompt-injected into sending a credential to an allowed destination, or receive a poisoned tool description from an allowed server. Authorization proves the actor was permitted. It says nothing about what the permitted action carried."
   - q: "Is Pipelock an authorization gateway?"
-    a: "No. Pipelock has tool policy in its configuration, but it does not manage user identity, OAuth flows, or per-user scopes. Pair it with one of the products on this page for that."
+    a: "No. Pipelock has tool policy in its configuration, and its standalone HTTP MCP listener can verify OAuth tokens and scope block rules to enrolled callers. It does not issue tokens or manage users or OAuth consent. Pair it with one of the products on this page for that."
 ---
 
 ## The short version
 
 An **agent authorization gateway** answers one question before a tool call happens: may this agent, on behalf of this user, call this tool with this scope? The identity products (Arcade, Auth0's Auth for MCP, Aembit, Okta) also answer with which credential. Cerbos is a policy decision point: it returns the allow or deny and leaves credentials to the caller.
 
-An **[agent firewall](/agent-firewall/)** answers a different question once the call is allowed: what is in it, is it safe, and what did we decide? Pipelock inspects payloads routed through it and can emit signed receipts when a signing key is configured.
+An **[agent firewall](/agent-firewall/)** answers a different question once the call is allowed: what is in it, is it safe, and what did we decide? Pipelock inspects payloads routed through it and can emit signed receipts when a recorder directory and signing key are configured.
 
 Authorization sprawl is a real problem and the identity vendors are solving it. It is the permission half. The content half stays open until something reads the bytes.
 
 ## How the authorization products describe themselves
 
-**[Arcade](https://www.arcade.dev/)** says agents act as real users with dynamic permissions through your existing identity provider and OAuth flows, credentials never leave its runtime, and a control plane records what the agent did, for which user, in which system.
+**[Arcade](https://www.arcade.dev/)** says agents act as real users with dynamic permissions through your existing identity provider and OAuth flows, and a control plane records what the agent did, for which user, in which system. Its docs describe a token vault that holds user credentials, and hooks that can check or change a tool call and its result.
 
 **[Auth0 for AI Agents](https://auth0.com/solutions/ship-ai-agents)** describes centralized identity and fine-grained authorization for agents acting on behalf of users. It emphasizes centralized policies that can change without application code changes, plus traceable actions for auditing.
 
@@ -72,7 +72,7 @@ The common thread: identity in, a decision out, and in the identity products a s
 
 ## What authorization catches that a firewall doesn't
 
-**The wrong actor.** An agent with no grant for a tool is refused before any request exists. Pipelock has tool policy in config but no notion of the user behind the agent.
+**The wrong actor.** An agent with no grant for a tool is refused before any request exists. Pipelock has tool policy in config, and can match verified callers only on its standalone HTTP MCP listener with OAuth checks enabled.
 
 **Over-broad credentials.** Scoped, short-lived tokens and downscoping through token exchange shrink what a compromised agent can do. Pipelock mediates credential-bearing traffic and can retain selected environment and configured secret-file values in memory for leak detection.
 
@@ -80,7 +80,7 @@ The common thread: identity in, a decision out, and in the identity products a s
 
 ## What a firewall catches that authorization doesn't
 
-**Leaked credentials in an allowed call.** A permitted POST can carry a cloud key in its body. DLP on the wire catches it; a permission check does not read bodies.
+**Leaked credentials in an allowed call.** A permitted POST can carry a cloud key in its body. DLP on the wire can catch it, with TLS interception on for HTTPS. A permission check alone does not read bodies, though some products add content hooks, such as [Arcade's](https://docs.arcade.dev/en/operate/governance/contextual-access/how-hooks-work).
 
 **Injected responses.** A permitted server can return instructions that hijack the agent. Response scanning catches it; authorization already said yes.
 
@@ -88,16 +88,16 @@ The common thread: identity in, a decision out, and in the identity products a s
 
 **SSRF.** An allowed tool can be told to fetch a cloud metadata endpoint. Destination checks catch it.
 
-**Evidence of the decision.** Authorization logs record the allow. With a signing key configured, Pipelock can emit a signed receipt for what it inspected and decided, verifiable offline against the operator's key.
+**Evidence of the decision.** Authorization logs record the allow. With a recorder directory and signing key configured, Pipelock can emit a signed receipt for what it inspected and decided, verifiable offline against the operator's key.
 
 ## Side-by-side
 
 | | Authorization gateway | Agent firewall |
 |---|---|---|
 | **Question answered** | May this actor call this tool, with what credential? | Is this call safe, and what did we decide? |
-| **Input it reads** | Identity, scopes, policy, tool name | Request and response bytes, tool descriptions, destinations |
+| **Input it reads** | Identity, scopes, policy, tool name, and in some products tool arguments | Request and response bytes, tool descriptions, destinations |
 | **Failure it stops** | Wrong actor, over-broad credential, stale grant | Leaked secret, injection, poisoned tool, SSRF |
-| **Evidence** | Allow and deny logs | Signed receipts plus a hash-chained record |
+| **Evidence** | Allow and deny logs | Signed receipts plus a hash-chained record, when configured |
 | **Open-source example** | Cerbos policy decision point | Pipelock |
 
 ## How to use both
@@ -106,7 +106,7 @@ The common thread: identity in, a decision out, and in the identity products a s
 Agent -> authorization gateway (who, what scope, which credential) -> Pipelock (inspect, decide, sign) -> tool, MCP server, internet
 ```
 
-The gateway issues the permission, and in the identity products the credential. The firewall reads what the permitted call carries and signs the outcome. A call can pass the first and fail the second, and that is the case the second exists for.
+The gateway issues the permission, and in the identity products the credential. The firewall reads what the permitted call carries and, when receipts are configured, can sign the outcome. A call can pass the first and fail the second, and that is the case the second exists for.
 
 ## Further reading
 
