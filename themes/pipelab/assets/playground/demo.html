@@ -9,7 +9,9 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="stylesheet" href="style.css?v=390-replay20" />
 </head>
-<body data-mode="replay">
+<body data-mode="replay"
+      data-wasm="{{ .wasm.url }}" data-wasm-integrity="{{ .wasm.integrity }}"
+      data-wasm-exec="{{ .wasmExec.url }}" data-wasm-exec-integrity="{{ .wasmExec.integrity }}">
   <div class="app">
     <a class="skip-link" href="#demoMain">Skip to playground</a>
     <!-- header -->

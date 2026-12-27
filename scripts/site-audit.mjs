@@ -1228,15 +1228,28 @@ if (currentVersion) {
   }
 }
 
-const playgroundDemoIndex = path.join(repoRoot, "static/playground/demo/index.html");
-if (existsSync(playgroundDemoIndex)) {
+const playgroundDemoIndex = path.join(publicDir, "playground/demo/index.html");
+if (!existsSync(playgroundDemoIndex)) {
+  issues.push("/playground/demo/: replay viewer missing from the build");
+} else {
   const demoHtml = readFileSync(playgroundDemoIndex, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  const demoBody = demoHtml.match(/<body\b[^>]*>/i)?.[0] || "";
+  for (const [field, file] of [["data-wasm", "pipelock-verifier.wasm"], ["data-wasm-exec", "wasm_exec.js"]]) {
+    const source = readFileSync(path.join(repoRoot, "themes/pipelab/assets/verifier", file));
+    const digest = createHash("sha256").update(source).digest();
+    const url = "/verifier/" + file.replace(/\.[^.]+$/, `.${digest.toString("hex")}$&`);
+    const built = path.join(publicDir, url);
+    if (attr(demoBody, field) !== url || attr(demoBody, field + "-integrity") !== "sha256-" + digest.toString("base64")
+        || !existsSync(built) || !readFileSync(built).equals(source)) {
+      issues.push(`/playground/demo/: missing or mismatched verifier asset ${file}`);
+    }
+  }
   for (const match of demoHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attributes = match[1];
     const type = (attr(`<script${attributes}>`, "type") || "").toLowerCase();
     const isDataBlock = type === "application/json" || type === "application/ld+json";
     if (!/\ssrc=("[^"]+"|'[^']+')/i.test(attributes) && !isDataBlock) {
-      issues.push("static/playground/demo/index.html: executable inline script is blocked by the demo CSP");
+      issues.push("/playground/demo/: executable inline script is blocked by the demo CSP");
     }
   }
 }

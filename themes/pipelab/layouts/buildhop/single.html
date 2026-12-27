@@ -3,6 +3,11 @@
      scoped in static/_headers). It combines the shared homepage hero with the
      self-hosted, no-Turnstile interactive replay demo (/playground/demo/). */}}
 
+{{/* Use the same pinned verifier and runtime as the standalone verification page. */}}
+{{ $assets := partial "verifier-assets.html" . }}
+{{ $demo := resources.Get "playground/demo.html" | resources.ExecuteAsTemplate "playground/demo/index.html" $assets }}
+{{ $demo.Publish }}
+
 <div class="home-product">
 
   {{/* ── Shared homepage hero ──────────────────────────── */}}
