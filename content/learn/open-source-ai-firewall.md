@@ -216,6 +216,7 @@ Pipelock scans mediated traffic for {{< stat key="dlp_patterns" >}} credential p
 
 ## Further reading
 
+- [Free and open-source AI agent security tools](/learn/ai-agent-security-tools/) for local setup, licenses and limits
 - [Agent Security Control Layers](/learn/agent-security-control-layers/): the four-lane map showing where open-source egress inspection sits among sandboxing, identity governance, and MCP gateways
 - [What is an Agent Firewall?](/agent-firewall/): the architecture behind network-layer agent security
 - [Why Pipelock Is an Egress Agent Firewall](/learn/egress-vs-inbound-agent-firewall/): why Pipelock controls outbound effects instead of relying on prompt filtering at the door

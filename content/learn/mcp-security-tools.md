@@ -312,6 +312,7 @@ These are the pages read for the tools added on that date. Older sections keep t
 
 ## Further reading
 
+- [Free and open-source AI agent security tools](/learn/ai-agent-security-tools/) for local setup, licenses and limits
 - [MCP Security](/learn/mcp-security/): the full MCP security threat model, best-practices baseline, and runtime defense map
 - [MCP Proxy](/learn/mcp-proxy/): how Pipelock's MCP proxy scans bidirectionally
 - [MCP gateway](/learn/mcp-gateway/): gateway vs proxy, market landscape
