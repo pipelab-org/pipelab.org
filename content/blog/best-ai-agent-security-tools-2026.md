@@ -1,494 +1,287 @@
 ---
-title: "Best AI Agent Security Tools 2026: 24 Options by Boundary"
-linkTitle: "Best AI Agent Security Tools 2026"
-seoTitle: "AI Agent Security Tools: Alternatives Compared"
+title: "AI Agent Security Tools Compared by Use Case and Cost"
+linkTitle: "AI Agent Security Tools Compared"
+seoTitle: "AI Agent Security Tools Compared for 2027"
+description: "Compare 31 AI agent security tools for 2027 by price, self-hosting, network access and tool permissions. See what happens when checks fail."
+summary: "Choose between a sandbox, an egress proxy, a credential broker and an MCP gateway. Compare costs and ask for evidence before buying."
 date: 2026-04-12
-lastmod: 2026-11-13
-author: "Josh Waldrep"
-summary: "24 AI agent security options mapped to the six boundaries: model gateway, MCP gateway, identity, platform governance, runtime containment, and network egress."
-description: "Compare 24 AI agent security tools and alternatives by boundary, including MCP gateways, identity, runtime containment, and network egress."
-tags: ["ai-security", "agent-security", "mcp-security", "pipelock"]
-blog_cat: "comparisons"
-item_list:
-  - "Vercel AI Gateway"
-  - "Cloudflare AI Gateway"
-  - "Kong, IBM, and the enterprise gateway pack"
-  - "LlamaFirewall"
-  - "NeMo Guardrails"
-  - "Docker MCP Gateway"
-  - "Runlayer"
-  - "agentgateway"
-  - "Cisco mcp-scanner"
-  - "Snyk agent-scan (formerly Invariant)"
-  - "Enkrypt AI"
-  - "Okta agent identity"
-  - "Pomerium"
-  - "Silverfort and BeyondTrust"
-  - "Zenity"
-  - "Reco AI, Obsidian, SentinelOne, Microsoft Agent 365"
-  - "Coder Agent Firewall"
-  - "Cloudflare Sandbox Auth"
-  - "GitHub Codespaces and Copilot's sandboxed runner"
-  - "Linux Landlock and seccomp"
-  - "Pipelock"
-  - "iron-proxy"
-  - "Backslash Security"
-  - "Nightfall AI"
+author: Josh Waldrep
+tags:
+- ai-security
+- agent-security
+- mcp-security
+- pipelock
+blog_cat: comparisons
+disable_cta: true
+lastmod: '2026-12-27'
 ---
 
-The AI agent security market splits into six boundaries: model and API gateway, MCP and tool gateway, identity and non-human identity governance, agent application and platform governance, runtime and workspace containment, and network egress and content firewall. Most "best of" pages mix the categories without naming the difference, which is how a buyer ends up with a model gateway when the threat model needed a content firewall. This piece walks the tools that sit in each boundary and what each one catches.
-
-I build [Pipelock](/pipelock/), which sits in boundary 6 (network egress and content firewall). Pipelock emits mediator-signed action receipts from outside the agent trust boundary, which is the architectural property the boundary-6 category is built around. The category-by-category tour below tries to be honest about the tools across the other five boundaries that Pipelock does not replace. The [AI Agent Security Categories](/learn/ai-agent-security-categories/) page is the architectural reference; this page is the buyer's tour.
-
-## Methodology
-
-Six boundaries, named by the thing each one controls rather than by marketing label. The framing matches the [category map](/learn/ai-agent-security-categories/) page, which goes deeper on what each boundary catches and misses.
-
-1. **Model and API gateway** controls the call from an application to a model provider. Inference guardrails sit in this layer too.
-2. **MCP and tool gateway** controls the agent-to-MCP-server connection. MCP scanners sit alongside as the pre-deploy variant.
-3. **Identity and non-human identity governance** controls who the agent is and what it can access.
-4. **Agent application and platform governance** controls visibility and posture for agents on enterprise platforms.
-5. **Runtime and workspace containment** controls the execution environment the agent runs inside.
-6. **Network egress and content firewall** controls outbound network traffic at the content level.
-
-Inclusion rules. Each tool has to be in active development, shipping code or a hosted service as of April 2026, and aimed at AI agent or MCP security specifically. Tools where the parent product folded into a larger platform and the standalone name no longer ships were left out. Snyk agent-scan stays because the Invariant product continues under the new name. Pricing, funding, and acquisition status come from public announcements. For capabilities not confirmed in public docs, the entry says so rather than guessing.
-
-Each section lists 2-5 tools, picked for representativeness and current relevance. The goal is honest coverage of the boundary, not a vendor pitch.
-
-## 1. Model and API gateway
-
-[Boundary 1 in the category map.](/learn/ai-agent-security-categories/#1-model-and-api-gateway) Routes API calls between applications and model providers. Handles auth, token budgets, rate limits, and basic logging. Inference guardrails live in this layer too.
-
-### 1. Vercel AI Gateway
-
-Hosted gateway sitting in front of OpenAI, Anthropic, Google, and other model providers. Single API surface for switching models, tracking spend, and enforcing rate limits. Vercel ranks first on the live SERP for "ai gateway" and the product is positioned as the default routing layer for teams running multiple LLM providers.
-
-**Strengths**
-- One auth surface and one billing line in front of every provider, which simplifies key rotation and cost reporting.
-- Tight integration with the rest of the Vercel platform for teams already shipping there.
-
-**Trade-offs**
-- Routing focus. Tool calls and MCP traffic that happen after the model responds are out of scope.
-- Hosted only. Regulated shops that cannot send model traffic to a third party have to look elsewhere.
-
-**Best for:** product teams running multiple LLM providers who want one billing and auth surface in front of inference traffic.
-
-Link: [vercel.com/ai-gateway](https://vercel.com/ai-gateway).
-
-### 2. Cloudflare AI Gateway
-
-Cloudflare's gateway product sits in front of model providers and adds caching, rate limiting, and analytics. Part of a broader Cloudflare AI stack that also includes Workers AI for inference and Sandbox Auth for runtime isolation.
-
-**Strengths**
-- Caching at the gateway can cut model spend on repeated prompts.
-- Cloudflare's edge footprint puts the gateway close to most users by default.
-
-**Trade-offs**
-- Inference traffic only. The gateway does not see what an agent does with the model response.
-- Some analytics features are tied to other Cloudflare products, so the value is highest for teams already on the platform.
-
-**Best for:** teams already running on Cloudflare who want a gateway that fits the same edge platform.
-
-Link: [cloudflare.com/products/ai-gateway](https://www.cloudflare.com/products/ai-gateway/). See also: [Pipelock vs Cloudflare AI Gateway](/compare/pipelock-vs-cloudflare-ai-gateway/).
-
-### 3. Kong, IBM, and the enterprise gateway pack
-
-Several enterprise API gateway vendors extended their existing products into AI routing: Kong, IBM, Portkey, Solo.io, TrueFoundry, Azure AI Gateway in API Management. The mechanics vary, but the value pitch is the same: govern model traffic the way you already govern API traffic, with one policy plane.
-
-**Strengths**
-- Enterprise procurement story. The CISO already approved the vendor for API governance, so the AI extension is a contract amendment.
-- Existing integrations with SIEM, RBAC, and observability stacks carry over.
-
-**Trade-offs**
-- AI-specific features are typically thinner than the routing core. Tool calls, MCP traffic, and content inspection are usually out of scope or sold as a separate module.
-- Multiple products in the pack still mature their AI-specific feature set. Verify against current docs before committing.
-
-**Best for:** enterprises that want their AI traffic governed by the same gateway that already runs their API portfolio.
-
-### 4. LlamaFirewall
-
-Open source Python library from Meta's PurpleLlama project. Provides classifiers for prompt injection, jailbreaks, and unsafe outputs at the model layer. Ships as a library that wraps LLM calls rather than a network proxy. Sits in the model layer because the inspection point is the prompt-and-completion pair, not the network.
-
-**Strengths**
-- Backed by a well-funded research team with a steady release cadence.
-- Python library fits naturally into agent code that already calls LLMs from Python.
-
-**Trade-offs**
-- Library integration means every agent has to adopt the SDK. Agents in other languages or behind opaque frameworks get no coverage.
-- Model-layer classifiers catch prompt-shaped threats but do not see network egress, so credential leaks in tool calls are out of scope.
-
-**Best for:** Python-native agent stacks that want prompt injection and jailbreak classification close to the LLM call.
-
-Link: [github.com/meta-llama/PurpleLlama](https://github.com/meta-llama/PurpleLlama).
-
-### 5. NeMo Guardrails
-
-Open source framework from NVIDIA. Uses a DSL called Colang to define conversational rails, safety checks, and topic boundaries for LLM applications. Supports custom actions, integration with other guardrail models, and fact-checking flows.
-
-**Strengths**
-- Colang gives a structured way to express conversation policy, which is easier to audit than a pile of system prompts.
-- Mature project with documentation, examples, and a growing ecosystem.
-
-**Trade-offs**
-- Framework requires learning Colang and wiring rails into every application, which is real adoption work.
-- Focus is conversational safety and grounding, not network-level agent threats like credential leaks or SSRF.
-
-**Best for:** teams building conversational LLM apps who want structured, auditable safety rules at the application layer.
-
-Link: [github.com/NVIDIA-NeMo/Guardrails](https://github.com/NVIDIA-NeMo/Guardrails).
-
-## 2. MCP and tool gateway
-
-[Boundary 2 in the category map.](/learn/ai-agent-security-categories/#2-mcp-and-tool-gateway) Sits between agents and MCP servers, handling auth, routing, and policy on tool calls. MCP scanners are the pre-deploy variant and live in the same boundary because they inspect the same surface.
-
-### 6. Docker MCP Gateway
-
-**Status, checked December 24, 2026:** Docker archived the open source repository on December 17, 2026, so it's read-only. Docker's docs still describe the gateway as part of Docker Desktop's MCP Toolkit. The entry below describes the gateway before the repository was archived.
-
-Open source gateway from Docker that manages containerized MCP servers. Agents connect to the gateway, which routes to servers running in isolated containers. Includes a `--block-secrets` flag that filters secret-shaped data from tool responses, plus call tracing for observability.
-
-**Strengths**
-- Container isolation is a strong boundary. Each MCP server runs in its own sandbox, limiting blast radius.
-- Call tracing plus the block-secrets flag give a baseline of runtime visibility and protection without a separate firewall.
-
-**Trade-offs**
-- Gateway focus. Content inspection beyond the secret-blocking flag is narrow. For full DLP coverage, pair it with a runtime firewall.
-- Docker-native workflow works best if the rest of your stack is already Docker-shaped.
-
-**Best for:** teams running MCP servers in containers who want Docker-managed isolation and basic secret filtering out of the box.
-
-Link: [github.com/docker/mcp-gateway](https://github.com/docker/mcp-gateway).
-
-### 7. Runlayer
-
-MCP control plane. Hosts MCP servers, manages access control across teams, and scans tool definitions, inputs, and outputs with its [ToolGuard](https://docs.runlayer.com/runlayer-toolguard) checks. Its [deployment docs](https://docs.runlayer.com/deployment/overview) (checked 2026-10-14) offer a Runlayer-hosted deployment or self-hosting on AWS ECS with Terraform or on Kubernetes. Aimed at orgs that want a registry and central management for MCP.
-
-**Strengths**
-- The Runlayer-hosted option lets teams skip running and patching the platform themselves.
-- Central access control and analytics give a clean story for audit and spend.
-
-**Trade-offs**
-- The hosted option puts MCP traffic through a deployment Runlayer operates. Shops that won't accept that can self-host, and then they're the ones running and patching it.
-- Hosted MCP catalog is only as useful as the servers it offers for your use case.
-
-**Best for:** teams that want central MCP governance and a choice between paying Runlayer to run it or running it in their own cloud.
-
-Link: [runlayer.com](https://www.runlayer.com/).
-
-### 8. agentgateway
-
-Open source gateway from Solo.io, recently contributed to the Linux Foundation. Written in Rust. Handles MCP and agent-to-agent traffic with JWT authentication, RBAC, and observability hooks. Positioned as the neutral open source gateway for multi-agent systems.
-
-**Strengths**
-- Linux Foundation project reduces single-vendor risk compared with a company-owned gateway.
-- Rust core is fast and has a tight memory footprint, which matters in sidecar deployments.
-
-**Trade-offs**
-- Gateway scope. Content inspection beyond routing and auth is not the focus.
-- Younger project than some commercial alternatives. Some advanced features are still landing.
-
-**Best for:** teams that want a vendor-neutral, open source gateway they can deploy as a sidecar or ingress in front of many agents.
-
-Link: [github.com/agentgateway/agentgateway](https://github.com/agentgateway/agentgateway).
-
-### 9. Cisco mcp-scanner
-
-Open source scanner for MCP servers from Cisco's AI Defense team. Combines YARA rules with LLM-based analysis to flag tool poisoning, cross-origin escalation, and known vulnerability patterns in tool descriptions and configs.
-
-**Strengths**
-- Hybrid YARA plus LLM approach catches both pattern-based and semantic issues.
-- Backed by a large vendor, which tends to mean steady rule updates.
-
-**Trade-offs**
-- Pre-deploy only. Nothing in this tool inspects runtime traffic.
-- LLM-based analysis has cost and latency implications at scale. Run it in CI rather than on every request.
-
-**Best for:** teams that want a vendor-backed MCP scanner in CI with both deterministic and LLM-driven checks.
-
-Link: [github.com/cisco-ai-defense/mcp-scanner](https://github.com/cisco-ai-defense/mcp-scanner).
-
-### 10. Snyk agent-scan (formerly Invariant)
-
-MCP scanner originally built by Invariant Labs, acquired by Snyk in 2025. The product continues under the Snyk name and integrates with Snyk's broader security workflows. Pins MCP tool descriptions and flags changes over time, catching rug-pull patterns. Licensing and deployment options are documented in Snyk's product pages rather than in a single open-source repo.
-
-**Strengths**
-- Description pinning is a strong defense against rug-pull attacks where a server changes its tool metadata mid-session.
-- Native integration with Snyk workflows means one place for SCA, SAST, and MCP scanning.
-
-**Trade-offs**
-- Pre-deploy and CI focus. Runtime MCP traffic inspection is out of scope.
-- Acquisition means roadmap is tied to Snyk's priorities, which may or may not match a given team's direction.
-
-**Best for:** Snyk customers who want MCP scanning in the same dashboard as their existing code security checks.
-
-Link: [snyk.io](https://snyk.io/).
-
-### 11. Enkrypt AI
-
-Commercial agent security product that includes MCP scanning alongside red teaming and model evaluation. Scans tool descriptions against known attack patterns, with continuous monitoring for changes in deployed servers.
-
-**Strengths**
-- Scanning plus red teaming in one platform, so teams can go from "what are my MCP servers doing" to "what happens when they get attacked."
-- Continuous monitoring catches changes after the initial scan.
-
-**Trade-offs**
-- Commercial platform with broader scope than pure MCP scanning, which can be too much for small teams that just want a CI check.
-- Public feature set changes quickly. Verify specifics against current docs before committing.
-
-**Best for:** teams that want MCP scanning and LLM red teaming from one vendor.
-
-Link: [enkryptai.com](https://www.enkryptai.com/).
-
-## 3. Identity and non-human identity governance
-
-[Boundary 3 in the category map.](/learn/ai-agent-security-categories/#3-identity-and-non-human-identity-governance) Controls who the agent is, what it is allowed to access, and how its credentials rotate. Identity decides at auth time. It does not inspect what happens after.
-
-### 12. Okta agent identity
-
-Okta extended its identity platform to cover non-human actors, including AI agents. Ranks first on the live SERP for "ai agent runtime security" thanks to a piece published days before this list was last updated. The pitch is treating agents as first-class identities with the same lifecycle controls Okta already runs for human users and service accounts.
-
-**Strengths**
-- Existing Okta deployments add agent identity as a contract addendum, not a new procurement.
-- Strong fit for compliance frameworks that treat agents as first-class identities with auditable lifecycle.
-
-**Trade-offs**
-- Auth-time control. What the agent does after authentication is invisible to the identity layer.
-- Marketing copy uses "runtime security" loosely. The controls are at auth and access, not at the network or content layer.
-
-**Best for:** organizations already running Okta that need centralized lifecycle and rotation for agent credentials.
-
-Link: [okta.com](https://www.okta.com/).
-
-### 13. Pomerium
-
-Open source identity-aware proxy that coined the "agentic gateway" framing for non-human access control. Sits in front of internal services and applies per-request policy based on identity, device posture, and context. Works for human and agent traffic with the same policy engine.
-
-**Strengths**
-- Open source core, so the policy engine is auditable and self-hostable.
-- Per-request policy lets agent access scopes shrink without rotating credentials.
-
-**Trade-offs**
-- Gateway and identity focus. Content inspection of request bodies and tool responses is not the product.
-- Identity-aware proxy framing assumes the operator can route agent traffic through the proxy, which not every dev workflow allows.
-
-**Best for:** teams that want identity-aware access control for internal services with one open source policy engine for human and non-human traffic.
-
-Link: [pomerium.com](https://www.pomerium.com/).
-
-### 14. Silverfort and BeyondTrust
-
-Both vendors come from the privileged access management world and extended into non-human and AI agent identity. Silverfort covers identity protection across legacy and cloud auth surfaces. BeyondTrust covers privileged access for service accounts and is adding agent-specific lifecycle features.
-
-**Strengths**
-- PAM heritage means strong session monitoring, vaulting, and rotation primitives that agent identity inherits for free.
-- Compliance-friendly. SOC 2, ISO, and FedRAMP customers get reports the auditors recognize.
-
-**Trade-offs**
-- Identity layer only. Network-level agent threats and content inspection sit outside the product.
-- Enterprise sales motion. Smaller teams will find the procurement weight excessive for a small fleet of agents.
-
-**Best for:** regulated enterprises that already run PAM and want their agent identity story sourced from the same vendor.
-
-Links: [silverfort.com](https://www.silverfort.com/), [beyondtrust.com](https://www.beyondtrust.com/).
-
-## 4. Agent application and platform governance
-
-[Boundary 4 in the category map.](/learn/ai-agent-security-categories/#4-agent-application-and-platform-governance) Controls visibility, posture management, and policy for agents built on enterprise platforms (Microsoft Copilot Studio, Salesforce Agentforce, ServiceNow, Power Platform).
-
-### 15. Zenity
-
-Commercial agent security governance platform. Raised a reported $38M Series B and ranks first for "ai agent security platform" on the live SERP. Discovers agents running across an organization, builds an inventory, assesses risk, and enforces policy. Positioned for enterprise programs where the hard problem is "how many agents do we even have."
-
-**Strengths**
-- Discovery story is strong. Finding shadow agents and MCP servers is a real problem at scale and Zenity has been working on it longer than most.
-- Enterprise policy and reporting aligned with existing GRC workflows.
-
-**Trade-offs**
-- Governance first, enforcement second. Runtime tools in the traffic path still do the actual blocking.
-- Enterprise pricing model is a poor fit for small teams with a handful of agents.
-
-**Best for:** enterprises with many teams shipping agents independently who need inventory and policy before they can talk about enforcement.
-
-Link: [zenity.io](https://zenity.io/).
-
-### 16. Reco AI, Obsidian, SentinelOne, Microsoft Agent 365
-
-Several SaaS security and posture vendors extended into agent platform governance. Reco AI and Obsidian Security come from SaaS security posture and added agent inventory. SentinelOne extended its endpoint platform. Microsoft Agent 365 provides Copilot Studio governance from inside the Microsoft 365 stack. The lane is consolidating fast and feature parity changes month to month.
-
-**Strengths**
-- Existing SaaS security posture buyers can extend coverage without onboarding a new vendor.
-- Microsoft Agent 365 specifically owns deep integration with Copilot Studio, which other vendors have to build on top.
-
-**Trade-offs**
-- Most products in this lane sit at the SaaS API layer and do not see traffic from standalone agents like Claude Code or Cursor on a developer laptop.
-- Feature parity is shifting. Verify the specific capability you care about against current docs.
-
-**Best for:** enterprises standardized on a SaaS security posture vendor that now wants agent coverage in the same console.
-
-Links: [reco.ai](https://www.reco.ai/), [obsidiansecurity.com](https://www.obsidiansecurity.com/), [sentinelone.com](https://www.sentinelone.com/), [Microsoft Agent 365](https://learn.microsoft.com/en-us/security/security-for-ai/agent-365-security).
-
-## 5. Runtime and workspace containment
-
-[Boundary 5 in the category map.](/learn/ai-agent-security-categories/#5-runtime-and-workspace-containment) Controls the execution environment the agent runs inside. Filesystem confinement, syscall restrictions, network namespaces, sandbox isolation.
-
-### 17. Coder Agent Firewall
-
-**Status, checked December 24, 2026:** Coder's docs say Agent Firewall is being phased out in favor of other ways to sandbox workspaces. Coder's workspace product continues. The entry below describes the feature before this status update.
-
-Coder ships an Agent Firewall feature inside its workspace product. Owns the #1 SERP slot for "agent firewall" via the workspace integration. The mechanism is workspace-level egress control: an agent running inside a Coder workspace gets a network policy that limits which destinations it can reach. The policy lives at the workspace boundary, not at the content layer.
-
-**Strengths**
-- Tied to the workspace lifecycle, so policy follows the agent without separate proxy configuration.
-- Allowlist-shaped containment defeats whole classes of post-compromise lateral movement.
-
-**Trade-offs**
-- Allowlist-only. Content inside permitted egress is not inspected. An agent allowed to reach github.com can still exfil to github.com/attacker/repo.
-- Tied to Coder workspaces. Standalone agents on a developer laptop are out of scope.
-
-**Best for:** Coder workspace customers who want network policy that follows their agents without a separate firewall product.
-
-Link: [coder.com](https://coder.com/).
-
-### 18. Cloudflare Sandbox Auth
-
-Cloudflare's sandbox isolation product for agents and code execution. Pairs with Workers and the AI Gateway to give agent traffic a constrained execution environment. The pitch is running agent code at the edge in a sandbox that limits filesystem and network reach.
-
-**Strengths**
-- Edge-native execution puts the sandbox close to wherever the agent runs.
-- Integrates with the rest of the Cloudflare AI stack for teams already on the platform.
-
-**Trade-offs**
-- Sandbox boundary, not content boundary. Egress to permitted destinations is not inspected.
-- Cloudflare-platform-shaped. The value drops sharply for agents running outside Cloudflare's edge.
-
-**Best for:** teams running agent code on Cloudflare Workers who want an execution sandbox tied to the same platform.
-
-Link: [developers.cloudflare.com](https://developers.cloudflare.com/).
-
-### 19. GitHub Codespaces and Copilot's sandboxed runner
-
-GitHub Codespaces gives developers ephemeral cloud workspaces with network and filesystem boundaries. GitHub Copilot's coding agent runs tasks inside a sandboxed runner that limits what the agent can touch. Neither is marketed as "agent security," but both function as runtime containment for agent workloads in GitHub-flavored environments.
-
-**Strengths**
-- Free or already-paid-for in GitHub Enterprise. Containment without a new procurement.
-- Tight integration with the rest of the GitHub workflow.
-
-**Trade-offs**
-- Containment, not content inspection. Same allowlist-shape limit as other runtime products.
-- GitHub-specific. Agents running outside Codespaces or the Copilot runner do not benefit.
-
-**Best for:** GitHub Enterprise customers who want runtime containment for Copilot and Codespaces agent workloads without adding a vendor.
-
-Links: [github.com/codespaces](https://github.com/features/codespaces), [github.com/copilot](https://github.com/features/copilot).
-
-### 20. Linux Landlock and seccomp
-
-OS-layer sandbox primitives. Landlock restricts filesystem reach. Seccomp restricts syscalls. Both are kernel-enforced and free with any modern Linux distribution. Pipelock uses Landlock internally for its own subprocess sandbox; the same primitives can wrap other agent runtimes.
-
-**Strengths**
-- Kernel-enforced. Bypass requires kernel-level escape, which raises the bar significantly.
-- No vendor, no license, no recurring cost.
-
-**Trade-offs**
-- DIY. The operator writes the policy and tests it; there is no UI or governance dashboard.
-- OS containment, not content inspection. Once egress is permitted, traffic content is invisible at this layer.
-
-**Best for:** infrastructure teams comfortable writing and testing kernel-level policy who want runtime containment without a vendor.
-
-Link: [landlock.io](https://landlock.io/).
-
-## 6. Network egress and content firewall
-
-[Boundary 6 in the category map.](/learn/ai-agent-security-categories/#6-network-egress-and-content-firewall) Controls outbound network traffic at the content level. Every HTTP request, URL, body payload, and MCP message in both directions.
-
-### 21. Pipelock
-
-Open source agent firewall, written in Go, ships as a single binary. Sits between agents and external services as a content-inspecting egress proxy for HTTP and MCP traffic. Scans requests for credential leaks using a DLP engine with multi-layer decoding, scans responses for prompt injection, blocks SSRF, and scans MCP tool descriptions for poisoning and rug-pulls. Wraps MCP servers through stdio or HTTP. Hash-chained audit logging for compliance evidence.
-
-**Strengths**
-- Content inspection on every hop, not just domain filtering. Catches credential leaks to allowlisted hosts, which allowlists alone cannot.
-- Single binary, systemd friendly, works with any agent that respects `HTTPS_PROXY`. No SDK lock-in.
-- Hash-chained flight recorder gives tamper-evident audit logs for incident response and SOC 2 style questions.
-
-**Trade-offs**
-- Runtime only. It does not scan MCP servers before deployment, so pair it with a scanner in CI.
-- Network-only scope. In-memory reasoning corruption and local filesystem abuse do not generate network traffic, so a network proxy cannot see them.
-
-**Best for:** teams running agents with network access who want open source, content-level egress protection without adopting a vendor SDK.
-
-Links: [Pipelock site](/pipelock/), [GitHub](https://github.com/pipelab-org/pipelock).
-
-### 22. iron-proxy
-
-Open source Go proxy for agent traffic. Uses MITM TLS interception to see inside HTTPS. Combines host allowlisting with boundary credential proxying, replacing secrets with placeholders at the proxy edge so the agent only ever handles rewritten values.
-
-**Strengths**
-- Boundary rewriting is a clean design for keeping real credentials out of the agent's working context.
-- Open source, Go, small surface area, easy to read and reason about.
-- The surface has grown well past allowlisting. Its docs describe an LLM judge transform that serializes a request into an envelope and asks a model to reject it, stated as an additional rejection layer that cannot override the other controls, MCP interception with a default-deny tool allowlist that also filters `tools/list`, OAuth2 and AWS or GCP request signing, and a control plane with enrollment and policy distribution.
-
-**Trade-offs**
-- The judge transform decides with a model rather than a deterministic rule, so its verdicts depend on the backend and prompt an operator configures. Its docs specify a configurable fallback for model errors, timeouts, and malformed output.
-- MITM certificate trust has to be installed in every agent environment, which adds ops overhead on managed endpoints.
-
-**Best for:** teams that like the secret-rewriting model and want a small, auditable Go proxy they can self-host.
-
-Link: [GitHub](https://github.com/paradigmxyz/iron-proxy).
-
-### 23. Backslash Security
-
-Commercial agent security product. Raised a reported $27M total ($19M Series A) and ships MCP coverage, DLP, and IDE integration aimed at developer workflows. Focus is on protecting the developer path from source editor through agent tooling, with policies that follow code as it moves through CI.
-
-**Strengths**
-- IDE integration meets developers where they work, which helps adoption in engineering orgs.
-- DLP plus MCP coverage in one product avoids stitching two vendors together.
-
-**Trade-offs**
-- Commercial only. No open source path for teams that want to self-host everything.
-- Best fit is IDE-centric workflows. Non-developer agents get less direct value.
-
-**Best for:** engineering orgs that want AI coding assistants and MCP tooling governed the same way they govern the rest of their SDLC.
-
-As of November 13, 2026, [Backslash describes](https://www.backslash.security/) endpoint discovery for AI agents and MCP servers, along with governance of risky actions.
-
-### 24. Nightfall AI
-
-Commercial DLP-first platform. Started in classic SaaS DLP (Slack, Jira, Google Drive) and extended into AI traffic. Markets itself as a firewall for AI, with emphasis on sensitive data discovery, classification, and blocking across AI chat and agent traffic.
-
-**Strengths**
-- Mature DLP engine, built for regulated environments with long-running compliance programs.
-- Covers both SaaS DLP and AI traffic in one product, which simplifies vendor management for enterprise buyers.
-
-**Trade-offs**
-- Commercial only. SMBs and open source shops often find it overkill.
-- AI agent features are newer than the SaaS DLP core, so specific MCP capabilities should be verified against current docs.
-
-**Best for:** regulated enterprises that already run Nightfall for SaaS DLP and want their AI traffic in the same console.
-
-Link: [nightfall.ai](https://www.nightfall.ai/).
-
-## Tooling adjacent to security: testing and evaluation
-
-Worth a callout because these tools often show up on "agent security" lists despite sitting outside the six runtime boundaries.
-
-**Promptfoo** is an open source LLM testing and red teaming framework with an MCP proxy mode that intercepts tool calls during test runs. OpenAI announced plans to acquire Promptfoo in March 2026; the deal is pending closing as of this writing. Strong red team and eval story, large community, wide LLM provider support. The primary mode is testing, not production blocking. Teams that want an inline enforcement point should not treat it as a drop-in firewall. Best for pre-production evaluation pipelines. Link: [promptfoo.dev](https://www.promptfoo.dev/).
-
-## How to choose
-
-Start with the boundary your worst-case incident maps to. The six boundaries are not interchangeable. Buying a model gateway when the threat model needed a content firewall is not partial coverage; it is no coverage for that threat. The architectural reference at [AI Agent Security Categories](/learn/ai-agent-security-categories/) walks each boundary's catch-and-miss profile.
-
-Stack as the program matures. Most serious agent deployments need three of the six. A typical first round picks one boundary and ships. The second round adds an adjacent boundary based on incidents or audit findings. Vendors that claim to cover all six rarely do; treat the claim as marketing rather than architecture.
-
-Quick decision shortcut for the common cases. Developer machine running a coding agent (Claude Code, Cursor, Copilot in agent mode): boundaries 5 and 6, runtime containment plus a content-inspecting egress firewall. The [agent firewall guide](/agent-firewall/) goes deeper on boundary 6. Enterprise Copilot Studio fleet: boundaries 3 and 4, identity governance plus platform posture. Multi-agent production system with secrets and broad network access: boundaries 1, 3, and 6, model gateway plus identity plus content firewall.
-
-## Further reading
-
-- [AI Agent Security Categories](/learn/ai-agent-security-categories/) is the architectural reference for the six boundaries this post tours.
-- [AI Agent Security](/learn/ai-agent-security/) explains the broader landscape and how the boundaries relate to common attack patterns.
-- [Open Source AI Firewall](/learn/open-source-ai-firewall/) focuses on the open source end of boundary 6.
-- [Agent Firewall Guide](/agent-firewall/) goes deep on boundary 6 specifically.
-- [Pipelock Comparisons](/compare/) walks through head-to-head positioning against specific alternatives.
-- [Pipelock](/pipelock/) is the open source agent firewall I build.
-- [Pipelock on GitHub](https://github.com/pipelab-org/pipelock) has the code, the tests, and the issues.
-
-If a tool deserves a spot on this list and is missing, the [contact page](/contact/) has the form. Corrections welcome.
+Your support agent needs to look up an order. Should it also be able to upload a customer list to the same service? A site allowlist alone can't tell those requests apart. A tool policy can refuse the upload. An egress proxy that can read the outgoing data can block sensitive fields it recognizes.
+
+Start with the action you need to stop. This guide covers **31 AI agent security tools**. If the agent runs code, check what the process can reach. Already have a shortlist? Compare [self-hosting and failure behavior](#self-hosting-and-failure-behavior) and [prices](#ai-agent-security-tool-pricing), then [run a small trial](#run-a-small-trial).
+
+I build Pipelock, one of the products here. Nobody paid to be listed. I compared public docs and code. I didn't run the other products.
+
+Only want tools you can run yourself for free? The [free and open-source guide](/learn/ai-agent-security-tools/) covers more of them, including small projects.
+
+An agent can use the Model Context Protocol (MCP) to call a tool on a server, for example to look up an order.
+
+Sources checked in December 2026. Pipelock examples use the released [v3.9.0](https://github.com/pipelab-org/pipelock/releases/tag/v3.9.0).
+
+## Which AI agent security tool fits your use case?
+
+| Your situation | Where to start | What to check |
+|---|---|---|
+| Confine a coding agent on both Mac and Linux | Docker Sandboxes, nono or OpenShell | Check shared project files and which sites the agent can reach. Linux has more options below. |
+| Limit sites without moving the agent | iron-proxy, nono or Pipelock | nono has a [standalone proxy](https://github.com/nolabs-ai/nono/blob/d51bd46bab3f1970b79caa21f3563ba2ec71da08/docs/cli/features/networking.mdx). For all of these, block direct connections too. |
+| Check outgoing data for leaks | NeMo Guardrails, Obot or Pipelock | Compare model inputs, MCP messages and network traffic. Test the kind of data you handle. |
+| Review what happened after a run | nono, Obot or Pipelock | [Compare the records](#what-can-you-verify-after-a-run) for a session, a filter check and an individual decision. |
+| Restrict an MCP tool by name or arguments | [iron-proxy](https://github.com/paradigmxyz/iron-proxy/blob/423f9477d24eb7adb5222681644e5a6115daa033/README.md#L730-L732) or [Pipelock](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/tool-policy.md) | Allow a lookup and deny an upload on the same server. Both calls must go through the proxy. |
+| Decide who can call an MCP tool | agentgateway, Obot, Runlayer or ToolHive | Check that one person can read a record while another can edit it. |
+| Run untrusted code in the cloud | Cloudflare Sandbox, Daytona, E2B or Modal Sandboxes | Compare outbound access and the cost of an idle session. |
+| Give an agent access to infrastructure | Infisical Agent Vault or Teleport | Check which servers, databases and protocols each supports before choosing. |
+| Use an outside app without sharing its token | Aembit, Composio, OneCLI or Pomerium | Match the app and login method. With Auth0 your own backend still makes the call. |
+| Run the controls on your own servers | iron-proxy, OpenShell, Pipelock or ToolHive | Compare who hosts the policy service, who can change the rules and where logs go. |
+| Use a provider you already pay | AWS AgentCore, Cloudflare MCP server portals, Microsoft Agent 365 or Okta for AI Agents | Check which clients and tools your plan covers. A provider account alone might be insufficient. |
+
+Each row gives up to four examples in alphabetical order. See [who else fits](#who-else-fits) for alternatives. A product can cover several jobs.
+
+## Agent isolation, network access and tool permissions
+
+**Yes** means the product has a built-in control for the job. You may have to turn it on. **Partial** names a narrower use, a separate service or code you supply. **No** means the maker rules it out or the implementation for this edition puts it outside the product. **Not verified** means I couldn't establish either answer from public sources. A routing rule alone doesn't count as a content check.
+
+**Isolation** confines an agent, its code or a tool server. An in-app policy alone doesn't isolate the process. **Destinations** covers the hosts it can reach. A gateway that restricts only its own routes can't stop an agent from connecting directly. **Tool or command rules** decide which actions can run.
+
+| Product | Isolation | Destinations | Tool or command rules |
+|---|---|---|---|
+| [Aembit](https://docs.aembit.io/user-guide/deploy-install/mcp-identity-gateway/concepts-mcp-gateway/) | No | [Partial (MCP servers)](https://docs.aembit.io/user-guide/deploy-install/mcp-identity-gateway/concepts-mcp-gateway/) | [Yes](https://docs.aembit.io/user-guide/access-policies/mcp-identity-gateway/content-security-mcp-gateway/) |
+| [agentgateway](https://github.com/agentgateway/agentgateway) | No | Partial (gateway routes) | Yes |
+| [Auth0 for AI Agents](https://auth0.com/ai/docs/overview) | No | No | [Partial (app approval)](https://auth0.com/ai/docs/overview) |
+| [AWS AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html) | [Yes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html) | [Partial (Strands Box in a private network)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html) | [Yes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html) |
+| [BeyondTrust AI Agent Security](https://docs.beyondtrust.com/bt-docs/docs/ai-agent-security) | No | [Partial (supported agents)](https://docs.beyondtrust.com/bt-docs/docs/policies) | [Partial (agent and OS)](https://docs.beyondtrust.com/bt-docs/docs/ai-agent-security) |
+| [Cloudflare MCP server portals](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) | [Partial (Code Mode scripts)](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) | [Partial (registered servers)](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) | [Yes](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) |
+| [Cloudflare Sandbox](https://developers.cloudflare.com/sandbox/concepts/security/) | [Yes](https://developers.cloudflare.com/sandbox/concepts/security/) | [Partial (Worker code)](https://developers.cloudflare.com/sandbox/concepts/security/) | No |
+| [Composio](https://docs.composio.dev/docs/governance/action-permissions) | [Partial (remote sandbox)](https://docs.composio.dev/docs/sandbox/remote) | [Partial (toolkit domains)](https://docs.composio.dev/docs/governance/action-permissions) | [Partial (sessions only)](https://docs.composio.dev/docs/governance/action-permissions) |
+| [Daytona](https://www.daytona.com/docs/sandboxes) | [Yes](https://www.daytona.com/docs/sandboxes) | [Yes](https://www.daytona.com/docs/network-limits) | No |
+| [DefenseClaw](https://github.com/cisco-ai-defense/defenseclaw) (Cisco) | Partial (sandbox backend) | Partial (managed runs) | Yes |
+| [Docker Sandboxes](https://docs.docker.com/sandboxes/architecture/) | [Yes](https://docs.docker.com/sandboxes/architecture/) | [Yes](https://docs.docker.com/sandboxes/security/) | [Partial (managed MCP)](https://docs.docker.com/ai-governance/organization/policies/mcp/) |
+| [E2B](https://docs.e2b.dev/network/internet-access) | Yes | Yes | Not verified |
+| [GitHub Copilot agent firewall](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall) | No | [Partial (selected processes)](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall) | No |
+| [Infisical Agent Vault](https://infisical.com/docs/documentation/platform/agent-vault/overview) | No | [Partial (service routes)](https://infisical.com/docs/documentation/platform/agent-vault/overview) | [Partial (your hook)](https://infisical.com/docs/documentation/platform/agent-vault/hooks) |
+| [iron-proxy](https://github.com/paradigmxyz/iron-proxy) | No | Yes | Yes |
+| [Kong AI Gateway](https://developer.konghq.com/ai-gateway/) | No | [Partial (gateway routes)](https://developer.konghq.com/ai-gateway/) | [Partial (MCP plugin)](https://developer.konghq.com/plugins/ai-mcp-proxy/) |
+| [Kubernetes Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox) | Partial (add a runtime) | Partial (cluster policy) | No |
+| [Microsoft Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/overview) | No | [Partial (Copilot Studio)](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-secure-web-ai-gateway-agents) | [Partial (Defender)](https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-agent-365/microsoft-agent-365) |
+| [Modal Sandboxes](https://modal.com/docs/guide/outbound-policies) | [Yes](https://modal.com/docs/guide/sandboxes) | [Yes](https://modal.com/docs/guide/outbound-policies) | No |
+| [NeMo Guardrails](https://github.com/NVIDIA-NeMo/Guardrails) (NVIDIA) | No | No | Partial (app integration) |
+| [nono](https://github.com/nolabs-ai/nono) | Yes | Yes | Yes |
+| [Obot](https://github.com/obot-platform/obot) | Partial (MCP servers) | Partial (pod policies) | Yes |
+| [Okta for AI Agents](https://developer.okta.com/docs/concepts/agent-gateway/) | No | [Partial (remote MCP)](https://developer.okta.com/docs/concepts/agent-gateway/) | [Yes](https://developer.okta.com/docs/concepts/agent-gateway/) |
+| [OneCLI](https://onecli.sh) | No | Partial (proxied hosts) | Yes |
+| [OpenShell](https://github.com/ai-openshell/openshell) | Yes | Yes | Partial (which programs can connect) |
+| [Pipelock](/pipelock/) | [Partial (Linux agent, local Mac MCP servers)](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md#L4054-L4062) | Yes | Yes |
+| [Pomerium](https://www.pomerium.com/docs/capabilities/mcp) | No | Partial (proxy routes) | Yes |
+| [Prisma AIRS](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-overview) (Palo Alto Networks) | Not verified | [Partial (AI endpoints)](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-policies-profiles) | [Partial (registered tools)](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-overview) |
+| [Runlayer](https://docs.runlayer.com/deployment/overview) | [Partial (AWS runtime)](https://docs.runlayer.com/deployment/egress-requirements) | [Partial (managed MCP)](https://docs.runlayer.com/shadow-ai/enforce/policy) | [Yes](https://docs.runlayer.com/platform-policies) |
+| [Teleport](https://goteleport.com/docs/enroll-resources/mcp-access/) | [Partial (hosted Beams)](https://www.beams.run/pricing/) | [Partial (proxy routes)](https://goteleport.com/docs/agentic-identity-framework/) | [Yes](https://goteleport.com/docs/enroll-resources/mcp-access/getting-started/) |
+| [ToolHive](https://github.com/stacklok/toolhive) (Stacklok) | Partial (MCP servers) | Partial (server network) | Yes |
+
+## Leak filters and credential brokers
+
+A **credential broker** uses the real key or token for the agent. A **leak filter** can block or remove sensitive data the agent already has. You may need both. A broker can still make an unwanted call, and a filter for personal information (PII) can miss an API key.
+
+Look for the direction and type of traffic each filter covers. I counted blocking or removal on outgoing requests. A warning or a redacted log alone doesn't qualify.
+
+| Product | Leak filter | Credential broker |
+|---|---|---|
+| Aembit | Not verified | [Yes](https://docs.aembit.io/user-guide/deploy-install/mcp-identity-gateway/concepts-mcp-gateway/) |
+| agentgateway | Partial (custom filters) | Yes |
+| Auth0 for AI Agents | No | [Partial (your backend calls)](https://auth0.com/ai/docs/intro/call-third-party-apis-on-users-behalf) |
+| AWS AgentCore | [Partial (guardrail service)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-guardrails-in-policies.html) | [Yes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html) |
+| BeyondTrust AI Agent Security | Not verified | No |
+| Cloudflare MCP server portals | [Partial (Gateway data loss prevention)](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) | [Yes](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) |
+| Cloudflare Sandbox | Not verified | [Partial (Worker or federation)](https://developers.cloudflare.com/sandbox/network/call-an-authenticated-api/) |
+| Composio | [Partial (paid experimental rules)](https://docs.composio.dev/docs/firewall) | [Yes](https://docs.composio.dev/docs/authentication/managed-auth-for-custom-tools) |
+| Daytona | No | [Partial (matching HTTPS)](https://www.daytona.com/docs/secrets) |
+| DefenseClaw | Partial (egress checks) | Partial (Substrate proxy) |
+| Docker Sandboxes | No | [Yes](https://docs.docker.com/sandboxes/architecture/) |
+| E2B | Not verified | [Partial (cloud HTTPS)](https://docs.e2b.dev/secrets/inject) |
+| GitHub Copilot agent firewall | No | No |
+| Infisical Agent Vault | No | [Yes](https://infisical.com/docs/documentation/platform/agent-vault/overview) |
+| iron-proxy | Partial (custom judge policy) | Yes |
+| Kong AI Gateway | [Partial (external PII service)](https://developer.konghq.com/ai-gateway/policies/ai-sanitizer/) | [Partial (provider plugins)](https://developer.konghq.com/ai-gateway/) |
+| Kubernetes Agent Sandbox | No | No |
+| Microsoft Agent 365 | [Partial (Purview channels)](https://learn.microsoft.com/en-us/purview/ai-agent-365) | Not verified |
+| Modal Sandboxes | No | [Partial (matching HTTPS)](https://modal.com/docs/guide/outbound-policies) |
+| NeMo Guardrails | [Yes](https://github.com/NVIDIA-NeMo/Guardrails/blob/7b101d48becbc26fcd3c43a886200bc418e8a09c/docs/configure-rails/guardrail-catalog/community/presidio.mdx#setup) | No |
+| nono | Not verified | Yes |
+| Obot | [Yes](https://github.com/obot-platform/obot/blob/145ca3fe11dfe355f015b54177a54c5957e7e3f8/docs/docs/functionality/filters.md#guardrail-filters) | Yes |
+| Okta for AI Agents | No | [Partial (OAuth only)](https://developer.okta.com/docs/concepts/agent-gateway/) |
+| OneCLI | Not verified | Yes |
+| OpenShell | Partial (inspection add-on) | Yes |
+| Pipelock | [Yes](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md) | [No](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/compliance/owasp-mcp-top10.md#L51) |
+| Pomerium | Not verified | Yes |
+| Prisma AIRS | [Partial (AI traffic)](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-policies-profiles) | [Partial (model providers)](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-security-keys) |
+| Runlayer | [Partial (MCP arguments)](https://docs.runlayer.com/runlayer-toolguard) | [Partial (select providers)](https://docs.runlayer.com/oauth-broker) |
+| Teleport | Not verified | [Yes](https://www.beams.run/) |
+| ToolHive | Not verified | Yes |
+
+[E2B Cloud](https://docs.e2b.dev/secrets/inject) can add a key to matching HTTPS requests. The [self-hosted runtime](https://github.com/e2b-dev/runtime/blob/b05a2361bf1c1a86dad952badb7c6d638fc0b767/packages/orchestrator/main.go#L54-L68) uses a [TCP firewall](https://github.com/e2b-dev/runtime/blob/b05a2361bf1c1a86dad952badb7c6d638fc0b767/packages/orchestrator/pkg/tcpfirewall/handlers.go) that checks destinations without adding keys.
+
+For example, NeMo Guardrails can mask personal data in a prompt with Presidio and a local spaCy model. Obot can check MCP messages for secrets. Pipelock can block a matching key sent to an approved site. Reading an HTTPS request body requires TLS interception.
+
+## What can you verify after a run?
+
+Keep one allowed call and one refusal from your trial. Ask another person to check what happened. These three examples show why the kind of record matters.
+
+| Product | What you can check | What to confirm |
+|---|---|---|
+| [nono](https://github.com/nolabs-ai/nono/blob/d51bd46bab3f1970b79caa21f3563ba2ec71da08/docs/cli/features/audit.mdx#L134) | A signed summary of the session's audit events | Set up audit signing. The signature comes at the end of a session. |
+| [Obot](https://github.com/obot-platform/obot/blob/145ca3fe11dfe355f015b54177a54c5957e7e3f8/docs/docs/functionality/filters.md#L88) | The filter outcome and reason in the MCP audit log | Check the reason. A failed check that allowed the message can appear as ok. |
+| [Pipelock](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/receipt-transports.md) | A signed receipt for a covered policy decision | The MCP proxy needs storage and a signing key. Standalone [`pipelock sandbox`](https://github.com/pipelab-org/pipelock/blob/v3.9.0/internal/cli/runtime/sandbox.go#L246) records no receipts. |
+
+A signature lets you check a record against a trusted key. It can't tell you about missing events or prove what a remote service did.
+
+## If you need to screen prompts or tool results
+
+Which messages reach the scanner? Can your app or gateway stop the action? I included products that use a model or classification service to flag injected instructions or jailbreaks and let the app or gateway block them. I left out checks being phased out, alerts alone and tools that rely only on matching patterns. I didn't measure accuracy.
+
+| Product | What to check before relying on it |
+|---|---|
+| [agentgateway](https://github.com/agentgateway/agentgateway/blob/86fef7a4034564027111ff532c3616bde0888550/schema/config.md#L8376) | The Azure Content Safety jailbreak check covers requests. It requires a configured service. |
+| [AWS AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-guardrails-in-policies.html) | Configure a guardrail service on the gateway and use enforcement mode. |
+| [Composio](https://docs.composio.dev/docs/hooks/prompt-injection-detection) | The experimental scan covers session tool results and costs extra. |
+| [DefenseClaw](https://github.com/cisco-ai-defense/defenseclaw/blob/a08f8240c8a02772ce6b6f24e669af241f1ac546/CHANGELOG.md#L315) | On Copilot, Hermes, Amp and Kiro 2.x, hooks can log a flagged tool result but can't block it. |
+| [Kong AI Gateway](https://developer.konghq.com/ai-gateway/policies/ai-semantic-prompt-guard/) | Configure an embedding service and the messages the guard should read. |
+| [NeMo Guardrails](https://github.com/NVIDIA-NeMo/Guardrails/blob/7b101d48becbc26fcd3c43a886200bc418e8a09c/docs/about/overview.mdx) | Choose which messages your app sends through a model check and how it handles a refusal. |
+| [Obot](https://github.com/obot-platform/obot/blob/145ca3fe11dfe355f015b54177a54c5957e7e3f8/docs/docs/functionality/guardrails.md#L40) | Connect a scanner such as Azure Prompt Shields. Decide what to do if the service fails. |
+| [Prisma AIRS](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-policies-profiles) | Check whether the gateway sees the relevant request or response. |
+| [Runlayer](https://docs.runlayer.com/runlayer-toolguard) | Check supported hooks and MCP coverage. Switch alerts to blocking when needed. |
+
+Try a routine message that quotes an instruction. Check for false alarms as well as missed cases. Keep limits on destinations and tool calls in place even if a message passes.
+
+## Self-hosting and failure behavior
+
+**Yes** means you can run the core product and its controls yourself. **Partial** means a local component still needs a vendor service or account. **No** means the service is hosted. A self-hosted option can still require a license or lack a cloud feature.
+
+Each failure example covers the named check only. If a row only covers startup or a policy decision, I couldn't verify what happens in a wider outage. **Not verified** means I couldn't confirm what happens.
+
+| Product | Self-hosted controls? | What happens if a check fails | A limit to plan for |
+|---|---|---|---|
+| Aembit | [Partial. Local gateway, cloud controls](https://docs.aembit.io/get-started/security-posture/architecture/) | [Inspection errors and timeouts pass by default. You can block instead](https://docs.aembit.io/user-guide/access-policies/content-security/crowdstrike-aidr/) | Check which credential types the upstream server accepts |
+| agentgateway | Yes | A filter rule error blocks the call. External filters block on error by default | You set tool rules and content filters separately |
+| Auth0 for AI Agents | No | Not verified | Your app exchanges the token and calls the outside service |
+| AWS AgentCore | No. AWS only | [Guardrail evaluation errors deny](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-guardrails-in-policies.html) in enforcement mode | Tool rules cover only calls that use its gateway |
+| BeyondTrust AI Agent Security | [Partial. Local enforcement, cloud console](https://docs.beyondtrust.com/bt-docs/docs/ai-agent-security) | Not verified for outages | Which actions it can block depends on the agent and operating system |
+| Cloudflare MCP server portals | No | [After 60 seconds without a tool response, the portal returns an error](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) | Remote servers only, and a direct address can bypass it |
+| Cloudflare Sandbox | No | Not verified for outages | Containers start offline. You write the code that decides what gets out |
+| Composio | [Partial. Composio runs it in your cloud account on Enterprise](https://docs.composio.dev/docs/deployment/byoc) | Not verified | Direct execution can skip session rules. Firewall checks are experimental and paid |
+| Daytona | [Partial. Enterprise can run compute, Daytona runs the controls](https://www.daytona.com/pricing) | [Unsupported response encoding during secret removal returns HTTP 502](https://www.daytona.com/docs/secrets) | [Outbound access starts open. Configure a site or address list to restrict it](https://www.daytona.com/docs/network-limits) |
+| DefenseClaw | Yes | Default per-user hooks warn and allow when the gateway is stopped. Strict hooks block | Check which hooks your client supports. Sandbox and proxy features need separate setup |
+| Docker Sandboxes | [Partial. Runs locally, needs a Docker account](https://docs.docker.com/sandboxes/) | [Managed MCP approval errors deny](https://docs.docker.com/ai-governance/organization/policies/mcp/) | Project files are shared with your computer, so a changed git hook can run there later |
+| E2B | Yes, Embed on Linux. Cloud key injection excluded | Not verified for outages | Internet access starts enabled. Check which edition supplies each feature |
+| GitHub Copilot agent firewall | No | Not verified | Core GitHub hosts stay allowed. Covers agent Bash processes and built-in Playwright in cloud sandboxes |
+| Infisical Agent Vault | Yes. Audit logs need a license | [A failed hook stops the call. HTTP clients get 503](https://infisical.com/docs/documentation/platform/agent-vault/hooks) | Keep the agent-to-proxy connection inside a trusted network |
+| iron-proxy | Yes | The AI judge denies by default if unavailable | Checks up to the first 1 MiB of a request by default. The rest still goes through |
+| Kong AI Gateway | Yes, with an Enterprise license | [At the scan limit, Semantic Prompt Guard stops only with stop_on_error. Otherwise the rest goes unchecked](https://developer.konghq.com/ai-gateway/policies/ai-semantic-prompt-guard/) | Its MCP plugin can't share a route with its other AI plugins |
+| Kubernetes Agent Sandbox | Yes | Not verified. Check your isolation runtime | It does no isolation itself. You add gVisor or Kata |
+| Microsoft Agent 365 | No | Not verified for outages | [Network controls](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-secure-web-ai-gateway-agents) cover supported Copilot Studio tools |
+| Modal Sandboxes | No | Not verified | Internet starts on |
+| NeMo Guardrails | Yes | Claude Code and Codex let the tool run on hook error by default | Configure blocking and decide which messages and tool calls to check |
+| nono | Yes | An unanswered network approval is refused | Internet starts on. On Windows (WSL2), limiting sites needs a weaker mode |
+| Obot | Yes. Free for up to 100 users and 100 devices | [If one check errors, Obot allows by default or can block. If it can't load guardrails at all, it blocks](https://github.com/obot-platform/obot/blob/145ca3fe11dfe355f015b54177a54c5957e7e3f8/docs/docs/functionality/filters.md#guardrail-filters) | Use Kubernetes for a team. The quick Docker setup is for testing |
+| Okta for AI Agents | No | Not verified for outages | Remote MCP servers only |
+| OneCLI | Yes, for one person | An unanswered approval expires without sending the call | Self-hosting is for one person. Review session permissions before connecting an app |
+| OpenShell | Yes | Freezes if it loses its supervisor. Stops if recovery times out | Macs need Apple silicon. Windows support through WSL2 is experimental |
+| Pipelock | Yes | [Request body scanning blocks over its size limit](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md#L715). Linux refuses launch if a required layer fails | Only routed traffic. Ordinary web page bodies get no secret scan |
+| Pomerium | Yes. The managed control plane is optional | Not verified | Tool rules match names, not what's in the call |
+| Prisma AIRS | [Partial. Managed from Palo Alto's cloud](https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-overview/ai-gateway-deployment-models) | Not verified for outages | Coding-agent hooks and the inline gateway cover different traffic |
+| Runlayer | [Partial. Runs in your cloud but needs external services](https://docs.runlayer.com/deployment/egress-requirements) | [Prompt Guard allows on error or timeout. Tool scoring has separate settings](https://docs.runlayer.com/runlayer-toolguard) | The [OAuth broker](https://docs.runlayer.com/oauth-broker) supports selected vendors |
+| Teleport | Yes for the cluster. Beams runs in the cloud | Not verified | Beams, the part that isolates agents, runs in Teleport's cloud |
+| ToolHive | Yes | An error evaluating a rule denies the request | Can't see what a server does during an allowed call |
+
+Running it yourself doesn't always mean nothing is sent home. OpenShell, E2B and NeMo Guardrails report anonymous usage until you turn it off.
+
+If the agent can reach a site directly, a proxy rule alone won't stop it. Check the network rules on the machine that runs the agent.
+
+## AI agent security tool pricing
+
+These are US prices in dollars from the public pages I could check in December 2026. **Not verified** means I couldn't confirm that price or plan. Trials and one-time credits run out. Check the linked terms before you budget.
+
+| Product | Free use, trial or credit | Paid plans and usage |
+|---|---|---|
+| [Aembit](https://aembit.io/pricing/) | Starter covers 3 agents, 1 MCP gateway and 5 policies | Teams $20 per agent per month. Enterprise by quote |
+| [agentgateway](https://www.solo.io/products/agentgateway) | Open source, self-hosted | Solo Enterprise. Ask for pricing |
+| [Auth0 for AI Agents](https://auth0.com/pricing) | Hosted, up to 25,000 monthly users | Depends on user count |
+| [AWS AgentCore](https://aws.amazon.com/bedrock/agentcore/pricing/) | New customer credits may apply. Registry has free quotas | $0.005 per 1,000 gateway tool calls and $0.000025 per policy request. Guardrails cost extra |
+| [BeyondTrust AI Agent Security](https://www.beyondtrust.com/pricing-request) | Not verified | Request a quote |
+| [Cloudflare MCP server portals](https://www.cloudflare.com/plans/zero-trust-services/) | [All customers](https://developers.cloudflare.com/changelog/post/2026-09-24-mcp-portals-ga/). Free plan covers up to 50 users | [Logpush export](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/#export-logs-with-logpush) requires Enterprise. Portal rate not verified |
+| [Cloudflare Sandbox](https://developers.cloudflare.com/containers/platform/pricing/) | No free production Containers plan | Workers Paid starts at $5/month plus usage above allowances |
+| [Composio](https://composio.dev/pricing/platform) | Hosted. 100,000 calls a month, up to 20,000 on managed apps | $29 a month with $29 in usage credit |
+| [Daytona](https://www.daytona.com/pricing) | Personal accounts get $100 for email verification and $100 for adding a card | Metered CPU, memory and storage |
+| DefenseClaw | Open source, self-hosted | Paid pricing not verified |
+| [Docker Sandboxes](https://www.docker.com/pricing/) | Local use with an account. Cloud includes $50 in starting credit | Cloud CPU from $0.07 per vCPU-hour |
+| [E2B](https://e2b.dev/pricing) | Open source, self-hosted. Cloud has $100 in one-time credit and may require a $5 card check | Hobby charges for use after credits. Pro costs $150/month plus usage |
+| [GitHub Copilot agent firewall](https://github.com/features/copilot/plans) | Not verified | Eligible Copilot plans not verified |
+| [Infisical Agent Vault](https://infisical.com/pricing) | Self-hosted or 5,000 hosted requests a month | $1 per 10,000 credentialed requests above the allowance |
+| iron-proxy | Open source, self-hosted | Paid pricing not verified |
+| [Kong AI Gateway](https://konghq.com/pricing) | Hosted trial | Managed from $25/month plus usage. Self-hosted Enterprise by quote |
+| Kubernetes Agent Sandbox | Open source, self-hosted | Paid pricing not verified |
+| [Microsoft Agent 365](https://www.microsoft.com/en-us/microsoft-agent-365) | No free tier listed | $15 per user a month, billed yearly |
+| [Modal Sandboxes](https://modal.com/pricing) | $30 in compute credit every month | By use. Team plan is $250 a month with $100 in compute credit |
+| NeMo Guardrails | Open source, self-hosted | Paid pricing not verified |
+| nono | Open source, self-hosted | Paid pricing not verified |
+| [Obot](https://docs.obot.ai/enterprise/overview/) | Open source, self-hosted, up to 100 users and 100 devices. Hosted trial for 30 days | [Cloud from $199/month for 10 users](https://obot.ai/pricing/). Enterprise by quote |
+| [Okta for AI Agents](https://www.okta.com/pricing/) | Not verified | Not verified for Agent Gateway |
+| [OneCLI](https://onecli.sh/pricing) | Self-hosted for one person, or 5,000 cloud credits a month | $20 a month, including 50,000 credits |
+| OpenShell | Open source, self-hosted | Paid pricing not verified |
+| [Pipelock](https://pipelab.org/pricing/) | Open source, self-hosted, one policy profile | Pro $99/month standard for multiple named profiles. [Limited promotional pricing of $49/month](https://pipelab.org/pricing/) |
+| [Pomerium](https://www.pomerium.com/pricing) | Open source, self-hosted | $9 per user a month with a managed control plane. Custom Enterprise pricing |
+| [Prisma AIRS](https://docs.paloaltonetworks.com/prisma-airs/activation-and-onboarding/license-ai-gateway) | Not verified | AI Gateway bills by token volume using credits. Ask for a quote |
+| [Runlayer](https://www.runlayer.com/legal/trial-terms) | Evaluation by agreement. Check fees and duration in the order | Not verified |
+| [Teleport](https://goteleport.com/pricing/) | Community for companies below 100 staff and $10 million annual revenue | Core price not verified. [Beams](https://www.beams.run/pricing/) costs $150/month for 150 hours |
+| ToolHive | Open source, self-hosted | Stacklok Enterprise price not verified |
+
+Ask each supplier to price the same month. For example, ten agents making 200 calls each per workday make 40,000 calls in 20 days. A bill based on users, tokens or sandbox hours needs those counts too. Include idle time, log storage and staff time for a self-hosted deployment.
+
+## Who else fits
+
+For a whole agent on Linux, also consider [Pipelock](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/guides/sandbox.md). Its best-effort network setting can let traffic go direct. On a Mac, Pipelock restricts only the local MCP servers it launches in a sandbox. It [doesn't automatically route their traffic through the proxy](https://github.com/pipelab-org/pipelock/blob/v3.9.0/internal/cli/runtime/mcp_sandbox_bridge.go#L98-L103). Obot and ToolHive can isolate the servers they run while the agent stays on your computer.
+
+**Self-hosted controls.** Look for Yes in the [deployment table](#self-hosting-and-failure-behavior) if your team needs to run the controls itself. A gateway in your network can still rely on a vendor to make a decision.
+
+**Matching the deployment.** GitHub's firewall covers selected Copilot processes. If you already run code on AWS, check AgentCore. For your own cluster, Kubernetes Agent Sandbox needs an isolation runtime such as Kata or gVisor. For MCP access, compare Aembit, AWS AgentCore, Cloudflare MCP server portals, Kong, Okta, Pomerium and Teleport against the user and tool rules you need.
+
+## Products I left out
+
+- **Docs need a login:** Backslash Security, Nightfall AI, Obsidian Security, Silverfort and Zenity. They may do the job well. Ask for access to the docs before a sales call.
+- **Not enough public technical detail:** CrowdStrike Falcon Guardian, Enkrypt AI, ForceEquals, Reco, SentinelOne's Prompt Security and Wald.
+- **Worth a look if they match your setup:** LiteLLM is mostly a model router and also has an MCP gateway. Mintive is a hosted MCP gateway. Lakera Guard is a screening service your own code has to call.
+- **Ending:** Docker archived its open-source MCP Gateway on December 17, 2026. Coder is phasing out its Agent Firewall.
+- Promptfoo tests agents before you ship. This guide compares controls used while an agent runs.
+
+## Questions to ask on a sales call
+
+If you're buying an agent firewall, bring this [evaluation checklist](/agent-firewall-checklist/) and ask for a demonstration on your deployment.
+
+1. Can you show me what happens when your service is down and the agent keeps working?
+2. Can the agent go around you? What setup prevents that?
+3. Which of my agents can you block, and which can you only watch?
+4. What leaves my network, and how long do you keep it?
+5. What will I pay with ten agents, and with a hundred?
+
+## Run a small trial
+
+Give two vendors the same test ticket and a fake customer record. Allow an order lookup and refuse a bulk upload. Use the same approved destination for both. Check what arrived there and what each product recorded. Ask someone who missed the demo to explain the refusal from that record.
+
+If the product needs a policy service, repeat the test with that service unavailable. Record whether ordinary work continues, whether the upload gets through and who receives an alert. If you need a signed decision, ask for a file you can verify outside the dashboard. For a self-hosted example, [record and verify a Pipelock receipt on Ubuntu](/learn/record-verify-receipts/). The walkthrough includes installation.
+
+Compare false alarms, the time to review a refusal and the cost of keeping each setup running.
+
+The [free guide's trial checklist](/learn/ai-agent-security-tools/#try-it-before-you-trust-it) has more checks for a local setup.
+
+## How I picked
+
+A product had to have a release, commit or dated doc in the last six months. Agent or MCP security had to be something the maker says it's for. I also had to be able to read its technical docs without an account.
+
+If I got something wrong, or your docs are public now, use the [contact form](/contact/).
