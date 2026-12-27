@@ -4,7 +4,7 @@ linkTitle: "Claude Code Security"
 subtitle: "Add an enforcement layer on top of Claude Code: egress inspection, outbound DLP, MCP response scanning, and network containment."
 description: "Secure Claude Code deployment with permission rules, sandboxing, MCP server controls, secret handling, and network egress safeguards."
 date: 2026-06-13
-lastmod: 2026-11-14
+lastmod: 2026-12-27
 learn_cat: ide
 level: deep
 tags:
@@ -172,6 +172,16 @@ sudo pipelock contain verify
 Hooks and the proxy help only with the operations they mediate. Proxy scanning covers traffic routed through Pipelock. On supported Linux setups, `pipelock contain` can also block direct egress using a private network namespace, nftables, and managed identities when configured and its live restrictions are verified. This does not provide automatic whole-host coverage; filesystem confinement is a separate setting. Without a configured boundary, tools can ignore proxy settings. See the [containment guide](/learn/pipelock-contain-guide/) for setup and limits.
 
 If you also run Claude Code's native sandbox, know where it steps aside. Commands matching `excludedCommands` run outside it. Claude can retry a failed command unsandboxed unless `allowUnsandboxedCommands` is `false`. Where the sandbox can't start, because a dependency is missing or the platform is native Windows, Claude Code runs commands unsandboxed unless `failIfUnavailable` is `true`. Those are settings to review for your deployment, and none of them change the host containment boundary around the agent account.
+
+## Auto mode behind a proxy: what changes on February 16, 2027
+
+Claude Code's auto mode has a checker approve routine actions so you don't have to. The check can run on Anthropic's side, inside the normal model request. When it can't, Claude Code sends a separate request of its own to do it. [The fallback changes on February 16, 2027 at 18:00 UTC](https://code.claude.com/docs/en/auto-mode-classifier-billing#when-the-fallback-ends). From then on, Claude Code v2.1.345 and later stop sending those separate requests if you set `CLAUDE_CODE_AUTO_MODE_SERVER=0`. When the server's checks don't reach your session, Claude Code can ask for approval or deny the action. Versions older than v2.1.345 can also show a request error. Some sessions behind a gateway already see this.
+
+A proxy between you and Anthropic can break the server-side check. Anthropic's docs say a proxy that speaks the same API format should pass requests and responses through unchanged. For this check they name the `anthropic-beta` header and the `safeguards` field in the request, and the `safeguard_results` field in the response.
+
+In a December 26, 2026 test with TLS interception on, Pipelock v3.9.0 passed three synthetic requests from 31 KB to 84 KB on the balanced and claude-code presets. The `anthropic-beta` header value, request bodies and streamed answers from the local server matched byte for byte. The strict preset blocked all three. Its entropy check, which looks for random-looking data, flagged the test prompts. Check `/status` in your own Claude Code session. With TLS interception off, the HTTPS body stays encrypted.
+
+Behind any proxy, look for this message: `Auto mode can't check actions in this session, so this one needs your approval`. If you see it, update Claude Code to v2.1.345 or later, remove `CLAUDE_CODE_AUTO_MODE_SERVER=0` if you set it, and restart. Then check what the proxy does to those three fields. In a session that's in auto mode, `/status` shows `Auto mode server` as `Enabled` when the server-side check is working.
 
 ## Best-practices checklist
 

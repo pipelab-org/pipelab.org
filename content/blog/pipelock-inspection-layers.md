@@ -12,11 +12,13 @@ faq:
   - q: "Does Pipelock inspect images, audio, or video?"
     a: "Pipelock does not OCR images, transcribe audio, or extract text from video on the wire. The proxy scans HTTP body bytes for text patterns and does not run perception models against opaque media. The mitigation for image, audio, and video exfiltration lives at the tool layer: mcp_tool_policy URL rules catch the act of screenshotting and uploading, and tool_chain_detection catches the sequence pattern. The wire layer and the tool layer are complementary, not redundant."
   - q: "What protocols does Pipelock scan?"
-    a: "Pipelock scans HTTP request and response bodies on its forward proxy and TLS-intercept paths, MCP JSON-RPC frames on stdio and HTTP transports, WebSocket frames including A2A envelopes, and the URL pipeline runs on every transport that has a URL. DLP, injection detection, redaction, and SSRF all run on those wire surfaces. Tool policy and chain detection run on the MCP method-and-arguments layer above."
+    a: "Pipelock scans HTTP request and response bodies on its forward proxy and TLS-intercept paths, MCP JSON-RPC frames on stdio and HTTP transports, WebSocket frames including A2A envelopes, and the URL pipeline runs on every transport that has a URL. Each check runs where it applies. With response scanning on, ordinary web responses can be checked for prompt injection. Secret scanning covers supported outbound traffic, MCP tool results, and server-sent events when their scans are enabled. Tool policy and chain detection run on the MCP method-and-arguments layer above."
   - q: "What gets caught at the tool layer that the wire layer misses?"
     a: "The tool layer catches semantic actions the wire layer cannot interpret. Examples: an agent that screenshots a credential-bearing page, an agent that uploads a PDF the wire scanner cannot read, an agent that calls a chain of tools whose individual calls look benign but whose sequence describes an exfiltration pattern. The wire bytes for those actions are opaque to the proxy. The tool-policy URL rules and chain-detection sequence matchers operate on the method names and arguments, which are JSON-shaped and inspectable, even when the data being moved is binary."
 blog_cat: "technical"
 ---
+
+> Correction (2026-12-27): This post says secret scanning runs on web response bodies. For ordinary web responses, it doesn't. With response scanning on, Pipelock can check those for prompt injection. Secret scanning covers supported outbound traffic, MCP tool results, and server-sent events when their scans are enabled.
 
 A wire-only proxy scans wire bytes. Opaque media bytes pass through the wire layer untouched. Anyone evaluating an agent firewall should know which class of attacks gets caught at which layer, because pretending the wire layer covers everything is the wrong sales pitch and the wrong mental model.
 

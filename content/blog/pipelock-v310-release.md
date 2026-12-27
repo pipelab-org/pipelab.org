@@ -3,7 +3,7 @@ title: "Pipelock v3.1: Operator Evidence Gets Teeth"
 linkTitle: "Pipelock v3.1 Release"
 seoTitle: "Pipelock v3.1: Operator Evidence"
 date: 2026-07-13
-lastmod: 2026-08-02
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "Pipelock v3.1 turns runtime enforcement into operator evidence: an enterprise dashboard, a free evidence viewer, stricter receipt verification, SIEM/fleet readiness, and a refreshed public Agent Egress Bench corpus."
 description: "Pipelock v3.1 adds an operator dashboard, free evidence viewer, strict receipt verification, SIEM/fleet readiness, and public benchmark-corpus updates."
@@ -17,7 +17,7 @@ faq:
   - q: "What is the headline change in Pipelock v3.1?"
     a: "Pipelock v3.1 is the operator-evidence release. It adds the dashboard and evidence surfaces needed to inspect what the runtime enforced, not just trust a log line or a model summary."
   - q: "Does v3.1 change the public benchmark?"
-    a: "The public Agent Egress Bench corpus now has 197 logical cases across 18 categories: 149 block-expected attack cases, 47 false-positive controls, and one warn-class drift case. Pipelock publishes release-run results on the Gauntlet scoreboard."
+    a: "At the v3.1 release, the public Agent Egress Bench corpus had 197 logical cases across 18 categories: 149 block-expected attack cases, 47 false-positive controls, and one warn-class drift case. Gauntlet shows Pipelock's own runs by version."
   - q: "Is the evidence viewer paid?"
     a: "No. The evidence viewer is free. Enterprise adds the fleet dashboard and managed operator workflows; the verifier story stays inspectable."
 ---
@@ -47,13 +47,13 @@ The practical effect is simple: if evidence says it proves a boundary, the verif
 
 ## Public benchmark corpus refresh
 
-The current public Agent Egress Bench corpus has 197 logical cases across 18 categories:
+The v3.1 run used 197 logical cases across 18 categories:
 
 - 149 block-expected attack cases
 - 47 allow-expected false-positive controls
 - 1 warn-class drift case
 
-The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, MCP drift, and A2A scanning. Pipelock runs the corpus against production binaries before release and publishes the results on the [Gauntlet scoreboard](/gauntlet/results/).
+The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, MCP drift, and A2A scanning. We publish our own Pipelock runs in the [Gauntlet results history](/gauntlet/results/).
 
 The one warn-class case stays visible. That is the point of a public benchmark: no hidden category cleanup, no private spreadsheet, no "trust us" score.
 
