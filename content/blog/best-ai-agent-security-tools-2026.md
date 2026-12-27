@@ -13,7 +13,7 @@ tags:
 - pipelock
 blog_cat: comparisons
 disable_cta: true
-lastmod: '2026-12-28'
+lastmod: '2026-12-27'
 ---
 
 Your support agent needs to look up an order. Should it also be able to upload a customer list to the same service? A site allowlist alone can't tell those requests apart. A tool policy can refuse the upload. An egress proxy that can read the outgoing data can block sensitive fields it recognizes.

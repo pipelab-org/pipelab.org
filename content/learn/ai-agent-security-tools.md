@@ -11,7 +11,7 @@ tags:
 learn_cat: concepts
 level: ref
 disable_cta: true
-lastmod: '2026-12-28'
+lastmod: '2026-12-27'
 ---
 
 A coding agent needs to download a dependency. It doesn't need your whole home directory, the production key or permission to publish a package. A sandbox limits file access. An egress proxy controls outgoing traffic. A credential broker can keep a key outside the agent.
