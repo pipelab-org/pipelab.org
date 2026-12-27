@@ -9,6 +9,8 @@ tags: ["ai-security", "pipelock", "mythos", "owasp"]
 blog_cat: "industry"
 ---
 
+> Correction (2026-12-27): `pipelock claude setup` and `pipelock cursor install` add hooks. They don't route MCP traffic through the proxy, so [wrap each server](/learn/mcp-proxy/#integration-with-existing-mcp-servers) too. Start the posture report with `pipelock assess init`.
+
 ## The paper
 
 On April 13, 2026, the CSA CISO Community, SANS, and the OWASP GenAI Security Project published ["The AI Vulnerability Storm: Building a Mythos-Ready Security Program"](https://labs.cloudsecurityalliance.org/mythos-ciso/) (v0.4). The paper was authored by the CSA Chief Analyst, the SANS Chief of Research, and the CEO of Knostic. Contributing authors include the former CISA Director, the Google CISO, and the former NSA Cybersecurity Director. Many CISOs and other practitioners reviewed and edited it.

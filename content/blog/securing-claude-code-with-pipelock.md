@@ -12,6 +12,8 @@ blog_cat: "opsec"
 
 > Installation correction (2026-10-16): The `go install` command below doesn't install current Pipelock releases. Use the [current installation guide](/install/) for a release binary or a source build pinned to the release tag. The original post follows unchanged.
 
+> Correction (2026-12-27): The March update below points you to `pipelock claude setup` first. That command only adds hooks that check tool calls before they run. It doesn't scan what an MCP server sends back, so you still need to wrap your servers as this post shows. The [current steps](/learn/mcp-proxy/#integration-with-existing-mcp-servers) are in the MCP proxy guide.
+
 
 > **Update (March 2026):** Pipelock now supports one-command Claude Code setup with `pipelock claude setup`. This installs hooks that scan Bash, WebFetch, Write, Edit, and MCP tools automatically. [Start here](/learn/claude-code-hooks/) unless you specifically need manual MCP proxy wrapping. For the full runtime picture, see [Claude Code security](/learn/claude-code-security/).
 

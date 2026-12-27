@@ -7,7 +7,7 @@
     <h1>{{ .Title }}</h1>
     <div class="hero-buttons gauntlet-landing-actions">
       <a href="/gauntlet/results/" class="btn btn-primary">View the run history</a>
-      <a href="/gauntlet/submit/" class="btn btn-ghost">Publish your own result</a>
+      <a href="/gauntlet/submit/" class="btn btn-ghost">Publish a Pipelock result</a>
     </div>
   </header>
 
@@ -35,7 +35,7 @@
         <figcaption class="fx-exhibit-src">{{ partial "bench-provenance.html" . }}</figcaption>
       </figure>
       <div class="fx-exhibit-claims gauntlet-landing-claims">
-        <p>The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, and A2A scanning. The same corpus Pipelock tests itself against before every release.</p>
+        <p>The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, and A2A scanning. Check the corpus version listed for each Pipelock run. It can differ from the current version.</p>
         <p>This tests the security tool, not the agent. <a href="https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/gauntlet.md" target="_blank" rel="noopener noreferrer">View the scoring methodology.</a></p>
       </div>
     </div>

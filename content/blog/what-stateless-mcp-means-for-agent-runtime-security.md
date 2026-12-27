@@ -20,6 +20,8 @@ faq:
 blog_cat: "technical"
 ---
 
+> Update (2026-12-27): I wrote this in May, when the July 28 version of MCP was a release candidate. It's final now, and [sessions are gone](https://modelcontextprotocol.io/specification/2026-07-28/changelog). Pipelock v3.9.0 supports it. When session binding is on, its HTTP listener [ties those checks to the authenticated identity](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md#mcp-session-binding). Callers who share a bearer token share that state.
+
 I wanted to use AI agents in my plumbing business. Quotes, invoices, payroll, internal tooling. I figured the big platforms had a security layer for running agents on real business data or some hosted solution. But the sobering reality was there isn't. So I started building one.
 
 DSP and Den Delimarsky shipped the MCP 2026-07-28 release candidate yesterday. I read it that night. The session is gone and any request can hit any server. For a runtime mediator like Pipelock that's the kind of change you stop and reread.

@@ -11,6 +11,8 @@ blog_cat: "technical"
 
 > Installation note (2026-10-29): The install commands below are from when this post was written. Current install methods for every platform are in the [installation guide](/install/). The original post follows unchanged.
 
+> Correction (2026-12-27): `pipelock claude setup` adds hooks that check tool calls. It doesn't send Claude Code's web traffic through Pipelock. For that, start `pipelock run` and point `HTTPS_PROXY` at it. See [Claude Code security](/learn/claude-code-security/).
+
 If you have spent any time reading about AI security in the last two years, you have been told to add guardrails. Every model provider ships them. Every security vendor sells them. Every compliance checklist asks about them. The advice is so universal that most teams assume adding a guardrail is the answer.
 
 It is part of the answer. It is not the whole answer.

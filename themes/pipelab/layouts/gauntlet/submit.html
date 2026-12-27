@@ -1,14 +1,13 @@
 {{ define "main" }}
 {{ $turnstileKey := site.Params.turnstile_site_key | default "" }}
 <header class="page-header" data-hero="utility" data-fx="reveal">
-  <h1>Publish an Agent Egress Bench result</h1>
-  <p class="subtitle">Paste the JSON output from aeb-gauntlet to create a shareable results page.</p>
+  <h1>Publish a Pipelock benchmark result</h1>
+  <p class="subtitle">This form only accepts Pipelock runs, even for unlisted results. For other tools, <a href="https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md" target="_blank" rel="noopener noreferrer">publish your results independently</a>.</p>
 </header>
 <section class="page-content" data-fx="reveal live" style="max-width:700px;">
 
   <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;font-size:var(--fs-code);color:var(--text-muted);">
-    <p id="submit-instructions" style="margin:0;">Run Agent Egress Bench first, then paste the output JSON here:</p>
-    <pre data-command style="margin:.75rem 0 0;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2.5rem .75rem .75rem;font-size:var(--fs-caption);overflow-x:auto;"><code>./aeb-gauntlet --cases ../cases --profile your-profile.json --output results.json</code></pre>
+    <p id="submit-instructions" style="margin:0;">Paste the JSON summary from your Pipelock run. <a href="/gauntlet/">See how to run Agent Egress Bench.</a></p>
   </div>
 
   <div id="submit-form" data-fx="scan spotlight">

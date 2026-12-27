@@ -340,8 +340,8 @@ Founder LinkedIn: https://www.linkedin.com/in/joshwaldrep
 
 ### Gauntlet
 - URL: https://pipelab.org/gauntlet/
-- Title: {{ (site.GetPage "/gauntlet").Title }}: Public Gauntlet Results
-- Summary: Public benchmark surface publishing adversarial security test results against the production binary.
+- Title: {{ (site.GetPage "/gauntlet").Params.seotitle }}
+- Summary: Pipelock's own Agent Egress Bench results by version. Gauntlet does not rank products.
 
 ## Key reference pages
 

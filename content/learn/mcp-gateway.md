@@ -5,7 +5,7 @@ seoTitle: "Open Source MCP Gateway Options Compared"
 subtitle: "What an MCP gateway does, the open-source vs commercial split, MCP gateway vs MCP proxy, and how to evaluate them."
 description: "Compare open source and commercial MCP gateway options by routing, auth, and tool access control, and see which ones inspect tool calls for threats."
 date: 2026-04-11
-lastmod: 2026-11-14
+lastmod: 2026-12-27
 faq:
   - q: "What is an MCP gateway?"
     a: "An MCP gateway sits between AI agents and MCP (Model Context Protocol) servers, centralizing routing, authentication, access control, and policy. Some gateways also scan tool calls and responses for security threats like tool poisoning, credential leaks, and prompt injection. The term covers a range of products with different capabilities."
@@ -20,7 +20,7 @@ faq:
   - q: "What is the best open source MCP gateway?"
     a: "It depends on what you weigh most. agentgateway, a Linux Foundation project, documents JWT, API key and OAuth authentication, RBAC with a CEL policy engine, and OpenTelemetry. Lasso Security's open source gateway ships guardrail plugins for PII and secret masking. Obot bundles an MCP gateway with access controls, a server catalog, and request and response filters. Docker MCP Gateway ran MCP servers in containers, but Docker archived its repository on December 17, 2026. Pipelock can inspect traffic on the MCP path alongside a gateway."
   - q: "MCP gateway vs MCP proxy: which one do I need?"
-    a: "Both, in most production deployments. An MCP gateway is the right choice when you need to route, authenticate, and authorize agent traffic across multiple MCP servers (a routing problem). An MCP proxy is the right choice when you need to inspect what is actually inside the JSON-RPC payloads (a content problem). The two are complementary, not interchangeable. Routing gateways without content inspection can authorize a connection to a poisoned tool description; content-inspecting proxies without routing have to be configured per server. Combining them gives you one audit surface, two enforcement points, and no single failure mode where a bad payload slips through."
+    a: "Choose a gateway if you need one place to manage access to several servers. For a rule like “keep API keys out of ticket bodies,” check whether your gateway inspects tool arguments and can block a call. If it can, you may already have what you need. Otherwise, test a scanning proxy on that connection."
 learn_cat: mcp
 level: ref
 tags:
@@ -29,7 +29,7 @@ tags:
 ---
 An MCP gateway sits between your AI agent and the MCP servers it talks to. It is the one place where routing, authentication, access control, policy, and (depending on the product) content inspection come together. Some gateways only handle routing and auth. Others also scan tool calls and responses. The term covers a range of products with different depth.
 
-Without a gateway, your agent talks directly to MCP servers with no inspection. Tool descriptions can contain hidden instructions. Tool arguments can carry your API keys. Responses can inject new prompts into your agent's context. There is no log, no scan, no enforcement point, and no way to roll out a policy change without touching every agent.
+When an agent connects directly to several servers, check where each connection gets its access rules. A server may enforce its own rules. A proxy can inspect the messages on the connections you route through it.
 
 [Pipelock](/pipelock/) is the open-source agent firewall written for this layer. Pipelock can emit mediator-signed action receipts from outside the agent trust boundary when receipt signing is configured, scanning HTTP, MCP, and WebSocket egress and producing offline-verifiable evidence per decision.
 
@@ -41,7 +41,7 @@ MCP servers expose tools, resources, and prompts to AI agents. The agent calls `
 
 A gateway intercepts the entire conversation. It stands in front of one or more MCP servers, speaks MCP to the agent, speaks MCP (or something else) to the backends, and applies policy in between. The agent does not care that the gateway is there. The backend only sees requests that passed the gateway's checks.
 
-That chokepoint is the whole point. Without it, every agent talks to every server with its own ad-hoc configuration and its own blind spots. With a gateway, you get one config surface, one audit log, and one place to change policy.
+A gateway gives you one place to change access rules for the servers behind it. A direct connection can still miss those rules.
 
 ## The two definitions of MCP gateway
 
@@ -51,7 +51,7 @@ The MCP gateway space has a vocabulary problem. Two different categories of prod
 
 **Definition 2: Content inspection.** This is the security definition. The gateway reads the actual JSON-RPC payloads, looks at tool descriptions, tool arguments, and tool responses, and flags credential leaks, prompt injection, and [tool poisoning](/learn/mcp-tool-poisoning/). It cares about what is inside the message, not only who sent it. [Pipelock](/pipelock/), Lasso Security's open source gateway, and parts of Operant AI sit in this camp.
 
-Most production deployments need both. A routing gateway without content inspection will forward a tool description that hijacks your agent. A content inspector without routing leaves you wiring up auth, rate limits, and multi-server config by hand. The two are complements, not competitors.
+Routing and content inspection answer different questions. Some gateways do both. Check what yours sees before adding another service.
 
 ## How MCP gateways fit in the request path
 
@@ -106,18 +106,18 @@ The practical rule: assume a gateway does what its docs say, and nothing more. A
 
 ## MCP gateway vs MCP proxy vs MCP scanner
 
-Four categories overlap in this space and the industry has not settled on clean definitions. Here is how they differ in practice:
+Suppose your support agent can open a ticket. Can it put an API key in that ticket?
 
-| | Allowlist | MCP Gateway | MCP Proxy | MCP Scanner |
-|---|---|---|---|---|
-| Primary job | Domain / server allow or deny | Routing, auth, policy | Inline content inspection | Static analysis of MCP config |
-| Multi-server | N/A (filters any call) | Fronts many backends | Usually wraps one server | Analyzes definitions, not traffic |
-| Runs inline | Yes | Yes | Yes | No (pre-deploy or scheduled) |
-| Reads JSON-RPC payloads | No | Sometimes | Always | N/A |
-| Emits audit log | Yes | Yes | Yes | Report output |
-| Typical examples | Network firewall rules, egress filter | agentgateway, Runlayer, Docker MCP Gateway (archived) | Pipelock, Lasso open source, Promptfoo MCP proxy | Invariant Labs scanner, Cisco AI Defense |
+| Check | What to ask |
+|---|---|
+| Server allowlist | Can the agent reach the ticket server? |
+| Scanner | What did the scanner inspect when you approved the server? |
+| Gateway | Can this user call `create_ticket`? |
+| Tool argument inspection | Can a rule stop a key in the ticket body before the server receives it? |
 
-Treat these as layers, not alternatives. An allowlist tells you which servers are even reachable. A scanner checks the server definition before you deploy it. A gateway enforces auth and routing at runtime. A proxy inspects the payloads flowing through. Mature deployments use all four.
+One product can do several of these jobs. Check the rules you’ve turned on.
+
+Try it on a throwaway server that records calls and never sends tickets. Send an ordinary ticket, then repeat it with the harmless test value your secret scanner documents. Keep the same user and tool. If you set the rule to block, the server should receive only the first ticket. Check the policy log for the reason the second call stopped. If both tickets arrive, a warning in the log didn’t keep the test value out.
 
 ## Open source MCP gateway options
 
@@ -243,33 +243,11 @@ Run every option through every question. Use "not documented in public docs" whe
 
 ## MCP gateway and Pipelock together
 
-Pipelock is a scanning proxy, not a routing gateway. It focuses on content inspection: tool descriptions, tool arguments, and tool responses, scanned bidirectionally with 6-pass normalization against {{< stat key="dlp_patterns" >}} credential patterns, {{< stat key="response_patterns" >}} injection patterns, and 9 tool-specific poisoning checks. It wraps MCP servers with one command:
+A gateway can decide who gets to use a tool. If yours already checks the arguments and blocks the second ticket, you may have what you need.
 
-```bash
-pipelock mcp proxy --config pipelock.yaml -- npx @modelcontextprotocol/server-filesystem /tmp
-```
+To try Pipelock on Linux, [download the binary and verify your first signed receipt](/install/#binary). You’ll send a harmless request to example.com and check the record with your own public key.
 
-For HTTP-based MCP servers (SSE or Streamable HTTP):
-
-```bash
-pipelock mcp proxy --config pipelock.yaml --upstream http://localhost:3000/mcp
-```
-
-Pipelock is deliberately narrow. It does not try to be your routing layer, auth server, or service mesh. It does one job (read the payload, scan it, decide) and does that job in depth.
-
-That makes it a natural complement to a routing gateway. Put a routing gateway in front for auth, RBAC, and multi-server routing. Wrap each MCP server behind the gateway with a Pipelock scanning proxy. The gateway handles who is allowed to talk to what. Pipelock handles what is actually inside the messages.
-
-The typical combined setup:
-
-1. Agent talks to the routing gateway (JWT auth, tool RBAC, rate limiting, observability).
-2. Gateway forwards to the correct backend MCP server.
-3. Before hitting the server, the request passes through a Pipelock sidecar.
-4. Pipelock inspects the JSON-RPC payload in both directions.
-5. Pipelock forwards the clean request, or blocks and logs if something looks wrong.
-
-That covers both definitions of "MCP gateway" at once. The routing gateway gives you the infrastructure controls. Pipelock gives you the content controls. Together you get one audit surface, two complementary enforcement points, and no single place where a poisoned tool description slips through unseen.
-
-The [MCP security](/learn/mcp-security/) guide walks through the full threat model, and [the state of MCP security in 2026](/blog/state-of-mcp-security-2026/) covers what is shipping and what the gaps still look like.
+That checks the HTTP path. For MCP, [wrap one test server](/learn/mcp-proxy/#getting-started-with-an-mcp-proxy) and repeat the ticket test through your agent. Check which calls arrived. The web receipt only tells you about the web request.
 
 ## Further reading
 

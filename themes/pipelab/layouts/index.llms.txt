@@ -20,7 +20,7 @@
 - [About](https://pipelab.org/about/): Company origin and the relationship between PipeLab, Pipelock, and the gauntlet.
 - [Learn](https://pipelab.org/learn/): Setup guides and deep technical pages on MCP security.
 - [Compare](https://pipelab.org/compare/): Comparison hub for agent security categories and competing tools.
-- [Gauntlet](https://pipelab.org/gauntlet/): Public benchmark publishing Agent Egress Bench results against production binaries.
+- [Gauntlet](https://pipelab.org/gauntlet/): Pipelock's own Agent Egress Bench results by version. Gauntlet does not rank products.
 
 ## Key reference pages
 

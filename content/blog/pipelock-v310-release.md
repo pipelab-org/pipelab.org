@@ -3,7 +3,7 @@ title: "Pipelock v3.1: Operator Evidence Gets Teeth"
 linkTitle: "Pipelock v3.1 Release"
 seoTitle: "Pipelock v3.1: Operator Evidence"
 date: 2026-07-13
-lastmod: 2026-08-02
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "Pipelock v3.1 turns runtime enforcement into operator evidence: an enterprise dashboard, a free evidence viewer, stricter receipt verification, SIEM/fleet readiness, and a refreshed public Agent Egress Bench corpus."
 description: "Pipelock v3.1 adds an operator dashboard, free evidence viewer, strict receipt verification, SIEM/fleet readiness, and public benchmark-corpus updates."
@@ -17,12 +17,14 @@ faq:
   - q: "What is the headline change in Pipelock v3.1?"
     a: "Pipelock v3.1 is the operator-evidence release. It adds the dashboard and evidence surfaces needed to inspect what the runtime enforced, not just trust a log line or a model summary."
   - q: "Does v3.1 change the public benchmark?"
-    a: "The public Agent Egress Bench corpus now has 197 logical cases across 18 categories: 149 block-expected attack cases, 47 false-positive controls, and one warn-class drift case. Pipelock publishes release-run results on the Gauntlet scoreboard."
+    a: "At the v3.1 release, the public Agent Egress Bench corpus had 197 logical cases across 18 categories: 149 block-expected attack cases, 47 false-positive controls, and one warn-class drift case. Gauntlet shows Pipelock's own runs by version."
   - q: "Is the evidence viewer paid?"
     a: "No. The evidence viewer is free. Enterprise adds the fleet dashboard and managed operator workflows; the verifier story stays inspectable."
 ---
 
 > Installation correction (2026-10-16): The `go install` command below doesn't install current Pipelock releases. Use the [current installation guide](/install/) for a release binary or a source build pinned to the release tag. The original post follows unchanged.
+
+> Correction (2026-12-27): The 197 cases below were the public corpus at the v3.1 release. The [Gauntlet run history](/gauntlet/results/) shows our own Pipelock results. It doesn't rank products or certify them. Check the version and cases listed for each run.
 
 
 v3.1 is the release where Pipelock stops sounding like a proxy and starts looking like an operator system.

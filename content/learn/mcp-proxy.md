@@ -5,7 +5,7 @@ seoTitle: "What Is an MCP Proxy? Traffic and Security"
 subtitle: "A scanning proxy between your agent and the MCP servers you wrap."
 description: "Learn how an MCP proxy works, what it inspects in tool calls and responses, and how it differs from an MCP gateway and other security layers."
 date: 2026-04-07
-lastmod: 2026-12-26
+lastmod: 2026-12-27
 faq:
   - q: "What is an MCP proxy?"
     a: "An MCP proxy sits between an AI agent and its MCP servers. It intercepts JSON-RPC messages in both directions: tool descriptions, tool call arguments, and tool responses. The proxy scans each message for credential leaks, prompt injection, and tool poisoning before forwarding it to the other side."
@@ -24,27 +24,50 @@ tags:
   - proxy
   - scanner
 ---
-An MCP proxy sits between your AI agent and its MCP servers. It intercepts every JSON-RPC message flowing in both directions, scanning tool descriptions, tool call arguments, and tool responses before they reach the agent or the server. The agent connects to the proxy. The proxy connects to the real MCP server. Everything flows through the scanning pipeline.
-
-If you need the category definition first, read [What Is MCP?](/learn/what-is-mcp/). This page assumes you already know the protocol and want the runtime control layer.
-
-This page is the canonical reference for what an MCP proxy is, how it differs from a gateway, what it scans, how it fits next to other MCP security layers, and which implementations exist in 2026.
-
-## v3.7 protocol and identity changes
-
-Successful initialize negotiation supplies later HTTP protocol headers. Empty successful acknowledgments are accepted, and clean eligible upstream `4xx` responses preserve their status and permitted headers. Unsafe, incomplete and `5xx` replies remain sanitized.
-
-Typed MCP JSON rejects noncanonical keys. Malformed JSON, invalid UTF-8 and duplicate keys refuse even with `mcp_input_scanning.on_parse_error: forward`; rejected responses don't update tracking state. Explicit code-loading child environment overrides now refuse too.
-
-For a local server with a changing port or token, [register and inspect its kernel-observed identity](/learn/verified-local-mcp-services/). Reviewed credential-request acknowledgments lift only the exact bound finding; they don't turn off other tool or response checks. Follow the [v3.7 upgrade guide](/learn/pipelock-v370-upgrade/) before using the new fields.
-
 ## What an MCP proxy is
 
-MCP, the Model Context Protocol, is the JSON-RPC-based standard agents use to talk to tool servers. Each MCP server exposes tools, resources, and prompts. The agent lists the tools, calls them by name with JSON arguments, and feeds the responses back into the model's context.
+An MCP proxy is a program that passes messages between an AI agent and an MCP server. The agent thinks it's talking to the server. The server thinks it's talking to the agent. The proxy sees everything they say to each other, so it can check a message or stop it.
 
-An MCP proxy is an intercepting layer in that conversation. It speaks MCP on both sides: on the client side it presents itself as a normal MCP server, on the server side a normal client. In between, it decodes every JSON-RPC frame and runs each field through a content scanner before forwarding. When the scanner flags a finding the proxy can block the call, rewrite the payload, warn in a log, or return an error.
+People use the name for three different things:
 
-This layer exists because MCP traffic carries risk in three places, not one. Tool descriptions can carry hidden instructions. Arguments the agent sends can carry leaked credentials. Responses coming back can carry injection payloads. A proxy that only looks at one direction misses two-thirds of the attack surface.
+| If you want to | You need | Example |
+|---|---|---|
+| Connect a client that speaks stdio to a server that speaks HTTP, or the other way round | A transport bridge | [mcp-proxy](https://github.com/sparfenyuk/mcp-proxy) |
+| Put many servers behind one address, with sign-on | An MCP gateway | [agentgateway](https://github.com/agentgateway/agentgateway) |
+| Check what the server tells your agent, and what your agent sends back | A scanning proxy | [Pipelock](/pipelock/), which I build |
+
+This page is about the third kind. For the second, read the [MCP gateway guide](/learn/mcp-gateway/).
+
+## Why put one in the middle
+
+An MCP server gets to write text that goes straight into your agent's context. It does that in tool descriptions, before you've used the tool once, and again in every answer. Your agent also sends it data, and that can include a key it shouldn't have.
+
+A scanning proxy checks all three: the descriptions, the answers, and what the agent sends. It can also notice when a tool's description changes after you approved it.
+
+## Try it on one server
+
+Say you have this entry under `mcpServers` in your MCP config.
+
+```json
+{ "filesystem": {
+  "command": "npx",
+  "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+} }
+```
+
+Change it to this, with full paths to Pipelock and its config:
+
+```json
+{ "filesystem": {
+  "command": "/usr/local/bin/pipelock",
+  "args": ["mcp", "proxy", "--config", "/home/you/pipelock.yaml", "--",
+           "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+} }
+```
+
+Restart your agent and use the tool as normal. To watch a poisoned tool get stopped, follow [Block a poisoned MCP tool](/learn/block-poisoned-mcp-tool/).
+
+It covers that one server. Wrap the others too, and remember that web requests your agent makes on its own don't go through an MCP proxy.
 
 ## MCP proxy vs MCP gateway
 
@@ -151,7 +174,7 @@ npx @modelcontextprotocol/server-filesystem /path/to/dir
 pipelock mcp proxy --config pipelock.yaml -- npx @modelcontextprotocol/server-filesystem /path/to/dir
 ```
 
-**HTTP upstream (SSE or Streamable HTTP).**
+**HTTP upstream (Streamable HTTP).**
 
 ```bash
 pipelock mcp proxy --config pipelock.yaml --upstream http://localhost:3000/mcp
@@ -231,7 +254,7 @@ For a fuller list of tools in each category see [MCP security tools](/learn/mcp-
 
 Several MCP proxies and proxy-adjacent tools exist in 2026. Different projects optimize for different things.
 
-**Pipelock MCP proxy.** Runtime content scanning on every MCP frame. Uses layered scanners: {{< stat key="dlp_patterns" >}} DLP patterns on arguments, {{< stat key="response_patterns" >}} injection patterns on responses, tool-specific poisoning checks on descriptions, and SHA-256 fingerprinting for rug-pull detection. Wraps stdio, HTTP/SSE, and Streamable HTTP. Open-source, Go, self-hosted (Apache-2.0 core; Enterprise features under ELv2). Also proxies HTTP, DNS, and WebSocket so it can sit as a single egress point for the whole agent.
+**Pipelock MCP proxy.** Runtime content scanning on every MCP frame. Uses layered scanners: {{< stat key="dlp_patterns" >}} DLP patterns on arguments, {{< stat key="response_patterns" >}} injection patterns on responses, tool-specific poisoning checks on descriptions, and SHA-256 fingerprinting for rug-pull detection. Wraps stdio servers and connects to Streamable HTTP servers with `--upstream`. Open-source, Go, self-hosted (Apache-2.0 core; Enterprise features under ELv2). Also proxies HTTP, DNS, and WebSocket so it can sit as a single egress point for the whole agent.
 
 **Cisco mcp-scanner.** Pre-deploy static scanner, not a runtime proxy. Pulls tool definitions from a server or config file and scans them with YARA rules plus an optional LLM judge. Useful in CI to catch obviously bad servers before deploy. Does not see runtime traffic. Complementary to a proxy.
 
@@ -279,6 +302,14 @@ pipelock discover
 ```
 
 Inspect the status and its explanation for each entry. Discovery reports a wrapper it can identify as `unconfirmed` and exits 1. It only reads files, so it can't confirm what the client launched. It skips Claude Code project `.mcp.json`, Cursor project `.cursor/mcp.json`, and VS Code workspace `.vscode/mcp.json`. An empty inventory can exit 0. Check the effective server config in the client and confirm the running server was launched through `pipelock mcp proxy`. A harmless tool call can check that the server works after the change.
+
+## Protocol details since v3.7 {#v37-protocol-and-identity-changes}
+
+Successful initialize negotiation supplies later HTTP protocol headers. Empty successful acknowledgments are accepted, and clean eligible upstream `4xx` responses preserve their status and permitted headers. Unsafe, incomplete and `5xx` replies remain sanitized.
+
+Typed MCP JSON rejects noncanonical keys. Malformed JSON, invalid UTF-8 and duplicate keys refuse even with `mcp_input_scanning.on_parse_error: forward`; rejected responses don't update tracking state. Explicit code-loading child environment overrides now refuse too.
+
+For a local server with a changing port or token, [register and inspect its kernel-observed identity](/learn/verified-local-mcp-services/). Reviewed credential-request acknowledgments lift only the exact bound finding; they don't turn off other tool or response checks. Follow the [v3.7 upgrade guide](/learn/pipelock-v370-upgrade/) before using the new fields.
 
 ## Common MCP proxy pitfalls
 

@@ -2,10 +2,10 @@
 title: "I published my benchmark scores. Your turn."
 linkTitle: "Pipelock Benchmark Scores"
 date: 2026-04-06
-lastmod: 2026-08-02
+lastmod: 2026-12-27
 author: "Josh Waldrep"
-summary: "Every score published. Pipelock runs the gauntlet before every release and posts the results for anyone to inspect."
-description: "Pipelock runs agent-egress-bench before every release and publishes the scores. The gauntlet is open to any security tool. Submit your results."
+summary: "I published Pipelock's own Agent Egress Bench results, including the cases it missed. Here's how to read the scores and check what each run covered."
+description: "See which cases Pipelock missed in its April Agent Egress Bench run, how we calculated the scores and what to check when comparing two runs."
 tags: ["ai-security", "benchmark", "pipelock", "agent-firewall"]
 blog_cat: "releases"
 updates:
@@ -13,6 +13,8 @@ updates:
     note: "The corpus has grown to 213 logical cases across 18 categories since this was written."
     link: /gauntlet/
 ---
+
+> Correction (2026-12-27): The April scores below come from our own Pipelock v2.1.2 run on 151 cases. The 197-case breakdown is from July. [Gauntlet](/gauntlet/results/) now shows Pipelock run history only. It doesn't rank products or accept results for other tools. If you test another tool, skip the submission steps below and [publish your results independently](https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md). Compare the case lists, settings and scoring methods before comparing scores.
 
 The Pipelock benchmark is public. Back in March I released [agent-egress-bench](/blog/agent-egress-bench-benchmark-corpus/), a test corpus for evaluating security tools that sit between AI agents and the network. 72 cases at the time. The idea was simple: if your tool claims to catch credential exfiltration, prove it against a shared set of attacks.
 
