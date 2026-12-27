@@ -24,6 +24,8 @@ faq:
 
 > Installation correction (2026-10-16): The `go install` command below doesn't install current Pipelock releases. Use the [current installation guide](/install/) for a release binary or a source build pinned to the release tag. The original post follows unchanged.
 
+> Correction (2026-12-27): The 197 cases below were the public corpus at the v3.1 release. The [Gauntlet run history](/gauntlet/results/) shows our own Pipelock results. It doesn't rank products or certify them. Check the version and cases listed for each run.
+
 
 v3.1 is the release where Pipelock stops sounding like a proxy and starts looking like an operator system.
 
@@ -47,13 +49,13 @@ The practical effect is simple: if evidence says it proves a boundary, the verif
 
 ## Public benchmark corpus refresh
 
-The v3.1 run used 197 logical cases across 18 categories:
+The current public Agent Egress Bench corpus has 197 logical cases across 18 categories:
 
 - 149 block-expected attack cases
 - 47 allow-expected false-positive controls
 - 1 warn-class drift case
 
-The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, MCP drift, and A2A scanning. We publish our own Pipelock runs in the [Gauntlet results history](/gauntlet/results/).
+The corpus covers DLP evasion, prompt injection, SSRF, tool poisoning, encoding chains, shell obfuscation, hostname exfiltration, WebSocket DLP, MCP drift, and A2A scanning. Pipelock runs the corpus against production binaries before release and publishes the results on the [Gauntlet scoreboard](/gauntlet/results/).
 
 The one warn-class case stays visible. That is the point of a public benchmark: no hidden category cleanup, no private spreadsheet, no "trust us" score.
 

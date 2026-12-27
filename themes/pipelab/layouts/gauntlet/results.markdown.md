@@ -13,4 +13,4 @@ Description: {{ . }}
 With JavaScript, the results page lists failed cases and category scores from the published record.
 
 - [About the benchmark and how to run it](/gauntlet/)
-- [Publish your own result](/gauntlet/submit/)
+- [Publish a Pipelock result](/gauntlet/submit/)

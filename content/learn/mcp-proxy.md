@@ -254,7 +254,7 @@ For a fuller list of tools in each category see [MCP security tools](/learn/mcp-
 
 Several MCP proxies and proxy-adjacent tools exist in 2026. Different projects optimize for different things.
 
-**Pipelock MCP proxy.** Runtime content scanning on every MCP frame. Uses layered scanners: {{< stat key="dlp_patterns" >}} DLP patterns on arguments, {{< stat key="response_patterns" >}} injection patterns on responses, tool-specific poisoning checks on descriptions, and SHA-256 fingerprinting for rug-pull detection. Wraps stdio, HTTP/SSE, and Streamable HTTP. Open-source, Go, self-hosted (Apache-2.0 core; Enterprise features under ELv2). Also proxies HTTP, DNS, and WebSocket so it can sit as a single egress point for the whole agent.
+**Pipelock MCP proxy.** Runtime content scanning on every MCP frame. Uses layered scanners: {{< stat key="dlp_patterns" >}} DLP patterns on arguments, {{< stat key="response_patterns" >}} injection patterns on responses, tool-specific poisoning checks on descriptions, and SHA-256 fingerprinting for rug-pull detection. Wraps stdio servers and connects to Streamable HTTP servers with `--upstream`. Open-source, Go, self-hosted (Apache-2.0 core; Enterprise features under ELv2). Also proxies HTTP, DNS, and WebSocket so it can sit as a single egress point for the whole agent.
 
 **Cisco mcp-scanner.** Pre-deploy static scanner, not a runtime proxy. Pulls tool definitions from a server or config file and scans them with YARA rules plus an optional LLM judge. Useful in CI to catch obviously bad servers before deploy. Does not see runtime traffic. Complementary to a proxy.
 

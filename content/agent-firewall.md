@@ -6,7 +6,7 @@ subtitle: "An agent firewall inspects the traffic you route through it. In two r
 description: "An agent firewall inspects AI agent HTTP, WebSocket, and MCP traffic, including wrapped stdio servers, to block leaks and injection."
 layout: "agent-firewall"
 date: 2026-11-14
-lastmod: 2026-12-26
+lastmod: 2026-12-27
 cta_copy: "Install Pipelock in front of your first agent."
 cta_primary_label: "Install Pipelock"
 cta_primary_href: "/install/"
@@ -298,7 +298,7 @@ To see what your agent traffic looks like before enforcing, run `pipelock audit 
 - [BrowserGate and AI agent fingerprinting](/blog/linkedin-browsergate-agent-fingerprinting/): why agent egress traffic looks different to defenders and what to do about it
 - [The first AI agent espionage campaign](/blog/first-ai-agent-espionage-campaign/): GTG-1002 breakdown
 - [Securing Claude Code with Pipelock](/blog/securing-claude-code-with-pipelock/): practical setup walkthrough
-- [Pipelock benchmark scores](/gauntlet/results/): public Agent Egress Bench results, every score published per release
+- [Pipelock benchmark scores](/gauntlet/results/): our own Agent Egress Bench runs by Pipelock version
 - [The v0.2 roadmap](/blog/pipelock-v02-roadmap/): the original Pipelock direction from early 2026, with notes on what shipped
 
 **External references:**

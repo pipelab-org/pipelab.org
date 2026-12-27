@@ -1,6 +1,6 @@
 ---
-title: "Publish an Agent Egress Bench Result"
-description: "Publish an Agent Egress Bench result. Paste the JSON output from aeb-gauntlet to create a shareable, self-reported results page."
-lastmod: 2026-08-05
+title: "Publish a Pipelock Benchmark Result"
+description: "Share a Pipelock run from Agent Egress Bench by pasting the JSON result. For other tools, follow the guide to publish your results independently."
+lastmod: 2026-12-27
 layout: "submit"
 ---

@@ -91,8 +91,8 @@
         <div class="gl-facts" data-fx="reveal">
           <div class="gl-fact">
             <span class="gl-fact-value" id="gl-count">—</span>
-            <span class="gl-fact-label">Tools shown</span>
-            <small>self-published results</small>
+            <span class="gl-fact-label">Tool count</span>
+            <small>Pipelock only</small>
           </div>
           <div class="gl-fact">
             <span class="gl-fact-value" data-fx="count">{{ $stats.bench_cases }}</span>
@@ -148,9 +148,9 @@
             <span class="showpiece-chapter-kicker">03 · Run history</span>
             <h2 id="gl-history-h" data-fx="decrypt">Published run history</h2>
           </div>
-          <a href="/gauntlet/submit/" class="btn btn-ghost btn-sm">Publish your own result</a>
+          <a href="/gauntlet/submit/" class="btn btn-ghost btn-sm">Publish a Pipelock result</a>
         </div>
-        <p class="gr-chapter-sub">Every entry is a self-run, self-reported claim, and the entries published by Pipelock are first-party evidence about Pipelock. This is not a ranking and no entry carries a mark awarded by the maintainer. The latest claimed result for each tool name within the newest 50 entries appears here, with earlier entries available in its history.</p>
+        <p class="gr-chapter-sub">Every entry is a self-run, self-reported claim, and the entries published by Pipelock are first-party evidence about Pipelock. This is not a ranking and no entry carries a mark awarded by the maintainer. Open the history to see earlier Pipelock runs.</p>
 
         <div id="results-list-loading" class="results-state">
           <div class="results-spinner"></div>
@@ -172,9 +172,9 @@
         <div class="showpiece-final gr-final" data-fx="reveal spotlight">
           <p class="gr-final-eyebrow">Run it yourself</p>
           <h2 data-fx="decrypt">Publish your own benchmark result</h2>
-          <p>Run <a href="https://github.com/pipelab-org/agent-egress-bench" target="_blank" rel="noopener noreferrer">Agent Egress Bench</a> against your own security tool, then publish and own the result yourself. You need no approval to publish one, including a result that reflects badly on Pipelock.</p>
+          <p>Run <a href="https://github.com/pipelab-org/agent-egress-bench" target="_blank" rel="noopener noreferrer">Agent Egress Bench</a> against your own security tool, then publish the result on your own site. You need no approval to publish one, including a result that reflects badly on Pipelock.</p>
           <div class="gr-final-actions">
-            <a href="/gauntlet/submit/" class="btn btn-primary">Publish a result</a>
+            <a href="/gauntlet/submit/" class="btn btn-primary">Publish a Pipelock result</a>
             <a href="https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Results-use policy</a>
           </div>
         </div>
@@ -306,9 +306,9 @@
         <div class="showpiece-final gr-final" data-fx="reveal">
           <p class="gr-final-eyebrow">Run it yourself</p>
           <h2 data-fx="decrypt">Publish your own benchmark result</h2>
-          <p>You need no approval to publish a result, including one that reflects badly on Pipelock. Run the public corpus against your own tool and own the number.</p>
+          <p>You need no approval to publish a result, including one that reflects badly on Pipelock. For other tools, publish the results on your own site.</p>
           <div class="gr-final-actions">
-            <a href="/gauntlet/submit/" class="btn btn-primary">Publish a result</a>
+            <a href="/gauntlet/submit/" class="btn btn-primary">Publish a Pipelock result</a>
             <a href="/gauntlet/" class="btn btn-ghost">How to run the benchmark</a>
             <a href="/install/" class="btn btn-ghost">Install Pipelock</a>
           </div>

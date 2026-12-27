@@ -4,26 +4,25 @@ linkTitle: "Pipelock Benchmark Scores"
 date: 2026-04-06
 lastmod: 2026-12-27
 author: "Josh Waldrep"
-summary: "I published Pipelock's own Agent Egress Bench results, including the cases it missed. Here's how to read the scores and publish a run."
-description: "Read Pipelock's self-run Agent Egress Bench results, see which cases it missed, and learn how to publish your own test with the same method."
+summary: "I published Pipelock's own Agent Egress Bench results, including the cases it missed. Here's how to read the scores and check what each run covered."
+description: "See which cases Pipelock missed in its April Agent Egress Bench run, how we calculated the scores and what to check when comparing two runs."
 tags: ["ai-security", "benchmark", "pipelock", "agent-firewall"]
 blog_cat: "releases"
 updates:
-  - date: 2026-12-27
-    note: "The April scores below come from our own Pipelock v2.1.2 run. Gauntlet tracks runs by version. It does not rank products or certify results."
-    link: /gauntlet/results/
   - date: 2026-08-02
     note: "The corpus has grown to 213 logical cases across 18 categories since this was written."
     link: /gauntlet/
 ---
 
+> Correction (2026-12-27): The April scores below come from our own Pipelock v2.1.2 run on 151 cases. The 197-case breakdown is from July. [Gauntlet](/gauntlet/results/) now shows Pipelock run history only. It doesn't rank products or accept results for other tools. If you test another tool, skip the submission steps below and [publish your results independently](https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md). Compare the case lists, settings and scoring methods before comparing scores.
+
 The Pipelock benchmark is public. Back in March I released [agent-egress-bench](/blog/agent-egress-bench-benchmark-corpus/), a test corpus for evaluating security tools that sit between AI agents and the network. 72 cases at the time. The idea was simple: if your tool claims to catch credential exfiltration, prove it against a shared set of attacks.
 
-The April run used 151 cases. By July, the [v3.1 run](/blog/pipelock-v310-release/) used 197 logical cases across 18 categories.
+That corpus has grown to 197 logical cases across 18 categories. And now there's a public scoreboard.
 
 ## The gauntlet
 
-[Gauntlet](/gauntlet/) shows Pipelock's own runs. We build Pipelock and maintain Agent Egress Bench. Other teams can [submit their own runs](/gauntlet/submit/). Publishing a score there doesn't mean an independent lab ran the test.
+[pipelab.org/gauntlet](/gauntlet/) shows benchmark results for any tool that runs the test suite and submits scores. Right now that's just Pipelock, because nobody else has submitted yet. That's the point of writing this.
 
 The scores break down into four metrics per category:
 
@@ -33,11 +32,11 @@ The scores break down into four metrics per category:
 
 **Detection** and **evidence** measure whether the tool identified what kind of attack it stopped and whether it produced structured proof. A tool can block an attack without knowing which scanner caught it, and without producing a machine-readable finding. Containment alone is table stakes. Detection and evidence are what make the block auditable.
 
-## What the corpus covered {#whats-in-the-current-corpus}
+## What's in the current corpus
 
 The corpus covers the attack surface between an AI agent and the network. Not model behavior. Not prompt quality. The wire.
 
-URL DLP, request body DLP, header DLP. Prompt injection in fetched content and in TLS-intercepted responses. MCP input scanning, tool poisoning, chain detection, MCP drift. A2A message scanning and Agent Card poisoning. WebSocket DLP. SSRF bypasses. Hostname exfiltration. Multi-layer encoding evasion. Shell obfuscation. Cryptocurrency and financial credential detection. The July split was 149 block-expected attack cases, 47 allow-expected false-positive controls, and one warn-class drift case.
+URL DLP, request body DLP, header DLP. Prompt injection in fetched content and in TLS-intercepted responses. MCP input scanning, tool poisoning, chain detection, MCP drift. A2A message scanning and Agent Card poisoning. WebSocket DLP. SSRF bypasses. Hostname exfiltration. Multi-layer encoding evasion. Shell obfuscation. Cryptocurrency and financial credential detection. The current split is 149 block-expected attack cases, 47 allow-expected false-positive controls, and one warn-class drift case.
 
 Each case is a self-contained JSON file with the payload, expected verdict, severity, and a machine-readable explanation of why. No vendor lock-in. The runner is a few hundred lines of Go with zero dependencies outside the standard library.
 
@@ -80,7 +79,7 @@ Every tool in this space says they stop credential leaks. Most of them show a de
 
 What happens when the key is base64-encoded in a POST body? When it's split across five requests? When it's hex-encoded inside a tool argument nested three levels deep in a JSON-RPC call? When the exfiltration path is a WebSocket frame fragment?
 
-Before comparing two scores, check the [method and scoring versions](https://github.com/pipelab-org/agent-egress-bench/blob/main/docs/RESULTS-USE.md), the tool configurations and which cases each run covered. Two tools can block every applicable case and still cover different traffic.
+Those are the cases that separate a real security tool from a demo. The gauntlet tests all of them against a shared corpus so you can compare apples to apples.
 
 If your tool is good, the scores will show it. If it's not, you'll know exactly which categories need work. Either way, the data is public.
 
