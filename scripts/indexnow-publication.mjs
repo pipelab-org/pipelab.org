@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { parse, serializeOuter } from "parse5";
 import { auditRobotsText, sitemapEntries } from "./crawl-surface-audit.mjs";
@@ -15,20 +15,36 @@ const host = "https://pipelab.org";
 const repo = "pipelab-org/pipelab.org";
 const read = file => readFileSync(file, "utf8");
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-const noIndex = html => readRobotsPolicy(html).directives.has("noindex");
+const noIndex = html => {
+  const directives = readRobotsPolicy(html).directives;
+  return directives.has("noindex") || directives.has("none");
+};
+const noIndexHeader = robots =>
+  (Array.isArray(robots) ? robots : [robots ?? ""]).some(value => /\b(?:noindex|none)\b/i.test(String(value)));
+const submitScript = fileURLToPath(new URL("./indexnow-submit.mjs", import.meta.url));
 
-async function get(url) {
-  const { stdout } = await promisify(execFile)("curl", [
-    "--silent", "--show-error", "--max-time", "15", "--max-filesize", "8388608",
-    "--no-location", "--write-out", "\n%{http_code} %{redirect_url}", url,
-  ], { maxBuffer: 9 * 1024 * 1024 });
-  const split = stdout.lastIndexOf("\n");
-  const [status, location] = stdout.slice(split + 1).split(" ");
-  return { status: Number(status), location, body: stdout.slice(0, split) };
+async function get(url, headers = []) {
+  const args = [
+    "-q", "--silent", "--show-error", "--max-time", "15", "--max-filesize", "8388608",
+    "--proto", "=https", "--no-location",
+    ...headers.flatMap(header => ["-H", header]),
+    "--write-out", "%{stderr}%{http_code} %{redirect_url}\n%{header_json}", url,
+  ];
+  const { stdout, stderr } = await promisify(execFile)("curl", args, { maxBuffer: 9 * 1024 * 1024 });
+  const split = stderr.indexOf("\n");
+  const statusLine = split < 0 ? stderr : stderr.slice(0, split);
+  const space = statusLine.indexOf(" ");
+  const status = Number(space < 0 ? statusLine : statusLine.slice(0, space));
+  const location = space < 0 ? "" : statusLine.slice(space + 1);
+  const parsedHeaders = split < 0 ? {} : JSON.parse(stderr.slice(split + 1));
+  return { status, location, robots: parsedHeaders["x-robots-tag"] ?? [], body: stdout };
 }
 
 async function actions(path) {
-  const result = await get("https://api.github.com/repos/" + repo + "/actions/" + path);
+  const result = await get("https://api.github.com/repos/" + repo + "/actions/" + path, [
+    "Accept: application/vnd.github+json",
+    "X-GitHub-Api-Version: 2022-11-28",
+  ]);
   if (result.status !== 200) throw new Error("Cannot read workflow history: " + result.status);
   return JSON.parse(result.body);
 }
@@ -38,15 +54,25 @@ async function actions(path) {
 // job, a superseded commit or a green unrelated job is not a checkpoint.
 export async function baseline(api = actions) {
   const { workflow_runs: runs } = await api("workflows/indexnow.yml/runs?branch=main&per_page=100");
-  for (const run of runs.sort((a, b) => b.run_number - a.run_number)) {
-    if (run.head_branch !== "main" || run.head_repository?.full_name !== repo ||
-        !["push", "workflow_dispatch"].includes(run.event)) continue;
+  if (!Array.isArray(runs)) throw new Error("Invalid workflow history");
+  const eligible = runs.filter(run =>
+    run?.head_branch === "main" && run.head_repository?.full_name === repo &&
+    ["push", "workflow_dispatch"].includes(run.event));
+  for (const run of eligible) {
+    if (!Number.isSafeInteger(run.id) || !Number.isSafeInteger(run.run_number) ||
+        !Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1 ||
+        !/^[a-f0-9]{40}$/.test(run.head_sha)) {
+      throw new Error("Invalid run");
+    }
+  }
+  for (const run of eligible.sort((a, b) => b.run_number - a.run_number)) {
     // Last confirmed production build and full-site submission before cutover.
     if (run.id === 52181382528 && run.head_sha === "6de9968792f62ba041d627634e515dc9fe417352") return run.head_sha;
-    if (!Number.isSafeInteger(run.id) || !/^[a-f0-9]{40}$/.test(run.head_sha)) throw new Error("Invalid run");
+    if (run.run_attempt === 1 && run.conclusion === "skipped") continue;
     for (let attempt = run.run_attempt; attempt > 0; attempt--) {
       if (attempt === run.run_attempt && run.status !== "completed") continue;
       const { jobs } = await api("runs/" + run.id + "/attempts/" + attempt + "/jobs");
+      if (!Array.isArray(jobs)) throw new Error("Invalid run jobs");
       if (jobs.some(job => job.steps?.some(step =>
         step.name === "Verify production and notify IndexNow" && step.conclusion === "success"))) {
         return run.head_sha;
@@ -69,16 +95,20 @@ function currentHead() {
 function fingerprint(html, url) {
   const tree = parse(html);
   const canonicals = [], metadata = [], bodies = [];
-  function visit(node) {
+  function visit(node, inHead = false) {
     const attr = name => node.attrs?.find(a => a.name === name)?.value;
     const tag = node.tagName;
-    if (tag === "link" && attr("rel") === "canonical") canonicals.push(attr("href"));
-    if (tag === "title" || (tag === "script" && attr("type") === "application/ld+json") ||
-        (tag === "meta" && (["description", "robots"].includes(attr("name")) ||
-          attr("property")?.startsWith("og:")))) metadata.push(serializeOuter(node));
+    if (inHead && tag === "link" && attr("rel")?.toLowerCase() === "canonical") canonicals.push(attr("href"));
+    if ((inHead && (tag === "title" ||
+        (tag === "meta" && (["description", "robots"].includes(attr("name")?.toLowerCase()) ||
+          attr("property")?.toLowerCase().startsWith("og:"))))) ||
+        (tag === "script" && attr("type")?.toLowerCase() === "application/ld+json")) {
+      metadata.push(serializeOuter(node));
+    }
     // Related-card dates/read times can change across the whole blog.
     if (tag === "p" && attr("class") === "blog-related-meta") node.childNodes = [];
-    node.childNodes?.forEach(visit);
+    const childInHead = inHead || tag === "head";
+    node.childNodes?.forEach(child => visit(child, childInHead));
     if (tag === "main") bodies.push(serializeOuter(node));
   }
   visit(tree);
@@ -115,9 +145,9 @@ export function changed(old, head) {
   }).sort();
 }
 
-function matches(head, url, { status, location, body }) {
+function matches(head, url, { status, location, body, robots }) {
   const expected = head.pages.get(url);
-  if (expected) return status === 200 && fingerprint(body, url) === expected.digest;
+  if (expected) return status === 200 && !noIndexHeader(robots) && fingerprint(body, url) === expected.digest;
   const path = url.slice(host.length);
   const redirect = head.redirects.map(line => line.trim().split(/\s+/)).find(([from]) => from === path);
   if (redirect) {
@@ -148,7 +178,7 @@ export async function verify(head, urls, request = get) {
 
 export async function publish(old, head, {
   check = currentHead, probe = verify, wait = sleep,
-  submit = urls => execFileSync(process.execPath, ["scripts/indexnow-submit.mjs", "-"],
+  submit = urls => execFileSync(process.execPath, [submitScript, "-"],
     { input: urls.join("\n"), stdio: ["pipe", "inherit", "inherit"] }),
 } = {}) {
   const urls = changed(old, head);

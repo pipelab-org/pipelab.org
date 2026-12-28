@@ -44,13 +44,17 @@ test("compare editorial changes, not shared navigation, order or related dates",
   assert.deepEqual(changed(head, head), []);
   assert.throws(() => fixture(t, [["a", "a"], ["a", "again"]]), /duplicate/);
   assert.throws(() => fixture(t, [["a", "a", "", '<meta name="robots" content="noindex">']]), /indexable/);
+  assert.throws(() => fixture(t, [["a", "a", "", '<meta name="robots" content="none">']]), /indexable/);
+  const navSvgOld = fixture(t, [["a", "same", "<svg><title>v1</title></svg>"]]);
+  const navSvgNew = fixture(t, [["a", "same", "<svg><title>v2</title></svg>"]]);
+  assert.deepEqual(changed(navSvgOld, navSvgNew), []);
 });
 
 test("a verified attempt survives a retry, skipped jobs and intervening failed pushes", async () => {
   const run = id => ({ id, run_number: id, run_attempt: 1, event: "push", status: "completed",
     head_branch: "main", head_repository: { full_name: "pipelab-org/pipelab.org" }, head_sha: String(id).repeat(40) });
   const runs = [run(2), { ...run(3), head_branch: "topic" }, { ...run(4), run_attempt: 2, status: "in_progress" },
-    run(5), { ...run(6), status: "queued" }];
+    run(5), { ...run(6), status: "queued" }, { ...run(7), conclusion: "skipped" }];
   const history = async path => {
     if (path.startsWith("workflows/")) return { workflow_runs: runs };
     if (path === "runs/5/attempts/1/jobs") return { jobs: [{ steps: [] }] };
@@ -58,6 +62,12 @@ test("a verified attempt survives a retry, skipped jobs and intervening failed p
     return { jobs: [{ steps: [{ name: "Verify production and notify IndexNow", conclusion: "success" }] }] };
   };
   assert.equal(await baseline(history), run(4).head_sha);
+  await assert.rejects(baseline(async path => path.startsWith("workflows/")
+    ? { workflow_runs: [{ ...run(8), run_attempt: undefined }, run(4)] } : history(path)), { message: "Invalid run" });
+  await assert.rejects(baseline(async path => path.startsWith("workflows/")
+    ? { workflow_runs: [{ ...run(8), run_number: undefined }, run(4)] } : history(path)), { message: "Invalid run" });
+  await assert.rejects(baseline(async path => path.startsWith("workflows/")
+    ? { workflow_runs: [run(4)] } : {}), { message: "Invalid run jobs" });
   await assert.rejects(baseline(async () => ({ workflow_runs: [] })), /No verified/);
   await assert.rejects(baseline(async () => { throw Error("rate limit"); }), /rate limit/);
 });
@@ -75,6 +85,15 @@ test("no submission on incomplete propagation, wrong canonicals or a newer main"
   };
   await assert.rejects(publish(old, head, options), /stale/);
   await assert.rejects(verify(head, [url], live(head, { [url]: { status: 200, body: html(site, "new") } })), /canonical/);
+  await assert.rejects(verify(head, [url], live(head, {
+    [url]: { status: 200, body: '<html><head></head><body><link rel="canonical" href="' + url + '"><main>new</main></body></html>' },
+  })), /canonical/);
+  await assert.rejects(verify(head, [url], live(head, {
+    [url]: { status: 200, body: html(url, "new"), robots: ["nosnippet", "googlebot: noindex"] },
+  })), /Waiting for/);
+  await assert.rejects(verify(head, [url], live(head, {
+    [url]: { status: 200, body: html(url, "new"), robots: ["none"] },
+  })), /Waiting for/);
   await assert.rejects(verify(head, [], async () => ({ status: 200, body: "stale" })), /sitemap/);
   await publish(head, head, options);
   let checks = 0;

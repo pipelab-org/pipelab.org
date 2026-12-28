@@ -41,7 +41,7 @@ if (!urlSource || extraArgs.length > 0) {
 }
 
 if (!existsSync(KEY_PATH)) {
-  fail(`host key file not found at ${KEY_PATH}`);
+  fail("host key file not found");
 }
 
 const keyFromFile = readFileSync(KEY_PATH, "utf8").trim();
