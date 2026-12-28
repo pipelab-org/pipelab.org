@@ -2,6 +2,7 @@
 title: "Claude Mythos Can Find Zero-Days. What Happens When Your Coding Agent Can Too?"
 linkTitle: "Claude Mythos: Agent Security Risk"
 date: 2026-04-08
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "Anthropic's Mythos model finds zero-day vulnerabilities autonomously. That same capability, running inside a coding agent with your credentials, is a different kind of threat."
 description: "Claude Mythos finds zero-days in code. When that capability runs inside a coding agent with your API keys, egress inspection is essential."

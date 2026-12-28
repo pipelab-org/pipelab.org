@@ -2,7 +2,7 @@
 title: "Wrapping Claude Code MCP Servers with Pipelock"
 linkTitle: "Wrapping Claude Code MCP"
 date: 2026-02-10
-lastmod: 2026-06-13
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "Claude Code has shell access, API keys, and MCP servers feeding directly into its context window. Here's what can go wrong and how to lock it down."
 description: "Wrap Claude Code's MCP servers through Pipelock to scan responses for prompt injection and tool poisoning before they reach the context window."

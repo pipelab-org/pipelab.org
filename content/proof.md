@@ -4,7 +4,7 @@ linkTitle: "AI Security Proof, Validation, and Evidence"
 description: "AI security validation in three layers. Agent Egress Bench tests scanners, Pipelock Rules governs detection, Assess generates signed evidence bundles."
 headline: "Detection claims need receipts."
 headline_accent: "Three components turn claims into evidence."
-lastmod: 2026-08-08
+lastmod: 2026-12-27
 disable_cta: true
 type: proof
 ---

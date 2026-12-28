@@ -102,7 +102,7 @@ print(json.dumps(entries))
 
 const lastmodFormat = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.(\d+))?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
 
-export function auditSitemapXml(xmlText, nowUtc = new Date()) {
+export function sitemapEntries(xmlText, nowUtc = new Date()) {
   const parsed = spawnSync("python3", ["-I", "-c", readSitemapEntries], {
     input: xmlText,
     encoding: "utf8",
@@ -110,14 +110,15 @@ export function auditSitemapXml(xmlText, nowUtc = new Date()) {
   });
   if (parsed.error || parsed.status !== 0) {
     const detail = parsed.error?.message || parsed.stderr?.trim() || "XML parser exited unexpectedly";
-    return [`sitemap.xml: ${detail}`];
+    throw new Error(`sitemap.xml: ${detail}`);
   }
 
   const issues = [];
   const now = nowUtc.getTime();
-  if (!Number.isFinite(now)) return ["sitemap.xml: invalid audit clock"];
+  if (!Number.isFinite(now)) throw new Error("sitemap.xml: invalid audit clock");
 
-  for (const [loc, dates] of JSON.parse(parsed.stdout)) {
+  const entries = JSON.parse(parsed.stdout);
+  for (const [loc, dates] of entries) {
     if (!loc) issues.push("sitemap.xml: <url> entry needs one nonempty <loc>");
     const label = loc || "(unknown location)";
     if (dates.length > 1) issues.push(`sitemap.xml: ${label} has multiple lastmod elements`);
@@ -133,7 +134,17 @@ export function auditSitemapXml(xmlText, nowUtc = new Date()) {
       }
     }
   }
-  return issues;
+  if (issues.length) throw new Error(issues.join("\n"));
+  return entries;
+}
+
+export function auditSitemapXml(xmlText, nowUtc = new Date()) {
+  try {
+    sitemapEntries(xmlText, nowUtc);
+    return [];
+  } catch (error) {
+    return error.message.split("\n");
+  }
 }
 
 export function auditCrawlSurface(publicDir, nowUtc = new Date()) {
