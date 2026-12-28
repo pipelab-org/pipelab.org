@@ -10,12 +10,20 @@ permissions:
 
 jobs:
   submit:
+    if: github.repository == 'pipelab-org/pipelab.org' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    env:
-      INDEXNOW_KEY: bd2aa46ad5df4155a5f847081c21637f
-      INDEXNOW_KEY_LOCATION: https://pipelab.org/bd2aa46ad5df4155a5f847081c21637f.txt
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
       - id: hugo-version
         name: Read authoritative Hugo version
         run: echo "version=$(tr -d '\n' < .hugo-version)" >> "$GITHUB_OUTPUT"
@@ -23,48 +31,20 @@ jobs:
         with:
           hugo-version: ${{ steps.hugo-version.outputs.version }}
           extended: true
-      - run: hugo --gc --minify
-      - name: Build IndexNow payload from sitemap
+      - name: Render last verified and current main with the same Hugo
+        shell: bash
         run: |
-          # Hugo with --minify emits sitemap.xml on a single line, so the
-          # previous line-oriented sed regex matched zero URLs. grep -o
-          # captures each <loc>...</loc> pair independently, then sed strips
-          # the tags. No untrusted input is interpolated here.
-          grep -oE '<loc>[^<]+</loc>' public/sitemap.xml \
-            | sed -e 's|<loc>||' -e 's|</loc>||' > urls.txt
-          url_count=$(wc -l < urls.txt | tr -d ' ')
-          if [ "$url_count" -eq 0 ]; then
-            echo "No URLs found in public/sitemap.xml"
-            exit 1
-          fi
-          # Build the JSON URL array with jq -R (raw input, one string per line)
-          # and -s (slurp into array). Skip any empty trailing line.
-          jq -R . urls.txt | jq -sc 'map(select(length > 0))' > urls.json
-          jq -n \
-            --arg host "pipelab.org" \
-            --arg key "$INDEXNOW_KEY" \
-            --arg keyLocation "$INDEXNOW_KEY_LOCATION" \
-            --argjson urlList "$(cat urls.json)" \
-            '{host: $host, key: $key, keyLocation: $keyLocation, urlList: $urlList}' > payload.json
-      - name: Submit sitemap URLs to IndexNow
-        run: |
-          # IndexNow accepts a submission with 200 or 202. Any other status,
-          # including a redirect, means the URLs were not accepted, so the
-          # job fails instead of reporting success. This matches the
-          # 200/202 rule in scripts/indexnow-submit.mjs.
-          status=$(curl --silent --show-error \
-            --max-time 60 \
-            --output indexnow-response.txt \
-            --write-out '%{http_code}' \
-            --request POST \
-            --url https://api.indexnow.org/IndexNow \
-            --header 'Content-Type: application/json; charset=utf-8' \
-            --data @payload.json)
-          echo "IndexNow responded with HTTP $status"
-          case "$status" in
-            200|202) ;;
-            *)
-              cat indexnow-response.txt
-              exit 1
-              ;;
-          esac
+          base=$(node scripts/indexnow-publication.mjs base)
+          for ref in "$base" "$GITHUB_SHA"; do
+            out="$RUNNER_TEMP/site-$ref"
+            if [[ ! -d "$out" ]]; then
+              mkdir "$out"
+              git archive "$ref" | tar -x -C "$out"
+              hugo --source "$out" --gc --minify
+            fi
+          done
+          echo "BASE_SITE=$RUNNER_TEMP/site-$base/public" >> "$GITHUB_ENV"
+      # The successful step is also the checkpoint for the next push.
+      # Recovery after a stale deployment: run this workflow on main.
+      - name: Verify production and notify IndexNow
+        run: node scripts/indexnow-publication.mjs notify "$BASE_SITE" "$RUNNER_TEMP/site-$GITHUB_SHA/public"

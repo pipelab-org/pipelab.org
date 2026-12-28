@@ -2,6 +2,7 @@
 title: "What CSA, SANS, and OWASP Just Told Every CISO About Runtime Agent Security"
 linkTitle: "Mythos-Ready Runtime Controls"
 date: 2026-04-13
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "A joint briefing from CSA, SANS, and OWASP lays out 11 priority actions for the post-Mythos threat environment. Four of them describe runtime agent controls in detail but name zero tools. Here is what they are asking for."
 description: "CSA, SANS, and OWASP published a Mythos-Ready playbook. Four priority actions call for egress filtering and machine-speed containment."

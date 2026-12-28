@@ -2,6 +2,7 @@
 title: "Why AI Guardrails Aren't Enough for Agent Security"
 linkTitle: "AI Guardrails Aren't Enough"
 date: 2026-04-12
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "AI guardrails classify prompts and completions at the model layer. They miss everything that happens in HTTP, MCP, and tool responses. Here's what else you need."
 description: "AI guardrails classify prompts and completions. They miss HTTP exfiltration, MCP tool poisoning, and network-layer attacks. What to add alongside."

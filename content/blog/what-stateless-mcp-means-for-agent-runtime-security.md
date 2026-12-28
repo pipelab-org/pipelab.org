@@ -2,6 +2,7 @@
 title: "What Stateless MCP Means for Agent Runtime Security"
 linkTitle: "Stateless MCP and Runtime Security"
 date: 2026-05-23
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "MCP 2026-07-28 deletes the session. Here's what that changes at the runtime layer, and why outside-the-agent mediation matters more under stateless."
 description: "MCP 2026-07-28 removes Mcp-Session-Id, the initialize handshake, and resumable streams. What stateless means for runtime agent security."

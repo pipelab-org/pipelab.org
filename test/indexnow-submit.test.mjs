@@ -10,21 +10,23 @@ const script = fileURLToPath(new URL("../scripts/indexnow-submit.mjs", import.me
 const fakeFetch = `data:text/javascript,${encodeURIComponent(`
   import { writeSync } from "node:fs";
   globalThis.fetch = async (url, init) => {
+    if (init?.redirect !== "error" || !init?.signal) throw Error("unbounded fetch");
     const call = { url, method: init?.method ?? "GET", urls: init?.body && JSON.parse(init.body).urlList };
     writeSync(1, "fetch " + JSON.stringify(call) + "\\n");
     return {
       ok: true,
-      status: 202,
+      status: Number(process.env.TEST_REPLY),
       text: async () => init ? "" : "<loc>https://pipelab.org/from-sitemap/</loc>",
     };
   };
 `)}`;
 
-function run(args, input = "") {
+function run(args, input = "", status = 202) {
   const result = spawnSync(process.execPath, ["--import", fakeFetch, script, ...args], {
     encoding: "utf8",
     input,
     timeout: 5_000,
+    env: { ...process.env, TEST_REPLY: String(status) },
   });
   assert.ifError(result.error);
   assert.equal(result.signal, null);
@@ -80,5 +82,20 @@ test("empty and invalid stdin fail without fetching", () => {
     assert.deepEqual(result.calls, []);
     assert.equal(result.status, 1);
     assert.match(result.stderr, message);
+  }
+});
+
+test("one deduplicated POST, only 200 and 202 are receipts", () => {
+  const page = "https://pipelab.org/learn/";
+  for (const code of [200, 202, 301, 403, 429, 500]) {
+    const result = run(["-"], page + "\n" + page, code);
+    assert.equal(result.status, [200, 202].includes(code) ? 0 : 1);
+    assert.deepEqual(result.calls.map(call => call.urls), [[page]]);
+    if (code === 202) assert.match(result.stdout, /key validation pending/);
+  }
+  for (const bad of [page + "?q=a", page + "#fragment", "https://other.example/", "https://user@pipelab.org/"]) {
+    const result = run(["-"], page + "\n" + bad);
+    assert.equal(result.status, 1);
+    assert.deepEqual(result.calls, []);
   }
 });

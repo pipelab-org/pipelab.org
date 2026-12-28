@@ -2,11 +2,8 @@
 // indexnow-submit.mjs
 //
 // Submit URLs to the IndexNow API (Bing, Yandex, Seznam, Naver, Yep).
-// Cloudflare also auto-submits via its IndexNow integration when enabled,
-// but this script gives us an ad-hoc path for: (a) audits that flag a list
-// of pages needing re-crawl, (b) manual submission after a content push,
-// (c) one-off submission of pages the search engines have not yet picked
-// up.
+// The main workflow calls this after it verifies changed pages on production.
+// Explicit URL files remain available for one-off submissions.
 //
 // IndexNow spec: https://www.indexnow.org/documentation
 //
@@ -31,7 +28,7 @@ const KEY = "bd2aa46ad5df4155a5f847081c21637f";
 const KEY_PATH = path.join(repoRoot, "static", `${KEY}.txt`);
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 const ENDPOINT = "https://api.indexnow.org/indexnow";
-const BATCH_SIZE = 1000; // IndexNow caps each request at 10000 URLs; we batch smaller.
+const BATCH_SIZE = 10000; // IndexNow limit per request.
 
 function fail(msg, code = 1) {
   console.error(`indexnow-submit: ${msg}`);
@@ -44,13 +41,13 @@ if (!urlSource || extraArgs.length > 0) {
 }
 
 if (!existsSync(KEY_PATH)) {
-  fail(`host key file not found at ${KEY_PATH}`);
+  fail("host key file not found");
 }
 
 const keyFromFile = readFileSync(KEY_PATH, "utf8").trim();
 if (keyFromFile !== KEY) {
   fail(
-    `host key mismatch: file ${KEY_PATH} has "${keyFromFile}" but script expects "${KEY}"`,
+    "host key mismatch",
   );
 }
 
@@ -97,6 +94,12 @@ function validateUrls(urls) {
       continue;
     }
 
+    if (parsed.href !== raw || parsed.origin !== "https://" + HOST ||
+        parsed.username || parsed.password || /[?#]/.test(raw)) {
+      invalid.push(raw);
+      continue;
+    }
+
     if (!seen.has(raw)) {
       seen.add(raw);
       valid.push(raw);
@@ -130,13 +133,13 @@ async function submitBatch(urls) {
   });
   const res = await fetch(ENDPOINT, {
     method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(30_000),
     headers: { "Content-Type": "application/json; charset=utf-8" },
     body,
   });
-  // IndexNow returns 200 (accepted) or 202 (accepted, scheduled).
-  // 422 means at least one URL is rejected. 400 = bad request. 403 = key mismatch.
-  // 429 = throttled. 500 = upstream error. Per spec, the response body is empty on 200/202.
-  return { status: res.status, text: await res.text() };
+  await res.body?.cancel();
+  return res.status;
 }
 
 async function main() {
@@ -150,20 +153,20 @@ async function main() {
   let ok = 0;
   let fail_count = 0;
   for (const [i, batch] of batches.entries()) {
-    const { status, text } = await submitBatch(batch);
+    const status = await submitBatch(batch);
     const acceptable = status === 200 || status === 202;
     if (acceptable) {
       ok += batch.length;
-      console.log(`  batch ${i + 1}/${batches.length}: ${status} OK (${batch.length} URLs)`);
+      console.log(`  batch ${i + 1}/${batches.length}: ${status} ${status === 202 ? "received, key validation pending" : "received"} (${batch.length} URLs)`);
     } else {
       fail_count += batch.length;
       console.log(
-        `  batch ${i + 1}/${batches.length}: ${status} FAIL${text ? ` (${text.slice(0, 200)})` : ""}`,
+        `  batch ${i + 1}/${batches.length}: ${status} FAIL`,
       );
     }
   }
   console.log(
-    `indexnow-submit: ${ok} accepted, ${fail_count} failed, ${urls.length} total`,
+    `indexnow-submit: ${ok} received, ${fail_count} failed, ${urls.length} total. Receipt does not confirm indexing.`,
   );
   process.exit(fail_count > 0 ? 1 : 0);
 }

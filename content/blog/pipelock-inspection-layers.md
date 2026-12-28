@@ -3,6 +3,7 @@ title: "What Pipelock Inspects, And What Tool Policy Inspects Instead"
 linkTitle: "Pipelock Inspection Layers"
 seoTitle: "Pipelock Inspection Layers and Tool Policy"
 date: 2026-05-08
+lastmod: 2026-12-27
 author: "Josh Waldrep"
 summary: "Pipelock scans wire bytes. Opaque media bytes pass through that layer untouched and get caught at a different layer: tool policy URL rules and tool-chain detection."
 description: "Pipelock scans HTTP, MCP, and WebSocket wire bytes for DLP, injection, and SSRF. Opaque media gets caught at the tool layer instead. Here's the split."
