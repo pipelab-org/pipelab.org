@@ -20,7 +20,7 @@ These **25 free AI agent security tools** have a version you can run yourself. S
 
 I build Pipelock, one of the tools listed here. Nobody paid to be listed. I compared public docs and code. I didn't run the other tools.
 
-Buying for a team, or need a hosted product? Use the [2027 buyer's guide](/blog/best-ai-agent-security-tools-2026/), which has the paid options and prices.
+Buying for a team, or need a hosted product? Use the [2027 buyer's guide](/blog/best-ai-agent-security-tools-2027/), which has the paid options and prices.
 
 An agent can use the Model Context Protocol (MCP) to call a tool on a server, for example to read a project file.
 
@@ -253,7 +253,7 @@ These offers include hosted plans, one-time credits and restricted local edition
 | [OneCLI Cloud](https://onecli.sh/pricing) | 5,000 credits a month | Hosted. The self-hosted version is for one person |
 | [Teleport Community](https://goteleport.com/docs/get-started/deploy-community/) | Self-hosted access to servers and databases | Only for companies with under 100 staff and under $10 million in revenue |
 
-Some projects in the main tables also have paid editions or hosted services. Examples include agentgateway, E2B, HOL Guard, Obot, OneCLI, Pipelock, Pomerium and ToolHive. The [buyer's guide](/blog/best-ai-agent-security-tools-2026/) compares paid plans and usage costs.
+Some projects in the main tables also have paid editions or hosted services. Examples include agentgateway, E2B, HOL Guard, Obot, OneCLI, Pipelock, Pomerium and ToolHive. The [buyer's guide](/blog/best-ai-agent-security-tools-2027/) compares paid plans and usage costs.
 
 ## Who else fits
 

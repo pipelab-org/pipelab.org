@@ -139,3 +139,7 @@
 /make-it-leak/004/packet.json /playground-replay/hostile-page-session-keys/packet.json 301
 /make-it-leak/004/summary.md /playground-replay/hostile-page-session-keys/summary.md 301
 /make-it-leak/004/verifier.txt /playground-replay/hostile-page-session-keys/verifier.txt 301
+/blog/best-ai-agent-security-tools-2026 /blog/best-ai-agent-security-tools-2027/ 301
+/blog/best-ai-agent-security-tools-2026/ /blog/best-ai-agent-security-tools-2027/ 301
+/blog/best-ai-agent-security-tools-2026/index.html /blog/best-ai-agent-security-tools-2027/ 301
+/blog/best-ai-agent-security-tools-2026/index.md /blog/best-ai-agent-security-tools-2027/index.md 301
