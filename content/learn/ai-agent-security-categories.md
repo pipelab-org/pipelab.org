@@ -118,6 +118,6 @@ Pick the boundary your worst-case incident maps to. Layer the next one when the 
 
 ## Where to go from here
 
-Compare [AI agent security tools by use case and cost](/blog/best-ai-agent-security-tools-2026/) or start with [free tools you can run yourself](/learn/ai-agent-security-tools/).
+Compare [AI agent security tools by use case and cost](/blog/best-ai-agent-security-tools-2027/) or start with [free tools you can run yourself](/learn/ai-agent-security-tools/).
 
 For credential exfiltration and prompt injection threat models, see [Agent Egress Security](/learn/agent-egress-security/) and [Preventing SSRF in AI Agents](/learn/preventing-ssrf-in-ai-agents/). For Claude Code specifically, see [Securing Claude Code Against Secret Exfiltration](/learn/securing-claude-code-against-secret-exfiltration/). For tool-poisoning patterns at the MCP layer, see [MCP Security](/learn/mcp-security/) and [MCP Tool Poisoning](/learn/mcp-tool-poisoning/). For the boundary-by-boundary architecture comparison, see [Agent Firewall Guide](/agent-firewall/).
