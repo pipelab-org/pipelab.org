@@ -12,6 +12,15 @@ Key public pages: [Pipelock](https://pipelab.org/pipelock/) · [Install](https:/
 
 Install Node.js 22, Python 3, GNU Make, and the extended Hugo release pinned in `.hugo-version`, and put that Hugo on your `PATH`. The verifier install script supports Linux on amd64; it downloads the pinned verifier and checks it before installing it.
 
+Check which Hugo your shell runs:
+
+```sh
+cat .hugo-version
+hugo version
+```
+
+The version must match `.hugo-version`, and the output of `hugo version` must include `+extended`.
+
 From the repository root:
 
 ```sh
