@@ -454,7 +454,7 @@ tool_chain_detection:
 
 Session binding records the tools from the first `tools/list` response. With tool scanning and session binding enabled, Pipelock warns by default when a call names a tool outside that baseline. Set `mcp_session_binding.unknown_tool_action` to `block` to refuse those calls.
 
-MCP's July 28, 2026 version has no protocol sessions. For those requests, Pipelock's HTTP listener [ties the pin to the authenticated caller](https://github.com/pipelab-org/pipelock/blob/v3.9.0/docs/configuration.md#mcp-session-binding), starting with the first authenticated request. Everyone who shares one listener token shares one pin.
+MCP's July 28, 2026 version has no protocol sessions. For those requests, Pipelock's HTTP listener [ties the pin to the authenticated caller](https://github.com/pipelab-org/pipelock/blob/v3.10.0/docs/configuration.md#mcp-session-binding), starting with the first authenticated request. Everyone who shares one listener token shares one pin.
 
 ```yaml
 mcp_tool_scanning:

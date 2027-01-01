@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PIPELOCK_VERSION: 3.9.0
-      PIPELOCK_SHA256: 44b9651a8a26f3b1a488959d9168644cdc0b0d18b5efd509e4db4f6ca983b31c
+      PIPELOCK_VERSION: 3.10.0
+      PIPELOCK_SHA256: a1c650ede58cc876b8ea1a0178c615de586498b515f5b5d6bf8937cc9ff2d85c
       RULES_KEY_SHA256: d63673b9fb7546dd5f223dc8df3b39a51eb8298d914fc602ba75c5d22910dd9f
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0

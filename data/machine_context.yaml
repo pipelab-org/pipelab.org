@@ -1,7 +1,9 @@
 release:
-  minor: "3.9"
-  summary: "can route forwarded traffic through a parent proxy with no direct fallback, limits CONNECT tunnels to listed ports, selects tool policy by verified MCP door caller, and blocks recognized file tools from changing agent control files. Shell commands are not checked by those rules, and configured MCP upstreams and exporters still connect directly."
+  minor: "3.10"
+  summary: "lets you look up recorded requests by time or reference and see why a request was blocked."
 guides:
+  - label: v3.10 upgrade actions
+    url: learn/pipelock-v3100-upgrade/
   - label: v3.9 upgrade actions
     url: learn/pipelock-v390-upgrade/
   - label: v3.8 upgrade actions

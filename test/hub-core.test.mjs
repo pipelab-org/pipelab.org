@@ -109,7 +109,7 @@ function buildFixture(t) {
   cpSync(path.join(root, "content/hub"), path.join(dir, "content/hub"), { recursive: true });
   cpSync(path.join(root, "content/learn/mcp-security.md"), path.join(dir, "content/learn/mcp-security.md"));
   mkdirSync(path.join(dir, "content/blog"));
-  writeFileSync(path.join(dir, "content/blog/pipelock-v390-release.md"), '---\ntitle: Release control\ndate: 2026-11-05\n---\n');
+  writeFileSync(path.join(dir, "content/blog/pipelock-v3100-release.md"), '---\ntitle: Release control\ndate: 2026-11-05\n---\n');
   cpSync(path.join(root, "assets/hub"), path.join(dir, "assets/hub"), { recursive: true });
   mkdirSync(path.join(dir, "assets/hub/community/example/example-bundle"), { recursive: true });
   writeFileSync(path.join(dir, "assets/hub/community/example/example-bundle/bundle.yaml"), "fixture: exact-byte-download\n");
