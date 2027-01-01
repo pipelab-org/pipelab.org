@@ -18,6 +18,7 @@ categories:
     label: OpSec
 
 featured:
+  - pipelock-v3100-release
   - pipelock-v390-release
   - pipelock-v380-release
   - check-the-work
@@ -31,8 +32,8 @@ featured:
 # from params.pipelock_version in hugo.toml. Update summary and minor together
 # when a new minor release ships; a mismatch fails the build.
 release:
-  minor: "3.9"
-  summary: "Parent proxy with no direct fallback, CONNECT port allowlists, MCP caller tool policy, and agent control file protection."
+  minor: "3.10"
+  summary: "Look up a request by time or reference and see what the proxy decided."
 
 subscribe:
   - label: dev.to mirror
